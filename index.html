@@ -340,45 +340,46 @@
       </div>
 
       <div class="p-4 space-y-3.5 overflow-y-auto">
-        <!-- AI Edge & Over/Under Verdict Box -->
-        <div id="pm-rec-box" class="rounded-2xl p-3 border flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="pm-quant-grade" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-purple-500/25 text-purple-200 border border-purple-500/40">Q-SCORE: 86</span>
-              <span id="pm-conf-tag" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-emerald-500/20 text-emerald-300">80% L10 HIT</span>
+        <!-- Live Over vs. Under Decision Verdict Box -->
+        <div id="pm-rec-box" class="rounded-2xl p-3 border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="pm-quant-grade" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-purple-500/25 text-purple-200 border border-purple-500/40">Q-SCORE: 86</span>
+                <span id="pm-conf-tag" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-emerald-500/20 text-emerald-300">80% L10 HIT</span>
+              </div>
+              <div id="pm-rec-title" class="text-sm font-black text-emerald-400 mt-1">BETTER OPTION: OVER (MORE) 26.5</div>
+              <div id="pm-rec-reason" class="text-[11px] text-zinc-300 mt-0.5">Beats 54.3% breakeven • Outperforms Under by +8.4% EV</div>
             </div>
-            <div id="pm-rec-title" class="text-sm font-black text-emerald-400 mt-0.5">BETTER PLAY: MORE</div>
-            <div id="pm-rec-reason" class="text-[11px] text-zinc-300 mt-0.5">Power De-Vigged win prob & DvP align</div>
+            <div class="text-right shrink-0 ml-2">
+              <div id="pm-rec-ev" class="font-mono text-lg font-black text-emerald-400">+4.5%</div>
+              <div class="text-[9px] font-mono text-zinc-400">BEST EDGE</div>
+            </div>
           </div>
-          <div class="text-right shrink-0 ml-2">
-            <div id="pm-rec-ev" class="font-mono text-lg font-black text-emerald-400">+4.5%</div>
-            <div class="text-[9px] font-mono text-zinc-400">EDGE EV</div>
+
+          <!-- Head-to-Head Over vs Under Comparison Bar -->
+          <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-zinc-800/80">
+            <div id="pm-over-pill" class="rounded-xl p-2 bg-zinc-950/90 border border-zinc-800">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black text-emerald-400">OVER (MORE)</span>
+                <span id="pm-over-ev-tag" class="font-mono text-[10px] font-black text-emerald-400">+4.5%</span>
+              </div>
+              <div id="pm-over-detail" class="font-mono text-[10px] text-zinc-400 mt-0.5">57.8% Win • L10: 80%</div>
+            </div>
+            <div id="pm-under-pill" class="rounded-xl p-2 bg-zinc-950/90 border border-zinc-800">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black text-purple-300">UNDER (LESS)</span>
+                <span id="pm-under-ev-tag" class="font-mono text-[10px] font-black text-zinc-400">-12.4%</span>
+              </div>
+              <div id="pm-under-detail" class="font-mono text-[10px] text-zinc-400 mt-0.5">42.2% Win • L10: 20%</div>
+            </div>
           </div>
         </div>
-
-        <!-- Game Environment, DvP Matchup & Volatility Row -->
-        <div id="pm-env-row" class="grid grid-cols-3 gap-1.5 text-center">
-          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
-            <div class="text-[9px] text-zinc-400 font-bold">OPP DvP RANK</div>
-            <div id="pm-dvp-tag" class="font-mono text-[11px] font-black text-emerald-400 mt-0.5">--</div>
-          </div>
-          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
-            <div class="text-[9px] text-zinc-400 font-bold">SPREAD / BLOWOUT</div>
-            <div id="pm-blowout-tag" class="font-mono text-[11px] font-black text-emerald-400 mt-0.5">LOW</div>
-          </div>
-          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
-            <div class="text-[9px] text-zinc-400 font-bold">VOLATILITY (CV)</div>
-            <div id="pm-cv-tag" class="font-mono text-[11px] font-black text-purple-300 mt-0.5">--</div>
-          </div>
-        </div>
-
-        <!-- Tonight's Injury / Usage Context Note -->
-        <div id="pm-slate-note" class="hidden rounded-xl px-3 py-2 bg-purple-500/10 border border-purple-500/30 text-[11px] text-purple-200 leading-relaxed"></div>
 
         <!-- Interactive Line Changer + Goblin / Demon Presets -->
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] uppercase tracking-wider font-extrabold text-purple-400">Line Changer (Goblin / Demon)</span>
+            <span class="text-[11px] uppercase tracking-wider font-extrabold text-purple-400">Line Changer (Test Any Line)</span>
             <button onclick="resetModalLine()" class="text-[11px] text-zinc-400 underline">Reset (<span id="pm-base-label">0</span>)</button>
           </div>
 
@@ -425,6 +426,25 @@
             </div>
           </div>
         </div>
+
+        <!-- Game Environment, DvP Matchup & Volatility Row -->
+        <div id="pm-env-row" class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
+            <div class="text-[9px] text-zinc-400 font-bold">OPP DvP RANK</div>
+            <div id="pm-dvp-tag" class="font-mono text-[11px] font-black text-emerald-400 mt-0.5">--</div>
+          </div>
+          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
+            <div class="text-[9px] text-zinc-400 font-bold">SPREAD / BLOWOUT</div>
+            <div id="pm-blowout-tag" class="font-mono text-[11px] font-black text-emerald-400 mt-0.5">LOW</div>
+          </div>
+          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
+            <div class="text-[9px] text-zinc-400 font-bold">VOLATILITY (CV)</div>
+            <div id="pm-cv-tag" class="font-mono text-[11px] font-black text-purple-300 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- Tonight's Injury / Usage Context Note -->
+        <div id="pm-slate-note" class="hidden rounded-xl px-3 py-2 bg-purple-500/10 border border-purple-500/30 text-[11px] text-purple-200 leading-relaxed"></div>
 
         <!-- Outlier-Style Last 10 Games Visual Bar Chart -->
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
@@ -648,7 +668,7 @@
   </div>
 
   <script>
-    const SLATE_VERSION = '2026-12-29-nba-126-dvp-v4';
+    const SLATE_VERSION = '2026-12-29-nba-126-dvp-v5';
 
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
@@ -995,6 +1015,7 @@
       if (!logs || !logs.length) {
         return {
           l5Pct: null, l10Pct: null, l20Pct: null,
+          l10OverPct: null, l10UnderPct: null,
           l5Avg: null, l10Avg: null, l10Median: null,
           stdDev: null, cvPct: null, momentumDelta: 0
         };
@@ -1007,6 +1028,9 @@
       const l5Pct = Math.round((l5.filter(g => checkHit(g.val)).length / l5.length) * 100);
       const l10Pct = Math.round((l10.filter(g => checkHit(g.val)).length / l10.length) * 100);
       const l20Pct = Math.round((l20.filter(g => checkHit(g.val)).length / l20.length) * 100);
+
+      const l10OverPct = Math.round((l10.filter(g => g.val > line).length / l10.length) * 100);
+      const l10UnderPct = Math.round((l10.filter(g => g.val < line).length / l10.length) * 100);
 
       const l5Avg = Number((l5.reduce((s, g) => s + g.val, 0) / l5.length).toFixed(1));
       const l10Avg = Number((l10.reduce((s, g) => s + g.val, 0) / l10.length).toFixed(1));
@@ -1023,7 +1047,7 @@
       const cvPct = l10Avg > 0 ? Math.round((stdDev / l10Avg) * 100) : 50;
       const momentumDelta = Number((l5Avg - l20Avg).toFixed(1));
 
-      return { l5Pct, l10Pct, l20Pct, l5Avg, l10Avg, l10Median, stdDev, cvPct, momentumDelta };
+      return { l5Pct, l10Pct, l20Pct, l10OverPct, l10UnderPct, l5Avg, l10Avg, l10Median, stdDev, cvPct, momentumDelta };
     }
 
     function getGameEnvironment(card) {
@@ -1043,15 +1067,26 @@
       const tier = MathCore.getLineTier(card.baseLine, curLine);
       const isSpecialTier = tier !== 'STANDARD';
       const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
-      const adjOverProb = customLine !== null ? MathCore.shiftProbability(baseOver, card.baseLine, curLine, true) : card.overProb;
-      const adjUnderProb = 1 - adjOverProb;
+      let adjOverProb = customLine !== null ? MathCore.shiftProbability(baseOver, card.baseLine, curLine, true) : card.overProb;
+      let adjUnderProb = 1 - adjOverProb;
+
+      // Blend shifted sharp probability with empirical log hit rates when line is moved
+      const logs = getLogsForCard(card);
+      if (customLine !== null && Math.abs(curLine - card.baseLine) > 0.01 && logs.length >= 5) {
+        const l10 = logs.slice(0, 10);
+        const empOver = (l10.filter(g => g.val > curLine).length + 0.5) / (l10.length + 1);
+        const empUnder = (l10.filter(g => g.val < curLine).length + 0.5) / (l10.length + 1);
+        const normEmpOver = empOver / (empOver + empUnder);
+        adjOverProb = Math.max(0.08, Math.min(0.92, adjOverProb * 0.65 + normEmpOver * 0.35));
+        adjUnderProb = 1 - adjOverProb;
+      }
+
       const overEv = MathCore.calcDfsEv(adjOverProb);
       const underEv = MathCore.calcDfsEv(adjUnderProb);
       const leanMore = isSpecialTier ? true : (overEv >= underEv);
       const bestProb = leanMore ? adjOverProb : adjUnderProb;
       const bestEv = leanMore ? overEv : underEv;
 
-      const logs = getLogsForCard(card);
       const stats = computeLogAnalytics(logs, curLine, leanMore);
       const env = getGameEnvironment(card);
       const dvp = getDvpMatchup(card);
@@ -1061,32 +1096,28 @@
       if (spreadAbs >= 13.5) blowoutRisk = 'HIGH';
       else if (spreadAbs >= 9.5) blowoutRisk = 'MOD';
 
-      // Composite Institutional Quant Score (0-100)
       let score = 48;
-      // 1. Sharp EV contribution (up to +24 pts)
       score += Math.max(-18, Math.min(24, bestEv * 3.6));
-      // 2. Hit-Rate multi-window alignment (up to +18 pts)
       const hit10 = stats.l10Pct ?? card.sznHitPct ?? Math.round(bestProb * 100);
       const hit5 = stats.l5Pct ?? hit10;
       if (hit10 >= 80) score += 13;
       else if (hit10 >= 70) score += 8;
       else if (hit10 < 50) score -= 12;
       if (hit5 >= 80) score += 5;
-      // 3. Median vs Line buffer check (guards against mean-inflated traps)
+
       if (stats.l10Median !== null) {
         const medClears = leanMore ? (stats.l10Median > curLine) : (stats.l10Median < curLine);
         score += medClears ? 5 : -6;
       }
-      // 4. Volatility (CV%) penalty for boom-or-bust players
+
       if (stats.cvPct !== null) {
         if (stats.cvPct <= 24) score += 4;
         else if (stats.cvPct >= 45) score -= 8;
       }
-      // 5. Blowout Game-Script penalty
+
       if (blowoutRisk === 'HIGH') score -= 11;
       else if (blowoutRisk === 'MOD') score -= 4;
 
-      // 6. Opponent Defense vs. Position (PG, SG, SF, PF, C) Matchup Boost/Penalty
       let dvpDelta = 0;
       if (dvp) {
         if (leanMore) {
@@ -1105,7 +1136,8 @@
 
       const quantScore = Math.max(15, Math.min(99, Math.round(score)));
       return {
-        curLine, tier, isSpecialTier, leanMore, bestProb, bestEv,
+        curLine, tier, isSpecialTier, leanMore,
+        adjOverProb, adjUnderProb, bestProb, bestEv,
         overEv, underEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore
       };
     }
@@ -1477,9 +1509,9 @@
 
     try {
       const saved = JSON.parse(
+        localStorage.getItem('edgepicks_pro_v11') ||
         localStorage.getItem('edgepicks_pro_v10') ||
         localStorage.getItem('edgepicks_pro_v9') ||
-        localStorage.getItem('edgepicks_pro_v8') ||
         '{}'
       );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
@@ -1521,7 +1553,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v10', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v11', JSON.stringify({
           slateVersion: SLATE_VERSION,
           bankroll: state.bankroll,
           cards: state.cards,
@@ -2510,6 +2542,29 @@
     function closePlayerModal() {
       document.getElementById('player-modal').classList.add('hidden');
       activeModalCardId = null;
+      saveState();
+      renderBoard();
+      renderDrawer();
+    }
+
+    function applyLineChangeToCard(card, newLine) {
+      const evData = evaluatePropResearch(card, newLine);
+      card.line = newLine;
+      card.overProb = evData.adjOverProb;
+      card.underProb = evData.adjUnderProb;
+      card.overEv = evData.overEv;
+      card.underEv = evData.underEv;
+
+      const lineupLeg = state.lineup.find(l => l.cardId === card.id);
+      if (lineupLeg) {
+        if (evData.isSpecialTier && lineupLeg.pick === 'LESS') {
+          lineupLeg.pick = 'MORE';
+        }
+        lineupLeg.line = newLine;
+        lineupLeg.trueProb = lineupLeg.pick === 'MORE' ? card.overProb : card.underProb;
+        lineupLeg.evPct = lineupLeg.pick === 'MORE' ? card.overEv : card.underEv;
+      }
+      return evData;
     }
 
     function setPresetLine(mode) {
@@ -2562,13 +2617,20 @@
       if (moreLineEl) moreLineEl.textContent = val;
       if (lessLineEl) lessLineEl.textContent = val;
 
+      applyLineChangeToCard(card, val);
       renderModalLogsAndAnalytics(card, val);
     }
 
     function renderModalLogsAndAnalytics(card, curLine) {
       const evData = evaluatePropResearch(card, curLine);
-      const { tier, isSpecialTier, leanMore, bestProb, bestEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore } = evData;
+      const {
+        tier, isSpecialTier, leanMore,
+        adjOverProb, adjUnderProb, bestProb, bestEv,
+        overEv, underEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore
+      } = evData;
+
       const tierBadge = document.getElementById('pm-tier-badge');
+      const btnMore = document.getElementById('pm-btn-more');
       const btnLess = document.getElementById('pm-btn-less');
 
       if (tier === 'GOBLIN') {
@@ -2582,13 +2644,26 @@
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400';
       }
 
+      // Highlight the winning button so it's unmistakable which side to click
+      if (leanMore) {
+        btnMore.className = 'py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/30 ring-2 ring-white/50 active:scale-95';
+        btnMore.innerHTML = `★ MORE (<span id="pm-btn-more-line">${curLine}</span>)`;
+      } else {
+        btnMore.className = 'py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-black text-xs uppercase tracking-wider active:scale-95';
+        btnMore.innerHTML = `MORE (<span id="pm-btn-more-line">${curLine}</span>)`;
+      }
+
       if (isSpecialTier) {
         btnLess.disabled = true;
         btnLess.className = 'py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-600 font-black text-[11px] uppercase tracking-wider cursor-not-allowed';
         btnLess.innerHTML = `MORE ONLY (${tier})<span id="pm-btn-less-line" class="hidden">${curLine}</span>`;
+      } else if (!leanMore) {
+        btnLess.disabled = false;
+        btnLess.className = 'py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/35 ring-2 ring-white/50 active:scale-95';
+        btnLess.innerHTML = `★ LESS (<span id="pm-btn-less-line">${curLine}</span>)`;
       } else {
         btnLess.disabled = false;
-        btnLess.className = 'py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/25 active:scale-95';
+        btnLess.className = 'py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-black text-xs uppercase tracking-wider active:scale-95';
         btnLess.innerHTML = `LESS (<span id="pm-btn-less-line">${curLine}</span>)`;
       }
 
@@ -2686,11 +2761,37 @@
         document.getElementById('pm-season-grid').innerHTML = '';
       }
 
+      // Live Over vs. Under Verdict & Head-to-Head Pill Styling
       const recBox = document.getElementById('pm-rec-box');
       const recTitle = document.getElementById('pm-rec-title');
+      const recReason = document.getElementById('pm-rec-reason');
       const recEv = document.getElementById('pm-rec-ev');
       const confTag = document.getElementById('pm-conf-tag');
       const qGradeEl = document.getElementById('pm-quant-grade');
+
+      const overPill = document.getElementById('pm-over-pill');
+      const underPill = document.getElementById('pm-under-pill');
+      const overEvTag = document.getElementById('pm-over-ev-tag');
+      const underEvTag = document.getElementById('pm-under-ev-tag');
+      const overDetail = document.getElementById('pm-over-detail');
+      const underDetail = document.getElementById('pm-under-detail');
+
+      const overL10Str = stats.l10OverPct !== null ? ` • L10: ${stats.l10OverPct}%` : '';
+      const underL10Str = stats.l10UnderPct !== null ? ` • L10: ${stats.l10UnderPct}%` : '';
+
+      overEvTag.textContent = `${overEv >= 0 ? '+' : ''}${overEv.toFixed(1)}%`;
+      overEvTag.className = `font-mono text-[10px] font-black ${overEv >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      overDetail.textContent = `${(adjOverProb * 100).toFixed(1)}% Win${overL10Str}`;
+
+      if (isSpecialTier) {
+        underEvTag.textContent = 'LOCKED';
+        underEvTag.className = 'font-mono text-[10px] font-black text-zinc-500';
+        underDetail.textContent = `${tier} = MORE Only`;
+      } else {
+        underEvTag.textContent = `${underEv >= 0 ? '+' : ''}${underEv.toFixed(1)}%`;
+        underEvTag.className = `font-mono text-[10px] font-black ${underEv >= 0 ? 'text-purple-300' : 'text-rose-400'}`;
+        underDetail.textContent = `${(adjUnderProb * 100).toFixed(1)}% Win${underL10Str}`;
+      }
 
       if (qGradeEl) {
         qGradeEl.textContent = `Q-SCORE: ${quantScore}`;
@@ -2702,21 +2803,41 @@
       }
       confTag.textContent = `${l10Pct}% L10 HIT`;
 
-      if (leanMore) {
-        recBox.className = 'rounded-2xl p-3 border bg-emerald-500/10 border-emerald-500/40 flex items-center justify-between';
-        recTitle.className = 'text-sm font-black text-emerald-400 mt-0.5';
-        recTitle.textContent = isSpecialTier ? `${tier}: MORE ${curLine} ONLY` : `BETTER PLAY: MORE ${curLine}`;
+      const evEdgeGap = Math.abs(overEv - underEv).toFixed(1);
+
+      if (bestEv < 0 && !isSpecialTier) {
+        // Both sides are -EV at this adjusted line—warn the user while showing the lesser-evil side
+        const leanerSide = leanMore ? `OVER (MORE) ${curLine}` : `UNDER (LESS) ${curLine}`;
+        recBox.className = 'rounded-2xl p-3 border bg-rose-500/10 border-rose-500/40 space-y-2.5';
+        recTitle.className = 'text-sm font-black text-rose-400 mt-1';
+        recTitle.textContent = `AVOID (-EV LINE) • LEAN ${leanerSide}`;
+        recReason.textContent = `Neither side clears 54.3% breakeven at ${curLine} — adjust line for +EV`;
+        recEv.className = 'font-mono text-lg font-black text-rose-400';
+        overPill.className = `rounded-xl p-2 bg-zinc-950/90 border ${leanMore ? 'border-rose-500/50' : 'border-zinc-800 opacity-70'}`;
+        underPill.className = `rounded-xl p-2 bg-zinc-950/90 border ${!leanMore ? 'border-rose-500/50' : 'border-zinc-800 opacity-70'}`;
+      } else if (leanMore) {
+        recBox.className = 'rounded-2xl p-3 border bg-emerald-500/10 border-emerald-500/45 space-y-2.5';
+        recTitle.className = 'text-sm font-black text-emerald-400 mt-1';
+        recTitle.textContent = isSpecialTier
+          ? `BETTER OPTION: OVER (MORE) ${curLine} (${tier})`
+          : `BETTER OPTION: OVER (MORE) ${curLine}`;
+        recReason.textContent = isSpecialTier
+          ? `${tier} lines are MORE-only • ${(adjOverProb * 100).toFixed(1)}% Win Prob`
+          : `Beats Under by +${evEdgeGap}% EV • Clears 54.3% breakeven`;
         recEv.className = 'font-mono text-lg font-black text-emerald-400';
+        overPill.className = 'rounded-xl p-2 bg-emerald-500/15 border border-emerald-400/70';
+        underPill.className = 'rounded-xl p-2 bg-zinc-950/90 border border-zinc-800 opacity-65';
       } else {
-        recBox.className = 'rounded-2xl p-3 border bg-purple-600/15 border-purple-500/40 flex items-center justify-between';
-        recTitle.className = 'text-sm font-black text-purple-300 mt-0.5';
-        recTitle.textContent = `BETTER PLAY: LESS ${curLine}`;
+        recBox.className = 'rounded-2xl p-3 border bg-purple-600/15 border-purple-500/50 space-y-2.5';
+        recTitle.className = 'text-sm font-black text-purple-300 mt-1';
+        recTitle.textContent = `BETTER OPTION: UNDER (LESS) ${curLine}`;
+        recReason.textContent = `Beats Over by +${evEdgeGap}% EV • Clears 54.3% breakeven`;
         recEv.className = 'font-mono text-lg font-black text-purple-300';
+        overPill.className = 'rounded-xl p-2 bg-zinc-950/90 border border-zinc-800 opacity-65';
+        underPill.className = 'rounded-xl p-2 bg-purple-600/20 border border-purple-400/75';
       }
 
       recEv.textContent = `${bestEv >= 0 ? '+' : ''}${bestEv.toFixed(1)}%`;
-      const sourceTag = card.isEmpirical ? 'Bayesian Log' : card.sharpBookCount ? `${card.sharpBookCount} Sharp Books` : 'Power De-Vig';
-      document.getElementById('pm-rec-reason').textContent = `${sourceTag}: ${(bestProb * 100).toFixed(1)}% Win (BE: 54.3%)`;
     }
 
     function lockModalPick(direction) {
@@ -2730,13 +2851,7 @@
         return;
       }
 
-      const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
-      card.line = newLine;
-      card.overProb = MathCore.shiftProbability(baseOver, card.baseLine, newLine, true);
-      card.underProb = 1 - card.overProb;
-      card.overEv = MathCore.calcDfsEv(card.overProb);
-      card.underEv = MathCore.calcDfsEv(card.underProb);
-
+      applyLineChangeToCard(card, newLine);
       closePlayerModal();
       togglePick(card.id, direction, true);
     }
@@ -3667,106 +3782,64 @@ ENFORCE THIS 6-GATE QUANTITATIVE AUDIT PROTOCOL ON EVERY RESPONSE:
 - Gate 1 (Sharp Edge): Require Power De-Vigged win probability above PrizePicks' 54.34% breakeven threshold (+EV). Note that Goblins and Demons are MORE-only.
 - Gate 2 (Multi-Window Hit Rate & DvP Matchup): Prioritize props hitting 70-90%+ across L5, L10, and L20 windows AND facing soft Defense vs. Position matchups (Rank #20-#30 out of 30, where #30 is softest and #1 is toughest). Flag MORE plays facing #1-#6 lockdown DvP defenses.
 - Gate 3 (Outlier & Volatility Filter): Compare L10 Median vs. Line and check CV% (Coefficient of Variation). Flag props where Mean clears the line due to one spike game but Median misses, or where CV% >= 40%.
-- Gate 4 (Game Script & Injury Vacuum): Flag spreads >= 9.5 (moderate blowout) or >= 13.5 (high 4Q benching trap) and injury/GTD statuses.
-- Gate 5 (Correlation & Exposure): Strictly enforce cross-team slips (never 2 players from the same team) and default to 2-leg Power Plays unless Leg #3 clears +3.5% EV with Q-Score >= 82.
-- Gate 6 (Bankroll Sizing): Recommend exact stake sizing ($1.00 standard unit, $1.50-$2.00 max on elite Q85+ 2-leg entries) for a $${state.bankroll.toFixed(2)} bankroll.
-Use ONLY verified metrics provided below—never invent stats.
+- Gate 4 (Game Script & Injury Vacuum): Flag spreads >= 9.5 (moderate blowout) or >= 13.5 (high 4Q benching trap) and injury/GTD status.
+- Gate 5 (Slip Structure & Cross-Team): Strictly enforce cross-team legs (never two players from the same team). Default to 2-leg Power Play ($1.00 unit on a $5.50 bankroll); only add a 3rd leg if it clears +3.5% EV and Q-Score >= 82.
+- Gate 6 (Anti-Hallucination & Trap Alert): Cite ONLY numbers from the board data below; tag missing data [UNVERIFIED] and list specific trap props to avoid.
 
-TOP 35 RESEARCHED ${activeSportLabel} PROPS (SORTED BY QUANT SCORE):
+TOP QUANT ${activeSportLabel} BOARD (2026-27 DvP + LOGS):
 ${boardCtx}
 
-ACTIVE LINEUP:
+ACTIVE SLIP:
 ${lineupCtx}
 
 RECENT SLIPS:
 ${recentSlipsCtx}`;
-
-      const tryGemini = async () => {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
-        });
-        const d = await r.json();
-        return d?.candidates?.[0]?.content?.parts?.[0]?.text || d?.error?.message || null;
-      };
 
       try {
         if (state.keys.groq) {
           const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.keys.groq}` },
-            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.15 })
+            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.25 })
           });
           const d = await r.json();
-          const groqText = d?.choices?.[0]?.message?.content;
-          if (groqText) {
-            aDiv.textContent = groqText;
-            feed.scrollTop = feed.scrollHeight;
-            return;
-          }
-          if (state.keys.gemini) {
-            const gemText = await tryGemini();
-            if (gemText) {
-              aDiv.textContent = gemText;
-              feed.scrollTop = feed.scrollHeight;
-              return;
-            }
-          }
-          aDiv.textContent = d?.error?.message || 'No response from Groq.';
-          feed.scrollTop = feed.scrollHeight;
-          return;
+          if (!r.ok) throw new Error(d.error?.message || 'Groq error');
+          aDiv.textContent = d.choices[0].message.content;
+        } else if (state.keys.gemini) {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || 'Gemini error');
+          aDiv.textContent = d.candidates[0].content.parts[0].text;
+        } else {
+          aDiv.textContent = 'Add your free Groq API key (console.groq.com) or Gemini key in Settings (⚙) to run the live 6-Gate DvP Audit.';
         }
-        if (state.keys.gemini) {
-          const gemText = await tryGemini();
-          aDiv.textContent = gemText || 'No response from Gemini.';
-          feed.scrollTop = feed.scrollHeight;
-          return;
-        }
-        aDiv.textContent = 'Add your Groq or Gemini API key in Settings (gear icon) to enable live 6-Gate AI audits.';
-        feed.scrollTop = feed.scrollHeight;
       } catch (err) {
-        if (state.keys.gemini) {
-          try {
-            const gemText = await tryGemini();
-            if (gemText) {
-              aDiv.textContent = gemText;
-              feed.scrollTop = feed.scrollHeight;
-              return;
-            }
-          } catch (e2) {}
-        }
-        aDiv.textContent = `Error: ${err.message}`;
-        feed.scrollTop = feed.scrollHeight;
+        aDiv.textContent = `AI Error: ${err.message}`;
       }
+      feed.scrollTop = feed.scrollHeight;
     }
 
-    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       t.classList.remove('opacity-0');
-      t.classList.add('opacity-100');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 2400);
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => t.classList.add('opacity-0'), 2600);
     }
 
-    function bootApp() {
-      renderSportStrip();
-      renderStatStrip();
-      renderLiveGamesStrip();
-      renderBoard();
-      renderDrawer();
-      updateNotifBell();
-      fetchEspnScoreboardForSport(state.sport);
-      checkLiveGrades(false);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
-    } else {
-      bootApp();
-    }
+    // ==================== BOOT ====================
+    updateNotifBell();
+    renderSportStrip();
+    renderStatStrip();
+    renderLiveGamesStrip();
+    renderBoard();
+    renderDrawer();
+    checkLiveGrades(false);
+    fetchEspnScoreboardForSport(state.sport);
   </script>
 </body>
 </html>
