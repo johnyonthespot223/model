@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>EdgePulse Quant — Live +EV & DFS Audit Terminal</title>
-  <meta name="description" content="Live Odds API +EV finder, two-way no-vig calculator, cross-team parlay auditor, and bankroll tracker." />
-  <meta name="theme-color" content="#050811" />
+  <title>EdgePicks AI — +EV Player Prop Board</title>
+  <meta name="theme-color" content="#0b0b0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="EdgePulse" />
+  <meta name="apple-mobile-web-app-title" content="EdgePicks" />
   <meta name="mobile-web-app-capable" content="yes" />
 
-  <!-- Inline App Icon -->
-  <link id="app-icon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23050811'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='none' stroke='url(%23g)' stroke-width='16'/%3E%3Cpath d='M105 290 L185 290 L225 170 L285 355 L330 225 L407 225' fill='none' stroke='url(%23g)' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='407' cy='225' r='20' fill='%2306b6d4'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23050811'/%3E%3Cpath d='M105 290 L185 290 L225 170 L285 355 L330 225 L407 225' fill='none' stroke='url(%23g)' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='407' cy='225' r='20' fill='%2306b6d4'/%3E%3C/svg%3E" />
+  <!-- PrizePicks-inspired Purple/Volt Icon -->
+  <link id="app-icon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0f'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='none' stroke='%238b5cf6' stroke-width='18'/%3E%3Cpath d='M165 360 V152 H285 C335 152 365 180 365 222 C365 264 335 292 285 292 H220 V360 Z M220 246 H280 C302 246 314 236 314 222 C314 208 302 198 280 198 H220 Z' fill='%23a855f7'/%3E%3Ccircle cx='355' cy='345' r='26' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0b0f'/%3E%3Cpath d='M165 360 V152 H285 C335 152 365 180 365 222 C365 264 335 292 285 292 H220 V360 Z M220 246 H280 C302 246 314 236 314 222 C314 208 302 198 280 198 H220 Z' fill='%23a855f7'/%3E%3Ccircle cx='355' cy='345' r='26' fill='%2322c55e'/%3E%3C/svg%3E" />
   <link id="pwa-manifest" rel="manifest" href="" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
 
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -33,43 +32,40 @@
     }
 
     body {
-      background-color: #050811;
-      color: #f8fafc;
+      background-color: #0b0b0f;
+      color: #ffffff;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overscroll-behavior-y: none;
       padding-top: var(--sat);
-      padding-bottom: calc(5.5rem + var(--sab));
+      padding-bottom: calc(8.5rem + var(--sab));
     }
 
-    .font-mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
-
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .glass-bar {
-      background: rgba(5, 8, 17, 0.88);
+    .pp-header {
+      background: rgba(11, 11, 15, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
 
-    .glass-nav {
-      background: rgba(9, 14, 28, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      padding-bottom: calc(0.45rem + var(--sab));
+    .pp-card {
+      background: linear-gradient(180deg, #171721 0%, #12121a 100%);
+      border: 1px solid #262636;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .cyan-glow {
-      box-shadow: 0 0 20px rgba(6, 182, 212, 0.18);
+    .pp-card-selected {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.45), 0 8px 24px rgba(168, 85, 247, 0.18);
     }
 
-    @keyframes pulseBeacon {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
+    .pp-drawer {
+      background: #13131c;
+      border-top: 1px solid #2e2e42;
+      padding-bottom: calc(0.65rem + var(--sab));
     }
-    .beacon { animation: pulseBeacon 1.8s infinite ease-in-out; }
 
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -78,419 +74,355 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+<body class="min-h-screen antialiased selection:bg-purple-500/30">
 
-  <!-- ==================== STICKY HEADER ==================== -->
-  <header class="sticky top-0 z-40 glass-bar border-b border-cyan-500/20">
-    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
+  <!-- ==================== PRIZEPICKS-STYLE TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 pp-header border-b border-zinc-800/80">
+    <div class="max-w-lg mx-auto px-3.5 h-14 flex items-center justify-between">
+      <!-- Brand + Bankroll Pill -->
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/25">
-          <i data-lucide="radar" class="w-4 h-4 text-slate-950 stroke-[2.6]"></i>
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-500 to-violet-700 flex items-center justify-center font-black text-base text-white shadow-lg shadow-purple-600/30">
+          P
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="font-extrabold tracking-tight text-base text-white">EdgePulse</span>
-            <span class="text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">QUANT</span>
+            <span class="font-black tracking-tight text-sm text-white">EDGEPICKS</span>
+            <span class="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/35">+EV AI</span>
           </div>
-          <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
-            <span id="live-beacon" class="w-1.5 h-1.5 rounded-full bg-amber-400 beacon"></span>
-            <span id="data-source-badge">No Live Feed — Connect API</span>
-          </div>
+          <button onclick="editBankroll()" class="flex items-center gap-1 text-[11px] font-mono font-bold text-zinc-300 hover:text-white">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="hdr-bankroll">$5.50</span>
+            <span class="text-zinc-500 text-[10px]">(Edit)</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openSettingsModal()" title="API Keys & Rules"
-          class="p-2 rounded-xl bg-[#0c1324] hover:bg-slate-800 border border-slate-800 text-cyan-300 transition active:scale-95">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openCustomPropModal()"
+          class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-extrabold text-purple-300 flex items-center gap-1 active:scale-95 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Prop</span>
         </button>
         <button onclick="openAiModal()"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/30 hover:to-emerald-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition active:scale-95">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-300"></i>
-          <span>AI Audit</span>
+          class="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md shadow-purple-600/25 active:scale-95 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>AI</span>
+        </button>
+        <button onclick="switchView('setup')"
+          class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 active:scale-95 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
+
+    <!-- Sport Selector Strip (PrizePicks Style) -->
+    <div id="view-board-subbar" class="max-w-lg mx-auto px-3.5 pb-2.5 space-y-2">
+      <div class="flex items-center gap-1.5">
+        <div id="sport-strip" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <button onclick="fetchLivePlayerProps()"
+          class="shrink-0 px-2.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-[11px] flex items-center gap-1 transition active:scale-95">
+          <i id="sync-spin" data-lucide="refresh-cw" class="w-3 h-3"></i>
+          <span>Live</span>
+        </button>
+      </div>
+
+      <!-- Stat Category Chips + Search -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="stat-strip"></div>
+    </div>
   </header>
 
-  <!-- ==================== MAIN VIEWPORT ==================== -->
-  <main class="max-w-lg mx-auto px-4 pt-4">
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-lg mx-auto px-3.5 pt-3">
 
-    <!-- ==================== TAB 1: LIVE SLATE & +EV FEED ==================== -->
-    <section id="tab-slate" class="space-y-4">
-      <!-- Unified Telemetry Strip -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-[#0b1120] border border-cyan-500/20 rounded-2xl p-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Verified +EV</div>
-          <div id="kpi-ev-count" class="text-lg font-extrabold font-mono text-emerald-400 mt-0.5">0</div>
-          <div id="kpi-feed-status" class="text-[10px] text-slate-500 mt-0.5">Awaiting Feed</div>
-        </div>
-        <div class="bg-[#0b1120] border border-cyan-500/20 rounded-2xl p-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Best Edge</div>
-          <div id="kpi-top-edge" class="text-lg font-extrabold font-mono text-cyan-300 mt-0.5">--</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">No-Vig De-Vigged</div>
-        </div>
-        <div class="bg-[#0b1120] border border-cyan-500/20 rounded-2xl p-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Bankroll</div>
-          <div id="kpi-bankroll" class="text-lg font-extrabold font-mono text-white mt-0.5">$5.50</div>
-          <div class="text-[10px] text-cyan-400 mt-0.5">Min Entry: $1.00</div>
-        </div>
-      </div>
-
-      <!-- Sport Selector + Fetch Button -->
-      <div class="flex items-center gap-2">
-        <div id="sport-pills" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <!-- Rendered by JS -->
-        </div>
-        <button id="btn-fetch-live" onclick="fetchLiveOdds(true)"
-          class="shrink-0 px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-500/20 transition active:scale-95">
-          <i id="fetch-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Live Odds</span>
-        </button>
-      </div>
-
-      <!-- Search & Filter Bar -->
+    <!-- VIEW 1: PRIZEPICKS 2-COLUMN BOARD -->
+    <section id="view-board" class="space-y-3">
+      <!-- Search & Quick Filter Bar -->
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="slate-search" type="text" placeholder="Filter team, game, or book..." oninput="renderSlate()"
-            class="w-full bg-[#0b1120] border border-slate-800 focus:border-cyan-500/60 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+          <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="board-search" type="text" placeholder="Search player or team..." oninput="renderBoard()"
+            class="w-full bg-[#15151f] border border-zinc-800 focus:border-purple-500 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-500 outline-none" />
         </div>
-        <button id="btn-only-ev" onclick="toggleOnlyEvFilter()"
-          class="px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-800 text-xs font-bold text-slate-400 transition">
+        <button id="btn-ev-only" onclick="toggleEvOnly()"
+          class="px-3 py-2 rounded-xl bg-[#15151f] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition">
           +EV Only
+        </button>
+        <button onclick="switchView('history')"
+          class="px-3 py-2 rounded-xl bg-[#15151f] border border-zinc-800 text-[11px] font-extrabold text-zinc-300 transition">
+          My Entries
         </button>
       </div>
 
-      <!-- Live Feed Container -->
-      <div id="slate-container" class="space-y-3">
-        <!-- Rendered by JS -->
-      </div>
+      <!-- 2-Column Player Prop Grid -->
+      <div id="prop-grid" class="grid grid-cols-2 gap-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 2: NO-VIG & +EV DE-VIGGER ==================== -->
-    <section id="tab-devig" class="hidden space-y-4">
-      <div class="bg-[#0b1120] border border-cyan-500/25 rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-              <i data-lucide="scale" class="w-4 h-4 text-cyan-400"></i>
-              Two-Way No-Vig & DFS Evaluator
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Strip sportsbook juice to find true fair probability</p>
-          </div>
-          <button onclick="resetDevig()" class="text-xs text-cyan-400 hover:underline">Reset</button>
+    <!-- VIEW 2: MY ENTRIES & BANKROLL HISTORY -->
+    <section id="view-history" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('board')" class="flex items-center gap-1 text-xs font-extrabold text-purple-400">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Board</span>
+        </button>
+        <button onclick="resetBankroll()" class="text-[11px] text-zinc-400 underline">Reset $5.50</button>
+      </div>
+
+      <div class="pp-card rounded-2xl p-4 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <div class="text-[10px] uppercase text-zinc-400 font-bold">Bankroll</div>
+          <div id="hist-bankroll" class="font-mono text-base font-black text-white mt-0.5">$5.50</div>
         </div>
-
-        <!-- Sharp Two-Way Line Inputs -->
-        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-3">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">1. Sharp Market Two-Way Odds</div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Target Side (Over / Yes)</label>
-              <input id="dv-side-a" type="number" value="-130" oninput="runDevigEngine()"
-                class="w-full bg-[#0b1120] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 font-mono text-sm font-bold text-white outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Opposite Side (Under / No)</label>
-              <input id="dv-side-b" type="number" value="+102" oninput="runDevigEngine()"
-                class="w-full bg-[#0b1120] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 font-mono text-sm font-bold text-white outline-none" />
-            </div>
-          </div>
+        <div>
+          <div class="text-[10px] uppercase text-zinc-400 font-bold">Net Profit</div>
+          <div id="hist-pnl" class="font-mono text-base font-black text-emerald-400 mt-0.5">+$0.00</div>
         </div>
-
-        <!-- Platform / Book Price Comparison -->
-        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-3">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">2. Your Entry Platform / Book Odds</div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Platform Preset</label>
-              <select id="dv-platform" onchange="applyPlatformPreset()"
-                class="w-full bg-[#0b1120] border border-slate-700 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-xs font-semibold text-white outline-none h-[38px]">
-                <option value="-119" selected>PrizePicks 2-Pick Power (-119)</option>
-                <option value="-118">PrizePicks 3-Pick Power (-118)</option>
-                <option value="-119">Power Picks 2-Pick (-119)</option>
-                <option value="-110">Standard Book (-110)</option>
-                <option value="custom">Custom Book Odds</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Offered Odds (US)</label>
-              <input id="dv-offered" type="number" value="-119" oninput="runDevigEngine()"
-                class="w-full bg-[#0b1120] border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 font-mono text-sm font-bold text-emerald-300 outline-none" />
-            </div>
-          </div>
-        </div>
-
-        <div id="dv-error" class="hidden p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
-
-        <!-- Exact De-Vig Output -->
-        <div class="bg-slate-950 border border-cyan-500/30 rounded-2xl p-3.5 space-y-3 cyan-glow">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-            <div>
-              <div class="text-[11px] text-slate-400">True Mathematical +EV</div>
-              <div id="dv-verdict" class="text-xs font-bold text-emerald-400 mt-0.5">Clear +EV Play</div>
-            </div>
-            <div id="dv-ev-out" class="font-mono text-2xl font-extrabold text-emerald-400">+2.29%</div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-[#0b1120] rounded-xl p-2">
-              <div class="text-[10px] text-slate-400">No-Vig Win %</div>
-              <div id="dv-true-prob" class="font-mono text-xs font-extrabold text-cyan-300 mt-0.5">55.56%</div>
-            </div>
-            <div class="bg-[#0b1120] rounded-xl p-2">
-              <div class="text-[10px] text-slate-400">Fair Odds</div>
-              <div id="dv-fair-odds" class="font-mono text-xs font-extrabold text-white mt-0.5">-125</div>
-            </div>
-            <div class="bg-[#0b1120] rounded-xl p-2">
-              <div class="text-[10px] text-slate-400">Market Vig</div>
-              <div id="dv-vig" class="font-mono text-xs font-bold text-slate-300 mt-0.5">6.02%</div>
-            </div>
-          </div>
-
-          <!-- Send Custom Audited Prop Directly to Slip -->
-          <div class="pt-1 flex items-center gap-2">
-            <input id="dv-custom-label" type="text" placeholder="Optional label (e.g. Luka O 8.5 Ast)"
-              class="flex-1 bg-[#0b1120] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
-            <input id="dv-custom-team" type="text" placeholder="Team (e.g. DAL)"
-              class="w-24 bg-[#0b1120] border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
-            <button onclick="addCustomDevigToSlip()"
-              class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0 transition">
-              + Slip
-            </button>
-          </div>
+        <div>
+          <div class="text-[10px] uppercase text-zinc-400 font-bold">Record</div>
+          <div id="hist-record" class="font-mono text-base font-black text-purple-400 mt-0.5">0-0</div>
         </div>
       </div>
+
+      <div id="entries-list" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 3: CROSS-TEAM SLIP & BANKROLL ==================== -->
-    <section id="tab-slip" class="hidden space-y-4">
-      <!-- Bankroll Telemetry -->
-      <div class="bg-gradient-to-br from-[#0d182e] to-[#080d1a] border border-cyan-500/25 rounded-2xl p-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-400">Tracked Bankroll</span>
-            <div class="flex items-baseline gap-2 mt-0.5">
-              <span id="br-display" class="text-2xl font-extrabold font-mono text-white">$5.50</span>
-              <button onclick="editBankrollPrompt()" class="text-[11px] text-cyan-300 underline">Edit</button>
-            </div>
-          </div>
-          <button onclick="resetBankrollToDefault()" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-800 text-[11px] text-slate-300 font-semibold">
-            Reset $5.50
-          </button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800/90">
-          <div>
-            <div class="text-[10px] text-slate-400">Net P/L</div>
-            <div id="br-pnl" class="font-mono text-xs font-bold text-emerald-400 mt-0.5">+$0.00</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">Record</div>
-            <div id="br-record" class="font-mono text-xs font-bold text-white mt-0.5">0-0 (0%)</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">ROI</div>
-            <div id="br-roi" class="font-mono text-xs font-bold text-cyan-300 mt-0.5">0.0%</div>
-          </div>
-        </div>
+    <!-- VIEW 3: API KEYS & IPHONE SETUP -->
+    <section id="view-setup" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('board')" class="flex items-center gap-1 text-xs font-extrabold text-purple-400">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Board</span>
+        </button>
+        <span class="text-[11px] text-zinc-400 font-mono">Local Device Storage</span>
       </div>
 
-      <!-- Cross-Team Audit Status Banner -->
-      <div id="audit-gate-banner" class="bg-[#0b1120] border border-slate-800 rounded-2xl p-3 flex items-start gap-2.5 text-xs">
-        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-        <div id="audit-gate-text" class="text-slate-300">
-          <strong>Audit Rules Active:</strong> Cross-team legs enforced • 2-leg default (3rd leg requires &ge; +3.5% EV).
+      <div class="pp-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-black text-white">Connect Live Props & AI Keys</h2>
+        <p class="text-xs text-zinc-400">Saved locally on your iPhone—never uploaded to GitHub.</p>
+
+        <div>
+          <label class="block text-[11px] font-bold text-purple-300 mb-1">The Odds API v4 Key (Live Player Props)</label>
+          <input id="key-odds" type="password" placeholder="Paste the-odds-api.com key..."
+            class="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-2.5 font-mono text-xs text-white outline-none" />
         </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-emerald-300 mb-1">Groq API Key (openai/gpt-oss-120b)</label>
+          <input id="key-groq" type="password" placeholder="Paste gsk_... key..."
+            class="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 font-mono text-xs text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-zinc-300 mb-1">Gemini API Key (Optional)</label>
+          <input id="key-gemini" type="password" placeholder="Paste AIza... key..."
+            class="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-2.5 font-mono text-xs text-white outline-none" />
+        </div>
+
+        <button onclick="saveKeysAndSync()"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/25">
+          Save Keys & Load Live Props
+        </button>
       </div>
 
-      <!-- Active Parlay / DFS Slip -->
-      <div class="bg-[#0b1120] border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-            <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
-            Active Slip (<span id="slip-len">0</span>)
-          </h3>
-          <select id="slip-payout-mode" onchange="renderSlip()"
-            class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-300 outline-none">
-            <option value="dfs_power">DFS Power (3x / 5x / 10x)</option>
-            <option value="dfs_flex">DFS Flex (2.25x / 5x)</option>
-            <option value="book_parlay">Sportsbook Parlay Odds</option>
-          </select>
-        </div>
-
-        <div id="slip-list" class="space-y-2"></div>
-
-        <div id="slip-footer" class="hidden pt-3 border-t border-slate-800 space-y-3">
-          <div class="flex items-center gap-2">
-            <div class="flex-1">
-              <label class="block text-[10px] text-slate-400 mb-1">Entry Wager ($1.00 Min)</label>
-              <input id="slip-stake" type="number" value="1.00" min="1" step="0.5" oninput="updateSlipPayout()"
-                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 font-mono text-sm font-bold text-white outline-none" />
-            </div>
-            <button onclick="setQuarterKellyStake()" class="mt-4 px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-xs font-bold">
-              0.25x Kelly
-            </button>
-          </div>
-
-          <div class="bg-slate-950 rounded-xl p-3 flex items-center justify-between text-xs">
-            <div>
-              <div class="text-slate-400" id="slip-mult-label">Multiplier</div>
-              <div id="slip-mult-val" class="font-mono font-extrabold text-cyan-300 text-sm mt-0.5">3.00x</div>
-            </div>
-            <div class="text-right">
-              <div class="text-slate-400">To Return</div>
-              <div id="slip-return-val" class="font-mono font-extrabold text-emerald-400 text-sm mt-0.5">$3.00</div>
-            </div>
-          </div>
-
-          <button onclick="submitTrackedEntry()"
-            class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20 active:scale-[0.99] transition">
-            Lock & Track Entry
-          </button>
-        </div>
-      </div>
-
-      <!-- Entry History & Post-Mortem Grading -->
-      <div class="bg-[#0b1120] border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Entry Log & Grading</h3>
-          <span class="text-[10px] text-slate-400">Tap result to update bankroll</span>
-        </div>
-        <div id="history-container" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: SETUP & IPHONE INSTALL ==================== -->
-    <section id="tab-setup" class="hidden space-y-4">
-      <div class="bg-[#0b1120] border border-cyan-500/30 rounded-2xl p-4 space-y-3">
-        <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i data-lucide="key-round" class="w-4 h-4 text-cyan-400"></i>
-          Live Data & AI Connections (Stored Locally)
-        </h2>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Keys are saved strictly in your iPhone's local browser storage—never uploaded to GitHub.
-        </p>
-
-        <div class="space-y-3 pt-1">
-          <div>
-            <label class="block text-[11px] font-bold text-cyan-300 mb-1">The Odds API v4 Key (Real-Time Lines)</label>
-            <input id="cfg-odds-key" type="password" placeholder="Paste your the-odds-api.com key..." onchange="saveApiConfigs()"
-              class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-400 rounded-xl px-3 py-2.5 font-mono text-xs text-white outline-none" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-emerald-300 mb-1">Groq API Key (openai/gpt-oss-120b Analyst)</label>
-            <input id="cfg-groq-key" type="password" placeholder="Paste gsk_... key for fast AI audits" onchange="saveApiConfigs()"
-              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-400 rounded-xl px-3 py-2.5 font-mono text-xs text-white outline-none" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Or Gemini API Key (Optional Backup)</label>
-            <input id="cfg-gemini-key" type="password" placeholder="Paste AIza... key" onchange="saveApiConfigs()"
-              class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-400 rounded-xl px-3 py-2.5 font-mono text-xs text-white outline-none" />
-          </div>
-
-          <button onclick="saveApiConfigs(true)"
-            class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition">
-            Save Keys & Fetch Live Slate
-          </button>
-        </div>
-      </div>
-
-      <!-- iPhone Safari Home Screen Guide -->
-      <div class="bg-[#0b1120] border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-white">Add to iPhone Home Screen</h3>
-          <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px] font-bold">iOS PWA</span>
-        </div>
-        <ol class="space-y-2 text-xs text-slate-300">
-          <li><strong>1.</strong> Open your GitHub Pages URL in <strong>Safari</strong> on iPhone.</li>
-          <li><strong>2.</strong> Tap the bottom <strong>Share</strong> icon (<span class="font-mono text-cyan-300">[↑]</span>).</li>
-          <li><strong>3.</strong> Tap <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</li>
-        </ol>
+      <div class="pp-card rounded-2xl p-4 space-y-2 text-xs text-zinc-300">
+        <div class="font-black text-white">Add to iPhone Home Screen</div>
+        <p>1. Open your GitHub Pages URL in <strong>Safari</strong>.</p>
+        <p>2. Tap <strong>Share ([↑])</strong> at the bottom &rarr; <strong>Add to Home Screen</strong>.</p>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== AI ANALYST MODAL ==================== -->
-  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-[#0b1120] border-t sm:border border-cyan-500/30 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+  <!-- ==================== PRIZEPICKS BOTTOM LINEUP DRAWER ==================== -->
+  <div id="lineup-drawer" class="fixed bottom-0 inset-x-0 z-40 pp-drawer shadow-2xl">
+    <div class="max-w-lg mx-auto px-3.5 pt-2.5">
+      <!-- Collapsed Bar (Always Visible) -->
+      <div onclick="toggleDrawerExpand()" class="flex items-center justify-between cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-purple-600 font-mono font-black text-xs flex items-center justify-center text-white" id="drawer-count">0</div>
           <div>
-            <h3 class="text-sm font-extrabold text-white">EdgePulse Quant AI Auditor</h3>
-            <p id="ai-provider-label" class="text-[10px] text-slate-400">Strict Anti-Hallucination Mode</p>
+            <div class="text-xs font-black text-white flex items-center gap-1.5">
+              <span id="drawer-title">Select 2 to 6 Picks</span>
+              <span id="drawer-mult-pill" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[10px]">3x</span>
+            </div>
+            <div id="drawer-subtitle" class="text-[10px] text-zinc-400">Cross-team enforced • Tap to expand lineup</div>
           </div>
         </div>
-        <button onclick="closeAiModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+        <button class="p-1.5 rounded-lg bg-zinc-900 text-zinc-300">
+          <i id="drawer-chevron" data-lucide="chevron-up" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Expanded Lineup Body -->
+      <div id="drawer-body" class="hidden mt-3 pt-3 border-t border-zinc-800 space-y-3 max-h-[65vh] overflow-y-auto">
+        <!-- Audit Rule Alert -->
+        <div id="drawer-audit-box" class="hidden rounded-xl p-2.5 text-[11px] font-medium"></div>
+
+        <!-- Selected Picks List -->
+        <div id="drawer-picks-list" class="space-y-2"></div>
+
+        <!-- Power Play vs Flex Play Toggle -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-power-play" onclick="setPlayType('power')"
+            class="p-2.5 rounded-xl border text-left transition bg-purple-600/20 border-purple-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-white">Power Play</span>
+              <span id="power-mult-label" class="font-mono text-xs font-black text-emerald-400">3x</span>
+            </div>
+            <div class="text-[10px] text-zinc-400 mt-0.5">All picks must hit</div>
+          </button>
+
+          <button id="btn-flex-play" onclick="setPlayType('flex')"
+            class="p-2.5 rounded-xl border text-left transition bg-zinc-900 border-zinc-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-white">Flex Play</span>
+              <span id="flex-mult-label" class="font-mono text-xs font-black text-purple-300">2.25x</span>
+            </div>
+            <div class="text-[10px] text-zinc-400 mt-0.5">Win even if 1 misses (3+)</div>
+          </button>
+        </div>
+
+        <!-- Entry Amount & Submit -->
+        <div class="flex items-center gap-2">
+          <div class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] text-zinc-400 font-bold">Entry $</span>
+            <input id="entry-amount" type="number" value="1.00" min="1" step="0.5" oninput="updateDrawerPayout()"
+              class="w-20 bg-transparent text-right font-mono text-sm font-black text-white outline-none" />
+          </div>
+          <div class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-[11px] text-zinc-400 font-bold">To Win</span>
+            <span id="entry-payout" class="font-mono text-sm font-black text-emerald-400">$3.00</span>
+          </div>
+        </div>
+
+        <button onclick="placePrizePicksEntry()"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-lg active:scale-[0.99] transition">
+          Place Entry
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD CUSTOM PROP MODAL (NO-VIG AUDITED) ==================== -->
+  <div id="custom-prop-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-[#14141e] border-t sm:border border-zinc-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">Add & De-Vig PrizePicks Prop</h3>
+        <button onclick="closeCustomPropModal()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div id="ai-messages" class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-slate-300 leading-relaxed">
-          Ready. I only cite odds currently loaded in your live feed or active slip—never guessed stats. Ask me to audit your active slip or rank the top +EV spots on the current slate.
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] text-zinc-400 font-bold mb-1">Player Name</label>
+          <input id="cp-player" type="text" placeholder="e.g. Luka Doncic"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-400 font-bold mb-1">Team Abbr</label>
+          <input id="cp-team" type="text" placeholder="e.g. DAL"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white uppercase outline-none" />
         </div>
       </div>
 
-      <div class="px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-800/70">
-        <button onclick="quickAiAsk('Audit my active slip for correlation, EV edge, and downside risk.')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 text-[11px] text-cyan-300 font-semibold">Audit Active Slip</button>
-        <button onclick="quickAiAsk('Rank the top 2 cross-team +EV legs from the live slate right now.')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 text-[11px] text-emerald-300 font-semibold">Best 2-Leg Cross-Team</button>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[10px] text-zinc-400 font-bold mb-1">Sport</label>
+          <select id="cp-sport" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none h-[34px]">
+            <option>NBA</option>
+            <option>NFL</option>
+            <option>CBB</option>
+            <option>CFB</option>
+            <option>WNBA</option>
+            <option>MLB</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-400 font-bold mb-1">Stat Type</label>
+          <select id="cp-stat" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none h-[34px]">
+            <option>Points</option>
+            <option>Rebounds</option>
+            <option>Assists</option>
+            <option>PRA</option>
+            <option>3PT Made</option>
+            <option>Pass Yds</option>
+            <option>Rush Yds</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-400 font-bold mb-1">PrizePicks Line</label>
+          <input id="cp-line" type="number" step="0.5" placeholder="28.5"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-xs text-white outline-none" />
+        </div>
       </div>
 
-      <form onsubmit="submitAiPrompt(event)" class="p-3 border-t border-slate-800 flex items-center gap-2 bg-slate-950">
-        <input id="ai-prompt-input" type="text" placeholder="Ask about live lines or slip risk..." required
-          class="flex-1 bg-[#0b1120] border border-slate-800 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Send</button>
+      <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
+        <div class="text-[10px] uppercase font-extrabold text-purple-400">Sharp Book Two-Way Odds (For True Win % & +EV)</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-1">Sharp MORE (Over) Odds</label>
+            <input id="cp-over-odds" type="number" inputmode="text" value="-130"
+              class="w-full bg-[#14141e] border border-zinc-800 rounded-lg px-2.5 py-1.5 font-mono text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-1">Sharp LESS (Under) Odds</label>
+            <input id="cp-under-odds" type="number" inputmode="text" value="102"
+              class="w-full bg-[#14141e] border border-zinc-800 rounded-lg px-2.5 py-1.5 font-mono text-xs text-white outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <button onclick="createCustomBoardCard()"
+        class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider">
+        Add Card to Board
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== AI AUDITOR MODAL ==================== -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-[#14141e] border-t sm:border border-purple-500/30 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+          <h3 class="text-sm font-black text-white">EdgePicks AI Prop Auditor</h3>
+        </div>
+        <button onclick="closeAiModal()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="ai-feed" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs">
+        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300">
+          Ask me to audit your current PrizePicks lineup or rank the highest-EV cross-team MORE/LESS picks currently on your board.
+        </div>
+      </div>
+
+      <form onsubmit="askAiAnalyst(event)" class="p-3 border-t border-zinc-800 flex gap-2 bg-zinc-950">
+        <input id="ai-input" type="text" placeholder="Audit my lineup or top +EV props..." required
+          class="flex-1 bg-[#14141e] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 text-white font-black text-xs">Send</button>
       </form>
     </div>
   </div>
 
   <!-- Toast -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
-    <div id="toast-text" class="px-4 py-2 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-xl"></div>
+    <div id="toast-msg" class="px-4 py-2 rounded-full bg-purple-600 text-white font-extrabold text-xs shadow-xl border border-purple-400/40"></div>
   </div>
-
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-cyan-500/20">
-    <div class="max-w-lg mx-auto grid grid-cols-4 h-14">
-      <button onclick="switchTab('slate')" id="nav-slate" class="flex flex-col items-center justify-center gap-1 text-cyan-400">
-        <i data-lucide="activity" class="w-5 h-5"></i>
-        <span class="text-[10px] font-bold">Live Slate</span>
-      </button>
-      <button onclick="switchTab('devig')" id="nav-devig" class="flex flex-col items-center justify-center gap-1 text-slate-400">
-        <i data-lucide="scale" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">No-Vig +EV</span>
-      </button>
-      <button onclick="switchTab('slip')" id="nav-slip" class="flex flex-col items-center justify-center gap-1 text-slate-400">
-        <div class="relative">
-          <i data-lucide="layers" class="w-5 h-5"></i>
-          <span id="nav-badge" class="hidden absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-emerald-400 text-slate-950 font-mono font-extrabold text-[9px] flex items-center justify-center">0</span>
-        </div>
-        <span class="text-[10px] font-semibold">Slip & Bank</span>
-      </button>
-      <button onclick="switchTab('setup')" id="nav-setup" class="flex flex-col items-center justify-center gap-1 text-slate-400">
-        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">Keys & App</span>
-      </button>
-    </div>
-  </nav>
 
   <script>
     // ==================== PWA MANIFEST ====================
-    (function setupManifest() {
+    (function initManifest() {
       const icon = document.getElementById('app-icon-link').href;
       const manifest = {
-        name: "EdgePulse Quant Terminal",
-        short_name: "EdgePulse",
+        name: "EdgePicks AI Prop Board",
+        short_name: "EdgePicks",
         start_url: "./",
         display: "standalone",
-        background_color: "#050811",
-        theme_color: "#050811",
+        background_color: "#0b0b0f",
+        theme_color: "#0b0b0f",
         icons: [
           { src: icon, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
           { src: icon, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
@@ -501,713 +433,614 @@
       );
     })();
 
-    // ==================== UNIFIED QUANT MATH ENGINE ====================
-    const QuantEngine = {
-      americanToDecimal(odds) {
-        const o = Number(odds);
-        if (o >= 100) return 1 + o / 100;
-        if (o <= -100) return 1 + 100 / Math.abs(o);
-        return 1;
-      },
+    // ==================== QUANT MATH ENGINE ====================
+    const MathCore = {
       americanToImplied(odds) {
         const o = Number(odds);
         if (o >= 100) return 100 / (o + 100);
         if (o <= -100) return Math.abs(o) / (Math.abs(o) + 100);
         return 0;
       },
-      probToAmerican(prob) {
-        if (prob <= 0 || prob >= 1) return 0;
-        if (prob >= 0.5) return -Math.round((prob / (1 - prob)) * 100);
-        return Math.round(((1 - prob) / prob) * 100);
+      americanToDecimal(odds) {
+        const o = Number(odds);
+        if (o >= 100) return 1 + o / 100;
+        if (o <= -100) return 1 + 100 / Math.abs(o);
+        return 1;
       },
-      decimalToAmerican(dec) {
-        if (dec >= 2) return Math.round((dec - 1) * 100);
-        if (dec > 1) return -Math.round(100 / (dec - 1));
-        return 0;
+      devig(overOdds, underOdds) {
+        const pO = this.americanToImplied(overOdds);
+        const pU = this.americanToImplied(underOdds);
+        const sum = pO + pU;
+        if (sum <= 0) return { overProb: 0.5, underProb: 0.5 };
+        return { overProb: pO / sum, underProb: pU / sum };
       },
-      formatOdds(odds) {
-        const o = Math.round(Number(odds));
-        return o > 0 ? `+${o}` : `${o}`;
-      },
-      // Exact Multiplicative Two-Way No-Vig De-Vigging
-      devigTwoWay(oddsA, oddsB) {
-        const impA = this.americanToImplied(oddsA);
-        const impB = this.americanToImplied(oddsB);
-        const totalImp = impA + impB;
-        if (totalImp <= 0) return null;
-        const trueProbA = impA / totalImp;
-        const trueProbB = impB / totalImp;
-        const vigPct = (totalImp - 1) * 100;
-        return {
-          trueProbA,
-          trueProbB,
-          fairOddsA: this.probToAmerican(trueProbA),
-          fairOddsB: this.probToAmerican(trueProbB),
-          vigPct
-        };
-      },
-      evaluateEdge(trueProb, offeredOdds) {
-        const dec = this.americanToDecimal(offeredOdds);
-        const imp = this.americanToImplied(offeredOdds);
-        const evPct = ((trueProb * dec) - 1) * 100;
-        const b = dec - 1;
-        const fullKelly = b > 0 ? Math.max(0, ((b * trueProb) - (1 - trueProb)) / b) : 0;
-        return {
-          decimal: dec,
-          impliedPct: imp * 100,
-          trueProbPct: trueProb * 100,
-          evPct,
-          fullKellyPct: fullKelly * 100
-        };
+      // PrizePicks 2-Pick Power implied baseline is -119 (1.84x per leg)
+      calcDfsEv(trueProb, impliedPrice = -119) {
+        const dec = this.americanToDecimal(impliedPrice);
+        return ((trueProb * dec) - 1) * 100;
       }
     };
 
-    // ==================== APPLICATION STATE ====================
-    const SPORTS_MAP = [
-      { label: 'NBA', key: 'basketball_nba' },
-      { label: 'NFL', key: 'americanfootball_nfl' },
-      { label: 'CBB', key: 'basketball_ncaab' },
-      { label: 'CFB', key: 'americanfootball_ncaaf' },
-      { label: 'WNBA', key: 'basketball_wnba' },
-      { label: 'MLB', key: 'baseball_mlb' }
+    // ==================== STATE ====================
+    const SPORTS = [
+      { label: 'NBA', key: 'basketball_nba', markets: 'player_points,player_rebounds,player_assists,player_points_rebounds_assists,player_threes' },
+      { label: 'NFL', key: 'americanfootball_nfl', markets: 'player_pass_yds,player_rush_yds,player_reception_yds,player_receptions' },
+      { label: 'CBB', key: 'basketball_ncaab', markets: 'player_points,player_rebounds,player_assists' },
+      { label: 'CFB', key: 'americanfootball_ncaaf', markets: 'player_pass_yds,player_rush_yds' },
+      { label: 'WNBA', key: 'basketball_wnba', markets: 'player_points,player_rebounds,player_assists' },
+      { label: 'MLB', key: 'baseball_mlb', markets: 'batter_hits,batter_total_bases,pitcher_strikeouts' }
     ];
 
-    let appState = {
-      activeSport: 'basketball_nba',
-      onlyEv: false,
-      liveEvents: [],
-      lastSyncTime: null,
-      slip: [],
-      bankroll: 5.50,
-      history: [],
-      keys: {
-        odds: '',
-        groq: '',
-        gemini: ''
-      }
+    const STAT_LABELS = {
+      player_points: 'Points',
+      player_rebounds: 'Rebounds',
+      player_assists: 'Assists',
+      player_points_rebounds_assists: 'PRA',
+      player_threes: '3PT Made',
+      player_pass_yds: 'Pass Yds',
+      player_rush_yds: 'Rush Yds',
+      player_reception_yds: 'Rec Yds',
+      player_receptions: 'Receptions',
+      batter_hits: 'Hits',
+      batter_total_bases: 'Total Bases',
+      pitcher_strikeouts: 'Strikeouts'
     };
 
-    // Load persisted state safely
+    let state = {
+      sport: 'basketball_nba',
+      statFilter: 'All',
+      evOnly: false,
+      cards: [],
+      lineup: [], // { cardId, player, team, stat, line, pick: 'MORE'|'LESS', trueProb, evPct }
+      playType: 'power',
+      drawerOpen: false,
+      bankroll: 5.50,
+      entries: [],
+      keys: { odds: '', groq: '', gemini: '' }
+    };
+
     try {
-      const saved = JSON.parse(localStorage.getItem('edgepulse_quant_v2') || '{}');
-      if (typeof saved.bankroll === 'number' && !isNaN(saved.bankroll)) appState.bankroll = saved.bankroll;
-      if (Array.isArray(saved.slip)) appState.slip = saved.slip;
-      if (Array.isArray(saved.history)) appState.history = saved.history;
-      if (Array.isArray(saved.liveEvents)) appState.liveEvents = saved.liveEvents;
-      if (saved.lastSyncTime) appState.lastSyncTime = saved.lastSyncTime;
-      if (saved.keys) appState.keys = { ...appState.keys, ...saved.keys };
+      const saved = JSON.parse(localStorage.getItem('edgepicks_pp_v1') || '{}');
+      if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
+      if (Array.isArray(saved.cards)) state.cards = saved.cards;
+      if (Array.isArray(saved.lineup)) state.lineup = saved.lineup;
+      if (Array.isArray(saved.entries)) state.entries = saved.entries;
+      if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
     } catch (e) {}
 
-    function persistState() {
+    function saveState() {
       try {
-        localStorage.setItem('edgepulse_quant_v2', JSON.stringify({
-          bankroll: appState.bankroll,
-          slip: appState.slip,
-          history: appState.history,
-          liveEvents: appState.liveEvents,
-          lastSyncTime: appState.lastSyncTime,
-          keys: appState.keys
+        localStorage.setItem('edgepicks_pp_v1', JSON.stringify({
+          bankroll: state.bankroll,
+          cards: state.cards,
+          lineup: state.lineup,
+          entries: state.entries,
+          keys: state.keys
         }));
       } catch (e) {}
     }
 
-    // ==================== LIVE ODDS API V4 FETCHER ====================
-    async function fetchLiveOdds(forceRefresh = false) {
-      const apiKey = appState.keys.odds.trim();
+    // ==================== LIVE PLAYER PROPS FETCHER (THE ODDS API V4) ====================
+    async function fetchLivePlayerProps() {
+      const apiKey = state.keys.odds.trim();
       if (!apiKey) {
-        showToast('Add your Odds API v4 key in Keys & App');
-        switchTab('setup');
+        showToast('Add your Odds API key in Settings');
+        switchView('setup');
         return;
       }
 
-      const icon = document.getElementById('fetch-icon');
-      icon.classList.add('animate-spin');
+      const spin = document.getElementById('sync-spin');
+      spin.classList.add('animate-spin');
 
       try {
-        const url = `https://api.the-odds-api.com/v4/sports/${appState.activeSport}/odds/?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=h2h,totals&oddsFormat=american`;
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error(`API Error ${response.status}: Check key or quota`);
-        }
-        const rawGames = await response.json();
-        const normalized = normalizeOddsApiGames(rawGames, appState.activeSport);
+        // Step 1: Fetch upcoming events for active sport (1 credit)
+        const evRes = await fetch(`https://api.the-odds-api.com/v4/sports/${state.sport}/events?apiKey=${encodeURIComponent(apiKey)}`);
+        if (!evRes.ok) throw new Error(`Events Error ${evRes.status}`);
+        const events = await evRes.json();
+        const upcoming = events.slice(0, 4); // Cap to first 4 games to conserve API credits
 
-        // Replace only events for the active sport so other cached sports stay intact
-        appState.liveEvents = [
-          ...appState.liveEvents.filter(e => e.sportKey !== appState.activeSport),
-          ...normalized
+        if (!upcoming.length) {
+          showToast('No scheduled games found for this sport');
+          spin.classList.remove('animate-spin');
+          return;
+        }
+
+        const sportCfg = SPORTS.find(s => s.key === state.sport);
+        const newCards = [];
+
+        // Step 2: Fetch player props per game
+        for (const game of upcoming) {
+          const propUrl = `https://api.the-odds-api.com/v4/sports/${state.sport}/events/${game.id}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${sportCfg.markets}&oddsFormat=american`;
+          const pRes = await fetch(propUrl);
+          if (!pRes.ok) continue;
+          const pData = await pRes.json();
+          const extracted = parseEventPlayerProps(pData, sportCfg.label);
+          newCards.push(...extracted);
+        }
+
+        state.cards = [
+          ...state.cards.filter(c => c.sport !== sportCfg.label || c.isCustom),
+          ...newCards
         ];
-        appState.lastSyncTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        persistState();
-        updateHeaderFeedBadge();
-        renderSlate();
-        showToast(`Loaded ${normalized.length} verified markets`);
+        saveState();
+        renderStatStrip();
+        renderBoard();
+        showToast(`Synced ${newCards.length} live player props`);
       } catch (err) {
-        showToast(err.message || 'Failed to fetch live odds');
+        showToast(err.message || 'Live prop sync failed');
       } finally {
-        icon.classList.remove('animate-spin');
+        spin.classList.remove('animate-spin');
       }
     }
 
-    // Derives consensus sharp no-vig probability across US books vs best available book price
-    function normalizeOddsApiGames(games, sportKey) {
-      const sportObj = SPORTS_MAP.find(s => s.key === sportKey);
-      const sportLabel = sportObj ? sportObj.label : sportKey;
-      const results = [];
+    function parseEventPlayerProps(eventData, sportLabel) {
+      if (!eventData.bookmakers || !eventData.bookmakers.length) return [];
+      const matchupShort = `${abbreviateTeam(eventData.away_team)} @ ${abbreviateTeam(eventData.home_team)}`;
+      const gameTime = new Date(eventData.commence_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const propBuckets = {};
 
-      games.forEach(game => {
-        if (!game.bookmakers || game.bookmakers.length < 2) return;
-        const startTime = new Date(game.commence_time).toLocaleString([], {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-
-        // Analyze H2H (Moneyline) across all returned books
-        const homePrices = [];
-        const awayPrices = [];
-
-        game.bookmakers.forEach(book => {
-          const h2h = book.markets?.find(m => m.key === 'h2h');
-          if (!h2h || h2h.outcomes.length < 2) return;
-          const homeOut = h2h.outcomes.find(o => o.name === game.home_team);
-          const awayOut = h2h.outcomes.find(o => o.name === game.away_team);
-          if (homeOut && awayOut) {
-            const dv = QuantEngine.devigTwoWay(homeOut.price, awayOut.price);
-            if (dv) {
-              homePrices.push({ book: book.title, price: homeOut.price, trueProb: dv.trueProbA });
-              awayPrices.push({ book: book.title, price: awayOut.price, trueProb: dv.trueProbB });
+      eventData.bookmakers.forEach(book => {
+        (book.markets || []).forEach(mkt => {
+          const statName = STAT_LABELS[mkt.key] || mkt.key;
+          (mkt.outcomes || []).forEach(out => {
+            if (!out.description || typeof out.point !== 'number') return;
+            const key = `${out.description}|${statName}|${out.point}`;
+            if (!propBuckets[key]) {
+              propBuckets[key] = {
+                player: out.description,
+                stat: statName,
+                line: out.point,
+                overs: [],
+                unders: []
+              };
             }
-          }
+            if (out.name === 'Over') propBuckets[key].overs.push(out.price);
+            if (out.name === 'Under') propBuckets[key].unders.push(out.price);
+          });
         });
-
-        if (homePrices.length >= 2) {
-          const avgTrueHome = homePrices.reduce((s, x) => s + x.trueProb, 0) / homePrices.length;
-          const bestHome = homePrices.reduce((best, cur) =>
-            QuantEngine.americanToDecimal(cur.price) > QuantEngine.americanToDecimal(best.price) ? cur : best
-          );
-          const homeEdge = QuantEngine.evaluateEdge(avgTrueHome, bestHome.price);
-
-          results.push({
-            id: `${game.id}-home`,
-            gameId: game.id,
-            sportKey,
-            sport: sportLabel,
-            startTime,
-            matchup: `${game.away_team} @ ${game.home_team}`,
-            team: game.home_team,
-            market: `${game.home_team} ML`,
-            bestBook: bestHome.book,
-            odds: bestHome.price,
-            trueProb: avgTrueHome,
-            evPct: homeEdge.evPct,
-            impliedPct: homeEdge.impliedPct,
-            booksCount: homePrices.length
-          });
-
-          const avgTrueAway = awayPrices.reduce((s, x) => s + x.trueProb, 0) / awayPrices.length;
-          const bestAway = awayPrices.reduce((best, cur) =>
-            QuantEngine.americanToDecimal(cur.price) > QuantEngine.americanToDecimal(best.price) ? cur : best
-          );
-          const awayEdge = QuantEngine.evaluateEdge(avgTrueAway, bestAway.price);
-
-          results.push({
-            id: `${game.id}-away`,
-            gameId: game.id,
-            sportKey,
-            sport: sportLabel,
-            startTime,
-            matchup: `${game.away_team} @ ${game.home_team}`,
-            team: game.away_team,
-            market: `${game.away_team} ML`,
-            bestBook: bestAway.book,
-            odds: bestAway.price,
-            trueProb: avgTrueAway,
-            evPct: awayEdge.evPct,
-            impliedPct: awayEdge.impliedPct,
-            booksCount: awayPrices.length
-          });
-        }
       });
 
-      return results.sort((a, b) => b.evPct - a.evPct);
+      const cards = [];
+      Object.values(propBuckets).forEach((b, idx) => {
+        if (!b.overs.length || !b.unders.length) return;
+        const avgOver = b.overs.reduce((a, c) => a + c, 0) / b.overs.length;
+        const avgUnder = b.unders.reduce((a, c) => a + c, 0) / b.unders.length;
+        const dv = MathCore.devig(avgOver, avgUnder);
+        const overEv = MathCore.calcDfsEv(dv.overProb);
+        const underEv = MathCore.calcDfsEv(dv.underProb);
+
+        cards.push({
+          id: `${eventData.id}-${idx}-${b.player.replace(/\s+/g, '')}`,
+          sport: sportLabel,
+          player: b.player,
+          team: matchupShort,
+          matchup: `${matchupShort} • ${gameTime}`,
+          stat: b.stat,
+          line: b.line,
+          overProb: dv.overProb,
+          underProb: dv.underProb,
+          overEv,
+          underEv,
+          isCustom: false
+        });
+      });
+
+      return cards.sort((a, b) => Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv));
     }
 
-    // ==================== RENDER SLATE ====================
-    function renderSportPills() {
-      const container = document.getElementById('sport-pills');
-      container.innerHTML = SPORTS_MAP.map(s => {
-        const active = appState.activeSport === s.key;
+    function abbreviateTeam(name) {
+      if (!name) return 'TM';
+      const parts = name.trim().split(' ');
+      return parts[parts.length - 1].slice(0, 3).toUpperCase();
+    }
+
+    // ==================== CUSTOM PROP CREATOR ====================
+    function openCustomPropModal() {
+      document.getElementById('custom-prop-modal').classList.remove('hidden');
+    }
+    function closeCustomPropModal() {
+      document.getElementById('custom-prop-modal').classList.add('hidden');
+    }
+
+    function createCustomBoardCard() {
+      const player = document.getElementById('cp-player').value.trim();
+      const team = document.getElementById('cp-team').value.trim().toUpperCase();
+      const sport = document.getElementById('cp-sport').value;
+      const stat = document.getElementById('cp-stat').value;
+      const line = parseFloat(document.getElementById('cp-line').value);
+      const overOdds = parseFloat(document.getElementById('cp-over-odds').value);
+      const underOdds = parseFloat(document.getElementById('cp-under-odds').value);
+
+      if (!player || !team || isNaN(line)) {
+        showToast('Enter player, team, and line');
+        return;
+      }
+      if (isNaN(overOdds) || isNaN(underOdds) || (overOdds > -100 && overOdds < 100) || (underOdds > -100 && underOdds < 100)) {
+        showToast('Enter valid American odds (<= -100 or >= 100)');
+        return;
+      }
+
+      const dv = MathCore.devig(overOdds, underOdds);
+      const card = {
+        id: `custom-${Date.now()}`,
+        sport,
+        player,
+        team,
+        matchup: `${team} • Audited Prop`,
+        stat,
+        line,
+        overProb: dv.overProb,
+        underProb: dv.underProb,
+        overEv: MathCore.calcDfsEv(dv.overProb),
+        underEv: MathCore.calcDfsEv(dv.underProb),
+        isCustom: true
+      };
+
+      state.cards.unshift(card);
+      state.sport = SPORTS.find(s => s.label === sport)?.key || state.sport;
+      saveState();
+      closeCustomPropModal();
+      renderSportStrip();
+      renderStatStrip();
+      renderBoard();
+      showToast(`${player} ${line} ${stat} added to board`);
+    }
+
+    // ==================== RENDER BOARD & STRIPS ====================
+    function renderSportStrip() {
+      const el = document.getElementById('sport-strip');
+      el.innerHTML = SPORTS.map(s => {
+        const active = state.sport === s.key;
         return `<button onclick="selectSport('${s.key}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
+          class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition ${
             active
-              ? 'bg-cyan-400 text-slate-950 shadow-sm shadow-cyan-400/30'
-              : 'bg-[#0b1120] text-slate-400 border border-slate-800 hover:text-white'
+              ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+              : 'bg-zinc-900 text-zinc-400 hover:text-white'
           }">${s.label}</button>`;
       }).join('');
     }
 
     function selectSport(key) {
-      appState.activeSport = key;
-      renderSportPills();
-      renderSlate();
+      state.sport = key;
+      state.statFilter = 'All';
+      renderSportStrip();
+      renderStatStrip();
+      renderBoard();
     }
 
-    function toggleOnlyEvFilter() {
-      appState.onlyEv = !appState.onlyEv;
-      const btn = document.getElementById('btn-only-ev');
-      btn.className = appState.onlyEv
-        ? 'px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-xs font-extrabold text-emerald-300 transition'
-        : 'px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-800 text-xs font-bold text-slate-400 transition';
-      renderSlate();
+    function renderStatStrip() {
+      const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
+      const sportCards = state.cards.filter(c => c.sport === sportLabel);
+      const uniqueStats = ['All', ...new Set(sportCards.map(c => c.stat))];
+      const el = document.getElementById('stat-strip');
+      el.innerHTML = uniqueStats.map(st => {
+        const active = state.statFilter === st;
+        return `<button onclick="selectStat('${st}')"
+          class="px-3 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
+            active
+              ? 'bg-zinc-800 text-purple-300 border border-purple-500/40'
+              : 'bg-transparent text-zinc-500 hover:text-zinc-300'
+          }">${st}</button>`;
+      }).join('');
     }
 
-    function updateHeaderFeedBadge() {
-      const beacon = document.getElementById('live-beacon');
-      const label = document.getElementById('data-source-badge');
-      if (appState.liveEvents.length > 0 && appState.lastSyncTime) {
-        beacon.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 beacon';
-        label.textContent = `Odds API Live • Synced ${appState.lastSyncTime}`;
-      } else {
-        beacon.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 beacon';
-        label.textContent = 'Connect Odds API Key in Setup';
-      }
+    function selectStat(st) {
+      state.statFilter = st;
+      renderStatStrip();
+      renderBoard();
     }
 
-    function renderSlate() {
-      const query = document.getElementById('slate-search').value.trim().toLowerCase();
-      const sportEvents = appState.liveEvents.filter(e => e.sportKey === appState.activeSport);
-      const evPlays = sportEvents.filter(e => e.evPct > 0);
+    function toggleEvOnly() {
+      state.evOnly = !state.evOnly;
+      const btn = document.getElementById('btn-ev-only');
+      btn.className = state.evOnly
+        ? 'px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-[11px] font-extrabold text-emerald-400 transition'
+        : 'px-3 py-2 rounded-xl bg-[#15151f] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition';
+      renderBoard();
+    }
 
-      document.getElementById('kpi-ev-count').textContent = evPlays.length;
-      document.getElementById('kpi-feed-status').textContent = sportEvents.length ? `${sportEvents.length} Lines Audited` : 'No Lines Loaded';
-      document.getElementById('kpi-top-edge').textContent = evPlays.length ? `+${evPlays[0].evPct.toFixed(2)}%` : '--';
-      document.getElementById('kpi-bankroll').textContent = `$${appState.bankroll.toFixed(2)}`;
+    function renderBoard() {
+      document.getElementById('hdr-bankroll').textContent = `$${state.bankroll.toFixed(2)}`;
+      const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
+      const q = document.getElementById('board-search').value.trim().toLowerCase();
 
-      const filtered = sportEvents.filter(e => {
-        if (appState.onlyEv && e.evPct <= 0) return false;
-        if (!query) return true;
-        return e.matchup.toLowerCase().includes(query) ||
-               e.market.toLowerCase().includes(query) ||
-               e.bestBook.toLowerCase().includes(query);
+      const filtered = state.cards.filter(c => {
+        if (c.sport !== sportLabel) return false;
+        if (state.statFilter !== 'All' && c.stat !== state.statFilter) return false;
+        const bestEv = Math.max(c.overEv, c.underEv);
+        if (state.evOnly && bestEv <= 0) return false;
+        if (q && !c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q)) return false;
+        return true;
       });
 
-      const container = document.getElementById('slate-container');
+      const grid = document.getElementById('prop-grid');
       if (!filtered.length) {
-        container.innerHTML = `
-          <div class="bg-[#0b1120] border border-slate-800 rounded-2xl p-6 text-center space-y-3">
-            <div class="w-10 h-10 rounded-full bg-cyan-500/15 text-cyan-300 flex items-center justify-center mx-auto">
-              <i data-lucide="database" class="w-5 h-5"></i>
-            </div>
-            <div class="text-sm font-bold text-white">No Live Lines Loaded for This Filter</div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              To prevent fake or outdated stats, EdgePulse never displays invented games. Tap <strong>Live Odds</strong> with your Odds API key, or use the <strong>No-Vig +EV</strong> tab to audit any PrizePicks/Power Picks prop manually.
+        grid.innerHTML = `
+          <div class="col-span-2 pp-card rounded-2xl p-6 text-center space-y-3">
+            <div class="w-10 h-10 rounded-full bg-purple-600/20 text-purple-400 flex items-center justify-center mx-auto font-black">P</div>
+            <div class="text-sm font-black text-white">No Props Loaded on ${sportLabel} Board</div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Tap <strong>Live</strong> in the top bar with your Odds API key to pull live player props, or tap <strong>+ Prop</strong> to add any PrizePicks line manually.
             </p>
-            <div class="flex justify-center gap-2 pt-1">
-              <button onclick="switchTab('setup')" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs">Configure API Key</button>
-              <button onclick="switchTab('devig')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">Audit Custom Prop</button>
+            <div class="flex justify-center gap-2">
+              <button onclick="openCustomPropModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">+ Add PrizePicks Prop</button>
+              <button onclick="switchView('setup')" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-xs">API Keys</button>
             </div>
           </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(card => {
+        const sel = state.lineup.find(l => l.cardId === card.id);
+        const bestEv = Math.max(card.overEv, card.underEv);
+        const bestProb = Math.max(card.overProb, card.underProb) * 100;
+        const isDemon = bestEv >= 4.0;
+        const isGoblin = bestEv > 0 && bestEv < 4.0;
+        const initials = card.player.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+        return `
+          <div class="pp-card ${sel ? 'pp-card-selected' : ''} rounded-2xl p-3 flex flex-col justify-between relative overflow-hidden">
+            <!-- Top Badge Row -->
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 font-mono text-[9px] font-bold">${card.team}</span>
+              ${isDemon ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-mono text-[9px] font-black flex items-center gap-0.5">🔥 +${bestEv.toFixed(1)}%</span>` :
+                isGoblin ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[9px] font-black">⚡ +${bestEv.toFixed(1)}%</span>` :
+                `<span class="font-mono text-[9px] text-zinc-500">${bestProb.toFixed(0)}% Win</span>`}
+            </div>
+
+            <!-- Player Avatar + Name -->
+            <div class="my-2.5 text-center">
+              <div class="w-11 h-11 rounded-full bg-gradient-to-br from-purple-600/30 to-zinc-800 border border-purple-500/30 flex items-center justify-center mx-auto font-black text-xs text-purple-200">
+                ${initials}
+              </div>
+              <div class="text-xs font-extrabold text-white mt-1.5 truncate">${card.player}</div>
+              <div class="text-[10px] text-zinc-400 truncate">${card.matchup}</div>
+            </div>
+
+            <!-- PrizePicks Line Projection Box -->
+            <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl py-1.5 px-2 text-center mb-2.5">
+              <div class="font-mono text-base font-black text-white leading-tight">${card.line}</div>
+              <div class="text-[10px] font-bold text-zinc-400">${card.stat}</div>
+            </div>
+
+            <!-- MORE / LESS Buttons -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="togglePick('${card.id}', 'MORE')"
+                class="py-2 rounded-xl font-black text-[11px] tracking-wide transition active:scale-95 ${
+                  sel?.pick === 'MORE'
+                    ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/30'
+                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800'
+                }">
+                MORE
+              </button>
+              <button onclick="togglePick('${card.id}', 'LESS')"
+                class="py-2 rounded-xl font-black text-[11px] tracking-wide transition active:scale-95 ${
+                  sel?.pick === 'LESS'
+                    ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800'
+                }">
+                LESS
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== LINEUP DRAWER & PAYOUTS ====================
+    function togglePick(cardId, direction) {
+      const existingIdx = state.lineup.findIndex(l => l.cardId === cardId);
+      if (existingIdx >= 0) {
+        if (state.lineup[existingIdx].pick === direction) {
+          state.lineup.splice(existingIdx, 1);
+          saveState();
+          renderBoard();
+          renderDrawer();
+          return;
+        }
+        // Flip MORE <-> LESS
+        const card = state.cards.find(c => c.id === cardId);
+        state.lineup[existingIdx].pick = direction;
+        state.lineup[existingIdx].trueProb = direction === 'MORE' ? card.overProb : card.underProb;
+        state.lineup[existingIdx].evPct = direction === 'MORE' ? card.overEv : card.underEv;
+        saveState();
+        renderBoard();
+        renderDrawer();
+        return;
+      }
+
+      if (state.lineup.length >= 6) {
+        showToast('Max 6 picks per PrizePicks lineup');
+        return;
+      }
+
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      // Cross-Team Enforcement
+      if (state.lineup.some(l => l.team.toLowerCase() === card.team.toLowerCase())) {
+        showToast(`Blocked: Already have a pick from ${card.team}`);
+        return;
+      }
+
+      state.lineup.push({
+        cardId: card.id,
+        player: card.player,
+        team: card.team,
+        stat: card.stat,
+        line: card.line,
+        pick: direction,
+        trueProb: direction === 'MORE' ? card.overProb : card.underProb,
+        evPct: direction === 'MORE' ? card.overEv : card.underEv
+      });
+
+      if (state.lineup.length >= 2) state.drawerOpen = true;
+      saveState();
+      renderBoard();
+      renderDrawer();
+    }
+
+    function toggleDrawerExpand() {
+      state.drawerOpen = !state.drawerOpen;
+      renderDrawer();
+    }
+
+    function setPlayType(type) {
+      state.playType = type;
+      renderDrawer();
+    }
+
+    function getMultipliers(count) {
+      const powerMap = { 2: 3, 3: 5, 4: 10, 5: 20, 6: 37.5 };
+      const flexMap = { 3: 2.25, 4: 5, 5: 10, 6: 25 };
+      return {
+        power: powerMap[count] || 0,
+        flex: flexMap[count] || 0
+      };
+    }
+
+    function renderDrawer() {
+      const n = state.lineup.length;
+      document.getElementById('drawer-count').textContent = n;
+      const body = document.getElementById('drawer-body');
+      const chev = document.getElementById('drawer-chevron');
+      const multPill = document.getElementById('drawer-mult-pill');
+
+      body.classList.toggle('hidden', !state.drawerOpen || n === 0);
+      chev.setAttribute('data-lucide', state.drawerOpen ? 'chevron-down' : 'chevron-up');
+
+      if (n < 2) {
+        document.getElementById('drawer-title').textContent = n === 0 ? 'Select 2 to 6 Picks' : 'Select 1 More Pick';
+        document.getElementById('drawer-subtitle').textContent = 'Cross-team entries enforced';
+        multPill.classList.add('hidden');
         lucide.createIcons();
         return;
       }
 
-      container.innerHTML = filtered.map(item => {
-        const inSlip = appState.slip.some(s => s.id === item.id);
-        const isPosEv = item.evPct > 0;
-        const fairAm = QuantEngine.probToAmerican(item.trueProb);
+      if (n === 2 && state.playType === 'flex') state.playType = 'power';
+      const mults = getMultipliers(n);
+      const activeMult = state.playType === 'power' ? mults.power : mults.flex;
 
-        return `
-          <article class="bg-[#0b1120] border ${isPosEv ? 'border-emerald-500/35' : 'border-slate-800'} rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-[10px] font-extrabold">${item.sport}</span>
-                <span class="text-[11px] text-slate-400">${item.startTime}</span>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold ${
-                isPosEv
-                  ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-400'
-                  : 'bg-slate-800 text-slate-400'
-              }">
-                ${item.evPct >= 0 ? '+' : ''}${item.evPct.toFixed(2)}% EV
-              </span>
-            </div>
+      document.getElementById('drawer-title').textContent = `${n}-Pick ${state.playType === 'power' ? 'Power Play' : 'Flex Play'}`;
+      document.getElementById('drawer-subtitle').textContent = `Cross-team verified • Tap to ${state.drawerOpen ? 'hide' : 'view'}`;
+      multPill.textContent = `${activeMult}x`;
+      multPill.classList.remove('hidden');
 
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[11px] text-slate-400">${item.matchup}</div>
-                <h3 class="text-sm font-extrabold text-white mt-0.5">${item.market}</h3>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs font-extrabold text-cyan-300">
-                  ${QuantEngine.formatOdds(item.odds)}
-                </div>
-                <div class="text-[10px] text-slate-500 mt-0.5">${item.bestBook}</div>
-              </div>
-            </div>
+      document.getElementById('power-mult-label').textContent = `${mults.power}x`;
+      document.getElementById('flex-mult-label').textContent = mults.flex ? `${mults.flex}x` : '3+ Picks';
 
-            <div class="bg-slate-950 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-center text-[11px]">
-              <div>
-                <div class="text-slate-500 text-[10px]">Consensus Win</div>
-                <div class="font-mono font-bold text-cyan-300">${(item.trueProb * 100).toFixed(1)}%</div>
-              </div>
-              <div>
-                <div class="text-slate-500 text-[10px]">No-Vig Fair</div>
-                <div class="font-mono font-bold text-white">${QuantEngine.formatOdds(fairAm)}</div>
-              </div>
-              <div>
-                <div class="text-slate-500 text-[10px]">Books Audited</div>
-                <div class="font-mono font-bold text-slate-300">${item.booksCount} US</div>
-              </div>
-            </div>
+      const btnP = document.getElementById('btn-power-play');
+      const btnF = document.getElementById('btn-flex-play');
+      btnP.className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'power' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'}`;
+      btnF.className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'flex' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'} ${n < 3 ? 'opacity-40 pointer-events-none' : ''}`;
 
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[10px] text-slate-500">Team: <strong class="text-slate-300">${item.team}</strong></span>
-              <button onclick="toggleSlipItem('${item.id}')"
-                class="px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 transition active:scale-95 ${
-                  inSlip
-                    ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300'
-                    : 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
-                }">
-                <i data-lucide="${inSlip ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
-                <span>${inSlip ? 'In Slip' : 'Add Leg'}</span>
-              </button>
-            </div>
-          </article>`;
-      }).join('');
-
-      lucide.createIcons();
-    }
-
-    // ==================== TWO-WAY NO-VIG ENGINE ====================
-    function applyPlatformPreset() {
-      const val = document.getElementById('dv-platform').value;
-      if (val !== 'custom') {
-        document.getElementById('dv-offered').value = val;
-      }
-      runDevigEngine();
-    }
-
-    function resetDevig() {
-      document.getElementById('dv-side-a').value = -130;
-      document.getElementById('dv-side-b').value = +102;
-      document.getElementById('dv-platform').value = '-119';
-      document.getElementById('dv-offered').value = -119;
-      runDevigEngine();
-    }
-
-    function runDevigEngine() {
-      const sideA = parseFloat(document.getElementById('dv-side-a').value);
-      const sideB = parseFloat(document.getElementById('dv-side-b').value);
-      const offered = parseFloat(document.getElementById('dv-offered').value);
-      const errEl = document.getElementById('dv-error');
-
-      const isValidOdds = o => !isNaN(o) && (o <= -100 || o >= 100);
-      if (!isValidOdds(sideA) || !isValidOdds(sideB) || !isValidOdds(offered)) {
-        errEl.textContent = 'All American odds must be <= -100 or >= +100.';
-        errEl.classList.remove('hidden');
-        return null;
-      }
-      errEl.classList.add('hidden');
-
-      const dv = QuantEngine.devigTwoWay(sideA, sideB);
-      const edge = QuantEngine.evaluateEdge(dv.trueProbA, offered);
-
-      const evEl = document.getElementById('dv-ev-out');
-      evEl.textContent = `${edge.evPct >= 0 ? '+' : ''}${edge.evPct.toFixed(2)}%`;
-      evEl.className = `font-mono text-2xl font-extrabold ${edge.evPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-      const verdictEl = document.getElementById('dv-verdict');
-      if (edge.evPct >= 3.5) {
-        verdictEl.textContent = 'Elite +EV (3rd-Leg Eligible)';
-        verdictEl.className = 'text-xs font-bold text-emerald-400 mt-0.5';
-      } else if (edge.evPct > 0) {
-        verdictEl.textContent = 'Positive +EV (2-Leg Core)';
-        verdictEl.className = 'text-xs font-bold text-cyan-300 mt-0.5';
+      // 3rd-Leg High-Confidence Gate Warning
+      const auditBox = document.getElementById('drawer-audit-box');
+      if (n >= 3 && state.lineup[2].evPct < 3.5) {
+        auditBox.className = 'rounded-xl p-2.5 text-[11px] bg-amber-500/15 border border-amber-500/40 text-amber-200';
+        auditBox.innerHTML = `<strong>2-Leg Default Alert:</strong> Leg #3 (${state.lineup[2].player}) is ${state.lineup[2].evPct.toFixed(1)}% EV. Stick to 2 picks unless Leg #3 clears +3.5% EV.`;
       } else {
-        verdictEl.textContent = 'Negative EV — Do Not Play';
-        verdictEl.className = 'text-xs font-bold text-rose-400 mt-0.5';
+        auditBox.classList.add('hidden');
       }
 
-      document.getElementById('dv-true-prob').textContent = `${edge.trueProbPct.toFixed(2)}%`;
-      document.getElementById('dv-fair-odds').textContent = QuantEngine.formatOdds(dv.fairOddsA);
-      document.getElementById('dv-vig').textContent = `${dv.vigPct.toFixed(2)}%`;
-
-      return { dv, edge, offered };
-    }
-
-    function addCustomDevigToSlip() {
-      const calc = runDevigEngine();
-      if (!calc) return;
-      const label = document.getElementById('dv-custom-label').value.trim() || `Audited Prop (${QuantEngine.formatOdds(calc.offered)})`;
-      const team = document.getElementById('dv-custom-team').value.trim().toUpperCase() || `TEAM-${Date.now().toString().slice(-3)}`;
-
-      // Enforce cross-team rule immediately
-      if (appState.slip.some(s => s.team.toLowerCase() === team.toLowerCase())) {
-        showToast(`Blocked: Already have a leg from ${team}`);
-        return;
-      }
-
-      appState.slip.push({
-        id: `custom-${Date.now()}`,
-        sport: 'PROP',
-        matchup: 'Manual De-Vig Audit',
-        team,
-        market: label,
-        bestBook: 'PrizePicks / Custom',
-        odds: calc.offered,
-        trueProb: calc.dv.trueProbA,
-        evPct: calc.edge.evPct
-      });
-
-      document.getElementById('dv-custom-label').value = '';
-      document.getElementById('dv-custom-team').value = '';
-      persistState();
-      updateNavBadge();
-      showToast('Audited leg added to slip');
-    }
-
-    // ==================== CROSS-TEAM SLIP & BANKROLL ====================
-    function toggleSlipItem(id) {
-      const idx = appState.slip.findIndex(s => s.id === id);
-      if (idx >= 0) {
-        appState.slip.splice(idx, 1);
-        persistState();
-        renderSlate();
-        renderSlip();
-        updateNavBadge();
-        showToast('Leg removed');
-        return;
-      }
-
-      const item = appState.liveEvents.find(e => e.id === id);
-      if (!item) return;
-
-      // Cross-team gate
-      if (appState.slip.some(s => s.team.toLowerCase() === item.team.toLowerCase())) {
-        showToast(`Blocked: Same-team leg (${item.team}) forbidden`);
-        return;
-      }
-
-      appState.slip.push({ ...item });
-      persistState();
-      renderSlate();
-      renderSlip();
-      updateNavBadge();
-      showToast('Cross-team leg added');
-    }
-
-    function updateNavBadge() {
-      const badge = document.getElementById('nav-badge');
-      if (appState.slip.length > 0) {
-        badge.textContent = appState.slip.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function getSlipMultiplier() {
-      const mode = document.getElementById('slip-payout-mode').value;
-      const n = appState.slip.length;
-      if (mode === 'dfs_power') {
-        if (n === 2) return 3.0;
-        if (n === 3) return 5.0;
-        if (n === 4) return 10.0;
-        if (n >= 5) return 20.0;
-      }
-      if (mode === 'dfs_flex') {
-        if (n === 3) return 2.25;
-        if (n === 4) return 5.0;
-        if (n >= 5) return 10.0;
-      }
-      return appState.slip.reduce((prod, leg) => prod * QuantEngine.americanToDecimal(leg.odds), 1);
-    }
-
-    function renderSlip() {
-      document.getElementById('slip-len').textContent = appState.slip.length;
-      const list = document.getElementById('slip-list');
-      const footer = document.getElementById('slip-footer');
-      const gateText = document.getElementById('audit-gate-text');
-
-      // Audit Gate Check
-      if (appState.slip.length >= 3) {
-        const thirdLeg = appState.slip[2];
-        if (thirdLeg.evPct < 3.5) {
-          gateText.innerHTML = `<strong class="text-amber-300">3-Leg Confidence Warning:</strong> Leg #3 (${thirdLeg.market}) is +${thirdLeg.evPct.toFixed(2)}% EV. Default rule favors 2 legs unless Leg #3 is &ge; +3.5% EV.`;
-        } else {
-          gateText.innerHTML = `<strong class="text-emerald-300">3-Leg High-Confidence Passed:</strong> All legs cross-team & Leg #3 clears +${thirdLeg.evPct.toFixed(2)}% EV.`;
-        }
-      } else {
-        gateText.innerHTML = `<strong>Audit Rules Active:</strong> Cross-team legs enforced • 2-leg default (3rd leg requires &ge; +3.5% EV).`;
-      }
-
-      if (!appState.slip.length) {
-        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">No active legs. Add cross-team plays from Live Slate or No-Vig +EV.</div>`;
-        footer.classList.add('hidden');
-      } else {
-        footer.classList.remove('hidden');
-        list.innerHTML = appState.slip.map((leg, i) => `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">LEG ${i + 1}</span>
-                <span class="text-xs font-extrabold text-white">${leg.market}</span>
-              </div>
-              <div class="text-[10px] text-slate-400 mt-1">
-                ${leg.team} • True Win: <strong class="text-cyan-300 font-mono">${(leg.trueProb * 100).toFixed(1)}%</strong> • EV: <strong class="text-emerald-400 font-mono">${leg.evPct >= 0 ? '+' : ''}${leg.evPct.toFixed(2)}%</strong>
-              </div>
+      document.getElementById('drawer-picks-list').innerHTML = state.lineup.map(l => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-white">${l.player} <span class="text-zinc-500 font-mono text-[10px]">(${l.team})</span></div>
+            <div class="text-[11px] font-bold ${l.pick === 'MORE' ? 'text-emerald-400' : 'text-purple-400'}">
+              ${l.pick} ${l.line} ${l.stat} <span class="text-zinc-500 font-mono font-normal">• ${(l.trueProb * 100).toFixed(0)}% Win</span>
             </div>
-            <button onclick="toggleSlipItem('${leg.id}')" class="p-1.5 text-slate-400 hover:text-rose-400">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
           </div>
-        `).join('');
-        updateSlipPayout();
-      }
+          <button onclick="togglePick('${l.cardId}', '${l.pick}')" class="p-1.5 text-zinc-500 hover:text-rose-400">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
 
-      renderBankrollAndHistory();
+      updateDrawerPayout();
       lucide.createIcons();
     }
 
-    function updateSlipPayout() {
-      const stake = Math.max(0, parseFloat(document.getElementById('slip-stake').value) || 0);
-      const mult = getSlipMultiplier();
-      document.getElementById('slip-mult-val').textContent = `${mult.toFixed(2)}x`;
-      document.getElementById('slip-return-val').textContent = `$${(stake * mult).toFixed(2)}`;
+    function updateDrawerPayout() {
+      const stake = Math.max(0, parseFloat(document.getElementById('entry-amount').value) || 0);
+      const mults = getMultipliers(state.lineup.length);
+      const activeMult = state.playType === 'power' ? mults.power : mults.flex;
+      document.getElementById('entry-payout').textContent = `$${(stake * activeMult).toFixed(2)}`;
     }
 
-    function setQuarterKellyStake() {
-      if (!appState.slip.length) return;
-      const combProb = appState.slip.reduce((p, leg) => p * leg.trueProb, 1);
-      const mult = getSlipMultiplier();
-      const b = mult - 1;
-      const fullKelly = b > 0 ? Math.max(0, ((b * combProb) - (1 - combProb)) / b) : 0;
-      const qkDollar = Math.max(1.00, Number((appState.bankroll * fullKelly * 0.25).toFixed(2)));
-      document.getElementById('slip-stake').value = qkDollar.toFixed(2);
-      updateSlipPayout();
-      showToast(`0.25x Kelly set: $${qkDollar.toFixed(2)}`);
-    }
-
-    function submitTrackedEntry() {
-      const stake = parseFloat(document.getElementById('slip-stake').value);
+    function placePrizePicksEntry() {
+      if (state.lineup.length < 2) {
+        showToast('Select at least 2 cross-team picks');
+        return;
+      }
+      const stake = parseFloat(document.getElementById('entry-amount').value);
       if (isNaN(stake) || stake < 1.0) {
-        showToast('Minimum entry stake is $1.00');
+        showToast('Minimum entry is $1.00');
         return;
       }
-      if (stake > appState.bankroll) {
-        showToast('Stake exceeds current bankroll');
+      if (stake > state.bankroll) {
+        showToast('Insufficient bankroll');
         return;
       }
 
-      const mult = getSlipMultiplier();
-      appState.bankroll = Number((appState.bankroll - stake).toFixed(2));
-      appState.history.unshift({
-        uid: Date.now(),
-        title: `${appState.slip.length}-Leg Cross-Team Entry (${mult.toFixed(2)}x)`,
-        legs: appState.slip.map(s => `${s.market} [${s.team}]`).join(' • '),
+      const mults = getMultipliers(state.lineup.length);
+      const mult = state.playType === 'power' ? mults.power : mults.flex;
+      state.bankroll = Number((state.bankroll - stake).toFixed(2));
+      state.entries.unshift({
+        id: Date.now(),
+        type: `${state.lineup.length}-Pick ${state.playType === 'power' ? 'Power' : 'Flex'} (${mult}x)`,
+        picks: state.lineup.map(l => `${l.player} ${l.pick} ${l.line} ${l.stat}`),
         stake,
         payout: Number((stake * mult).toFixed(2)),
         status: 'pending'
       });
 
-      appState.slip = [];
-      persistState();
-      updateNavBadge();
-      renderSlate();
-      renderSlip();
-      showToast('Entry locked & tracked');
+      state.lineup = [];
+      state.drawerOpen = false;
+      saveState();
+      renderBoard();
+      renderDrawer();
+      showToast('Lineup locked in My Entries!');
     }
 
-    function gradeEntry(uid, status) {
-      const entry = appState.history.find(h => h.uid === uid);
-      if (!entry || entry.status !== 'pending') return;
-      entry.status = status;
-      if (status === 'won') {
-        appState.bankroll = Number((appState.bankroll + entry.payout).toFixed(2));
-        showToast(`Cashed +$${(entry.payout - entry.stake).toFixed(2)}!`);
-      } else if (status === 'push') {
-        appState.bankroll = Number((appState.bankroll + entry.stake).toFixed(2));
-        showToast('Entry refunded');
-      } else {
-        showToast('Logged as loss');
-      }
-      persistState();
-      renderSlate();
-      renderBankrollAndHistory();
-    }
-
-    function editBankrollPrompt() {
-      const val = prompt('Enter current bankroll ($):', appState.bankroll.toFixed(2));
-      const num = parseFloat(val);
-      if (!isNaN(num) && num >= 0) {
-        appState.bankroll = Number(num.toFixed(2));
-        persistState();
-        renderSlate();
-        renderBankrollAndHistory();
-        showToast(`Bankroll updated to $${appState.bankroll.toFixed(2)}`);
-      }
-    }
-
-    function resetBankrollToDefault() {
-      appState.bankroll = 5.50;
-      appState.history = [];
-      persistState();
-      renderSlate();
-      renderBankrollAndHistory();
-      showToast('Reset to $5.50 bankroll');
-    }
-
-    function renderBankrollAndHistory() {
-      let wins = 0, losses = 0, risked = 0, net = 0;
-      appState.history.forEach(h => {
-        if (h.status === 'won') {
-          wins++;
-          risked += h.stake;
-          net += (h.payout - h.stake);
-        } else if (h.status === 'lost') {
-          losses++;
-          risked += h.stake;
-          net -= h.stake;
-        }
+    // ==================== MY ENTRIES & BANKROLL ====================
+    function renderHistoryView() {
+      let wins = 0, losses = 0, net = 0;
+      state.entries.forEach(e => {
+        if (e.status === 'won') { wins++; net += (e.payout - e.stake); }
+        if (e.status === 'lost') { losses++; net -= e.stake; }
       });
 
-      const totalDecided = wins + losses;
-      const wr = totalDecided ? ((wins / totalDecided) * 100).toFixed(0) : '0';
-      const roi = risked > 0 ? ((net / risked) * 100).toFixed(1) : '0.0';
-
-      document.getElementById('br-display').textContent = `$${appState.bankroll.toFixed(2)}`;
-      const pnlEl = document.getElementById('br-pnl');
+      document.getElementById('hist-bankroll').textContent = `$${state.bankroll.toFixed(2)}`;
+      const pnlEl = document.getElementById('hist-pnl');
       pnlEl.textContent = `${net >= 0 ? '+' : '-'}$${Math.abs(net).toFixed(2)}`;
-      pnlEl.className = `font-mono text-xs font-bold mt-0.5 ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('br-record').textContent = `${wins}-${losses} (${wr}%)`;
-      document.getElementById('br-roi').textContent = `${net >= 0 ? '+' : ''}${roi}%`;
+      pnlEl.className = `font-mono text-base font-black mt-0.5 ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('hist-record').textContent = `${wins}-${losses}`;
 
-      const histEl = document.getElementById('history-container');
-      if (!appState.history.length) {
-        histEl.innerHTML = `<div class="text-center py-4 text-xs text-slate-500">No tracked entries yet.</div>`;
+      const list = document.getElementById('entries-list');
+      if (!state.entries.length) {
+        list.innerHTML = `<div class="pp-card rounded-2xl p-6 text-center text-xs text-zinc-500">No entries placed yet.</div>`;
         return;
       }
 
-      histEl.innerHTML = appState.history.map(h => `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold text-white">${h.title}</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">${h.legs}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase ${
-              h.status === 'won' ? 'bg-emerald-500/20 text-emerald-400' :
-              h.status === 'lost' ? 'bg-rose-500/20 text-rose-400' :
-              h.status === 'push' ? 'bg-slate-700 text-slate-300' :
+      list.innerHTML = state.entries.map(e => `
+        <div class="pp-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-purple-300">${e.type}</span>
+            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-black uppercase ${
+              e.status === 'won' ? 'bg-emerald-500/20 text-emerald-400' :
+              e.status === 'lost' ? 'bg-rose-500/20 text-rose-400' :
               'bg-amber-500/20 text-amber-300'
-            }">${h.status}</span>
+            }">${e.status}</span>
           </div>
-          <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80">
-            <span class="font-mono text-slate-400">Risk $${h.stake.toFixed(2)} &rarr; <strong class="text-emerald-400">$${h.payout.toFixed(2)}</strong></span>
-            ${h.status === 'pending' ? `
+          <div class="space-y-1 text-xs text-zinc-200">
+            ${e.picks.map(p => `<div>• ${p}</div>`).join('')}
+          </div>
+          <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px]">
+            <span class="font-mono text-zinc-400">Entry $${e.stake.toFixed(2)} &rarr; <strong class="text-emerald-400">$${e.payout.toFixed(2)}</strong></span>
+            ${e.status === 'pending' ? `
               <div class="flex gap-1.5">
-                <button onclick="gradeEntry(${h.uid}, 'won')" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">Won</button>
-                <button onclick="gradeEntry(${h.uid}, 'lost')" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">Lost</button>
-                <button onclick="gradeEntry(${h.uid}, 'push')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">Push</button>
+                <button onclick="gradeEntry(${e.id}, 'won')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Cashed</button>
+                <button onclick="gradeEntry(${e.id}, 'lost')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Missed</button>
               </div>
             ` : ''}
           </div>
@@ -1215,157 +1048,139 @@
       `).join('');
     }
 
-    // ==================== API KEYS & AI AUDITOR ====================
-    function loadKeyInputs() {
-      document.getElementById('cfg-odds-key').value = appState.keys.odds || '';
-      document.getElementById('cfg-groq-key').value = appState.keys.groq || '';
-      document.getElementById('cfg-gemini-key').value = appState.keys.gemini || '';
+    function gradeEntry(id, res) {
+      const e = state.entries.find(x => x.id === id);
+      if (!e || e.status !== 'pending') return;
+      e.status = res;
+      if (res === 'won') {
+        state.bankroll = Number((state.bankroll + e.payout).toFixed(2));
+        showToast(`Cashed +$${(e.payout - e.stake).toFixed(2)}!`);
+      } else {
+        showToast('Entry marked missed');
+      }
+      saveState();
+      renderBoard();
+      renderHistoryView();
     }
 
-    function saveApiConfigs(triggerFetch = false) {
-      appState.keys.odds = document.getElementById('cfg-odds-key').value.trim();
-      appState.keys.groq = document.getElementById('cfg-groq-key').value.trim();
-      appState.keys.gemini = document.getElementById('cfg-gemini-key').value.trim();
-      persistState();
-      showToast('API keys saved locally');
-      if (triggerFetch && appState.keys.odds) {
-        switchTab('slate');
-        fetchLiveOdds(true);
+    function editBankroll() {
+      const val = prompt('Update bankroll ($):', state.bankroll.toFixed(2));
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        state.bankroll = Number(num.toFixed(2));
+        saveState();
+        renderBoard();
+        renderHistoryView();
       }
     }
 
-    function openSettingsModal() { switchTab('setup'); }
-    function openAiModal() {
-      document.getElementById('ai-modal').classList.remove('hidden');
-      const label = document.getElementById('ai-provider-label');
-      if (appState.keys.groq) label.textContent = 'Connected: Groq (openai/gpt-oss-120b)';
-      else if (appState.keys.gemini) label.textContent = 'Connected: Gemini 2.5 Flash';
-      else label.textContent = 'Add Groq or Gemini Key in Keys & App';
+    function resetBankroll() {
+      state.bankroll = 5.50;
+      state.entries = [];
+      saveState();
+      renderBoard();
+      renderHistoryView();
+      showToast('Reset to $5.50');
+    }
+
+    // ==================== VIEWS, KEYS & AI ====================
+    function switchView(view) {
+      ['board', 'history', 'setup'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.getElementById('view-board-subbar').classList.toggle('hidden', view !== 'board');
+      document.getElementById('lineup-drawer').classList.toggle('hidden', view !== 'board');
+      if (view === 'history') renderHistoryView();
+      if (view === 'setup') {
+        document.getElementById('key-odds').value = state.keys.odds || '';
+        document.getElementById('key-groq').value = state.keys.groq || '';
+        document.getElementById('key-gemini').value = state.keys.gemini || '';
+      }
       lucide.createIcons();
     }
+
+    function saveKeysAndSync() {
+      state.keys.odds = document.getElementById('key-odds').value.trim();
+      state.keys.groq = document.getElementById('key-groq').value.trim();
+      state.keys.gemini = document.getElementById('key-gemini').value.trim();
+      saveState();
+      showToast('Keys saved locally');
+      switchView('board');
+      if (state.keys.odds) fetchLivePlayerProps();
+    }
+
+    function openAiModal() { document.getElementById('ai-modal').classList.remove('hidden'); }
     function closeAiModal() { document.getElementById('ai-modal').classList.add('hidden'); }
 
-    function quickAiAsk(text) {
-      document.getElementById('ai-prompt-input').value = text;
-      submitAiPrompt(new Event('submit'));
-    }
-
-    function appendAiBubble(role, text) {
-      const box = document.getElementById('ai-messages');
-      const div = document.createElement('div');
-      div.className = role === 'user'
-        ? 'ml-8 bg-cyan-500/15 border border-cyan-500/35 rounded-2xl p-3 text-cyan-100'
-        : 'mr-4 bg-slate-950 border border-slate-800 rounded-2xl p-3 text-slate-200 leading-relaxed whitespace-pre-line';
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
-    }
-
-    async function submitAiPrompt(e) {
+    async function askAiAnalyst(e) {
       e.preventDefault();
-      const input = document.getElementById('ai-prompt-input');
-      const prompt = input.value.trim();
-      if (!prompt) return;
+      const input = document.getElementById('ai-input');
+      const q = input.value.trim();
+      if (!q) return;
       input.value = '';
 
-      appendAiBubble('user', prompt);
-      const replyEl = appendAiBubble('ai', 'Running quantitative audit...');
+      const feed = document.getElementById('ai-feed');
+      const uDiv = document.createElement('div');
+      uDiv.className = 'ml-8 bg-purple-600/20 border border-purple-500/40 rounded-2xl p-3 text-purple-100';
+      uDiv.textContent = q;
+      feed.appendChild(uDiv);
 
-      const slateSummary = appState.liveEvents.slice(0, 12).map(ev =>
-        `${ev.sport} | ${ev.matchup} | ${ev.market} @ ${QuantEngine.formatOdds(ev.odds)} (${ev.bestBook}) | TrueWin ${(ev.trueProb * 100).toFixed(1)}% | EV ${ev.evPct.toFixed(2)}%`
-      ).join('\n') || 'NO LIVE SLATE LOADED.';
+      const aDiv = document.createElement('div');
+      aDiv.className = 'mr-4 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200 whitespace-pre-line';
+      aDiv.textContent = 'Auditing board & lineup...';
+      feed.appendChild(aDiv);
+      feed.scrollTop = feed.scrollHeight;
 
-      const slipSummary = appState.slip.map((s, i) =>
-        `Leg ${i + 1}: ${s.market} (${s.team}) @ ${QuantEngine.formatOdds(s.odds)}, EV ${s.evPct.toFixed(2)}%`
-      ).join('\n') || 'EMPTY SLIP.';
+      const boardCtx = state.cards.slice(0, 12).map(c =>
+        `${c.player} (${c.team}) ${c.line} ${c.stat} | MORE Win ${(c.overProb*100).toFixed(1)}% (EV ${c.overEv.toFixed(1)}%) | LESS Win ${(c.underProb*100).toFixed(1)}% (EV ${c.underEv.toFixed(1)}%)`
+      ).join('\n') || 'NO PROPS LOADED.';
 
-      const systemInstruction = `You are EdgePulse Quant, a strict anti-hallucination sports betting auditor.
-RULES:
-1. NEVER invent player stats, injuries, or odds not present in the LIVE DATA below. Mark anything outside the feed as [UNVERIFIED - CHECK ESPN].
-2. Enforce cross-team parlays (no two legs from the same team) and default to 2 legs unless Leg 3 has >= +3.5% EV.
-3. User bankroll is $${appState.bankroll.toFixed(2)} ($1.00 min entry). Be direct, concise, and mathematical.
+      const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
 
-LIVE VERIFIED SLATE:
-${slateSummary}
-
-ACTIVE SLIP:
-${slipSummary}`;
+      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Never invent stats not in the board below. Enforce cross-team entries and 2-pick default unless Leg 3 has >= +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nBOARD:\n${boardCtx}\nLINEUP:\n${lineupCtx}`;
 
       try {
-        if (appState.keys.groq) {
-          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        if (state.keys.groq) {
+          const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${appState.keys.groq}`
-            },
-            body: JSON.stringify({
-              model: 'openai/gpt-oss-120b',
-              messages: [
-                { role: 'system', content: systemInstruction },
-                { role: 'user', content: prompt }
-              ],
-              temperature: 0.2
-            })
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.keys.groq}` },
+            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.2 })
           });
-          const data = await res.json();
-          replyEl.textContent = data?.choices?.[0]?.message?.content || 'Groq API returned an empty response. Check your key.';
+          const d = await r.json();
+          aDiv.textContent = d?.choices?.[0]?.message?.content || 'No response from Groq.';
           return;
         }
-
-        if (appState.keys.gemini) {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.keys.gemini)}`, {
+        if (state.keys.gemini) {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `${systemInstruction}\n\nUSER QUERY: ${prompt}` }] }]
-            })
+            body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
           });
-          const data = await res.json();
-          replyEl.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Gemini API returned an empty response.';
+          const d = await r.json();
+          aDiv.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from Gemini.';
           return;
         }
-
-        replyEl.textContent = 'No AI API key configured yet. Go to "Keys & App" in the bottom bar and paste your Groq (gsk_...) or Gemini API key to enable live AI audits.';
+        aDiv.textContent = 'Add your Groq or Gemini API key in Settings (gear icon) to activate live AI audits.';
       } catch (err) {
-        replyEl.textContent = `Connection error: ${err.message}`;
+        aDiv.textContent = `Error: ${err.message}`;
       }
     }
 
-    // ==================== NAVIGATION & TOAST ====================
-    function switchTab(tab) {
-      ['slate', 'devig', 'slip', 'setup'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`nav-${t}`);
-        btn.className = `flex flex-col items-center justify-center gap-1 ${t === tab ? 'text-cyan-400' : 'text-slate-400'}`;
-      });
-      if (tab === 'devig') runDevigEngine();
-      if (tab === 'slip') renderSlip();
-      if (tab === 'setup') loadKeyInputs();
-    }
-
-    let toastTimeout = null;
+    let toastTimer = null;
     function showToast(msg) {
-      const box = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = msg;
-      box.classList.remove('opacity-0');
-      box.classList.add('opacity-100');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        box.classList.remove('opacity-100');
-        box.classList.add('opacity-0');
-      }, 2300);
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 2200);
     }
 
-    // ==================== BOOTSTRAP ====================
-    renderSportPills();
-    updateHeaderFeedBadge();
-    renderSlate();
-    runDevigEngine();
-    renderSlip();
-    updateNavBadge();
-    loadKeyInputs();
+    // ==================== INIT ====================
+    renderSportStrip();
+    renderStatStrip();
+    renderBoard();
+    renderDrawer();
     lucide.createIcons();
   </script>
 </body>
