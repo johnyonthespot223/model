@@ -298,7 +298,7 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold text-zinc-300 mb-1">Gemini API Key (Optional)</label>
+          <label class="block text-[11px] font-bold text-zinc-300 mb-1">Gemini API Key (Optional Backup)</label>
           <input id="key-gemini" type="password" placeholder="Paste AIza... key..."
             class="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-2 font-mono text-white outline-none" />
         </div>
@@ -381,13 +381,13 @@
           </div>
 
           <div class="flex items-center justify-between gap-2">
-            <button onclick="adjustModalLine(-0.5)" class="w-12 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-base font-black text-white active:scale-95">-0.5</button>
+            <button id="pm-step-down" onclick="adjustModalLine(-1)" class="w-12 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-sm font-black text-white active:scale-95">-0.5</button>
             <div class="flex-1 text-center bg-[#14141f] border border-purple-500/40 rounded-xl py-1">
               <input id="pm-line-input" type="number" inputmode="decimal" step="0.5" oninput="onModalLineTyped()"
                 class="w-full bg-transparent text-center font-mono text-xl font-black text-white outline-none" />
               <div id="pm-stat-label" class="text-[10px] font-bold text-zinc-400 uppercase">Points</div>
             </div>
-            <button onclick="adjustModalLine(0.5)" class="w-12 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-base font-black text-white active:scale-95">+0.5</button>
+            <button id="pm-step-up" onclick="adjustModalLine(1)" class="w-12 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-sm font-black text-white active:scale-95">+0.5</button>
           </div>
 
           <input id="pm-line-slider" type="range" step="0.5" oninput="onModalSliderMoved()" class="w-full" />
@@ -424,11 +424,11 @@
 
         <!-- Bottom Action Buttons -->
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="lockModalPick('MORE')"
+          <button id="pm-btn-more" onclick="lockModalPick('MORE')"
             class="py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/20 active:scale-95">
             MORE (<span id="pm-btn-more-line">0</span>)
           </button>
-          <button onclick="lockModalPick('LESS')"
+          <button id="pm-btn-less" onclick="lockModalPick('LESS')"
             class="py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/25 active:scale-95">
             LESS (<span id="pm-btn-less-line">0</span>)
           </button>
@@ -548,11 +548,11 @@
 
       <div id="ai-feed" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300">
-          Ask me to audit your active slip, compare MORE vs LESS on any prop, or find the highest-hit-rate 2-pick play on your board.
+          Ask me to audit your active slip, compare MORE vs LESS on any prop, or find the highest-hit-rate 2-pick play on your active sport board.
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button onclick="quickAiPrompt('Audit my active lineup against our 2-leg, cross-team, and 70-90%+ hit rate rules.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-purple-300">Audit My Slip</button>
-          <button onclick="quickAiPrompt('Build the safest 2-leg cross-team PrizePicks entry from the current board with exact win probabilities and hit rates.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-emerald-300">Best 2-Pick Play</button>
+          <button onclick="quickAiPrompt('Build the safest 2-leg cross-team PrizePicks entry from my active sport board with exact win probabilities and hit rates.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-emerald-300">Best 2-Pick Play</button>
         </div>
       </div>
 
@@ -656,6 +656,56 @@
       } catch (e) {}
     })();
 
+    // ==================== CANONICAL TEAM ABBREVIATION & ALIAS NORMALIZER ====================
+    const CANONICAL_TEAM_MAP = {
+      'GS': 'GSW', 'GSW': 'GSW',
+      'NY': 'NYK', 'NYK': 'NYK',
+      'NO': 'NOP', 'NOP': 'NOP',
+      'SA': 'SAS', 'SAS': 'SAS',
+      'WSH': 'WAS', 'WAS': 'WAS',
+      'UTAH': 'UTA', 'UTA': 'UTA',
+      'PHO': 'PHX', 'PHX': 'PHX',
+      'BRK': 'BKN', 'BKN': 'BKN',
+      'JAC': 'JAX', 'JAX': 'JAX',
+      'LA': 'LAR', 'LAR': 'LAR'
+    };
+
+    function normalizeTeamAbbr(abbr) {
+      if (!abbr) return '';
+      const up = String(abbr).trim().toUpperCase();
+      if (up.includes('/')) {
+        return up.split('/').map(p => CANONICAL_TEAM_MAP[p.trim()] || p.trim()).join('/');
+      }
+      return CANONICAL_TEAM_MAP[up] || up;
+    }
+
+    const TEAM_ABBR_MAP = {
+      'atlanta hawks': 'ATL', 'boston celtics': 'BOS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
+      'chicago bulls': 'CHI', 'cleveland cavaliers': 'CLE', 'dallas mavericks': 'DAL', 'denver nuggets': 'DEN',
+      'detroit pistons': 'DET', 'golden state warriors': 'GSW', 'houston rockets': 'HOU', 'indiana pacers': 'IND',
+      'los angeles clippers': 'LAC', 'la clippers': 'LAC', 'los angeles lakers': 'LAL', 'la lakers': 'LAL',
+      'memphis grizzlies': 'MEM', 'miami heat': 'MIA', 'milwaukee bucks': 'MIL', 'minnesota timberwolves': 'MIN',
+      'new orleans pelicans': 'NOP', 'new york knicks': 'NYK', 'oklahoma city thunder': 'OKC', 'orlando magic': 'ORL',
+      'philadelphia 76ers': 'PHI', 'phoenix suns': 'PHX', 'portland trail blazers': 'POR', 'sacramento kings': 'SAC',
+      'san antonio spurs': 'SAS', 'toronto raptors': 'TOR', 'utah jazz': 'UTA', 'washington wizards': 'WAS',
+      'arizona cardinals': 'ARI', 'atlanta falcons': 'ATL', 'baltimore ravens': 'BAL', 'buffalo bills': 'BUF',
+      'carolina panthers': 'CAR', 'chicago bears': 'CHI', 'cincinnati bengals': 'CIN', 'cleveland browns': 'CLE',
+      'dallas cowboys': 'DAL', 'denver broncos': 'DEN', 'detroit lions': 'DET', 'green bay packers': 'GB',
+      'houston texans': 'HOU', 'indianapolis colts': 'IND', 'jacksonville jaguars': 'JAX', 'kansas city chiefs': 'KC',
+      'las vegas raiders': 'LV', 'los angeles chargers': 'LAC', 'los angeles rams': 'LAR', 'miami dolphins': 'MIA',
+      'minnesota vikings': 'MIN', 'new england patriots': 'NE', 'new orleans saints': 'NO', 'new york giants': 'NYG',
+      'new york jets': 'NYJ', 'philadelphia eagles': 'PHI', 'pittsburgh steelers': 'PIT', 'san francisco 49ers': 'SF',
+      'seattle seahawks': 'SEA', 'tampa bay buccaneers': 'TB', 'tennessee titans': 'TEN', 'washington commanders': 'WAS'
+    };
+
+    function abbreviateTeam(name) {
+      if (!name) return 'TM';
+      const clean = name.trim().toLowerCase();
+      if (TEAM_ABBR_MAP[clean]) return normalizeTeamAbbr(TEAM_ABBR_MAP[clean]);
+      const parts = name.trim().split(' ');
+      return normalizeTeamAbbr(parts[parts.length - 1].slice(0, 3));
+    }
+
     // ==================== QUANT MATH ENGINE & 2026 PRIZEPICKS PAYOUT TABLES ====================
     const PP_PAYOUTS = {
       power: { 2: 3, 3: 6, 4: 10, 5: 20, 6: 37.5 },
@@ -666,6 +716,8 @@
         6: { 6: 25, 5: 2, 4: 0.4 }
       }
     };
+
+    const YARDAGE_STATS = ['Pass Yds', 'Rush Yds', 'Rec Yds'];
 
     const MathCore = {
       americanToImplied(odds) {
@@ -691,18 +743,35 @@
         const dec = this.americanToDecimal(impliedPrice);
         return ((trueProb * dec) - 1) * 100;
       },
-      shiftProbability(baseOverProb, baseLine, newLine, isOver) {
-        const diff = newLine - baseLine;
-        const stepImpact = 0.042;
-        const shiftedOver = baseOverProb - diff * stepImpact;
-        const clampedOver = Math.max(0.08, Math.min(0.92, shiftedOver));
-        return isOver ? clampedOver : (1 - clampedOver);
+      getDynamicStep(baseLine) {
+        const b = Number(baseLine) || 1;
+        if (b >= 150) return 5;
+        if (b >= 60) return 2.5;
+        if (b >= 15) return 1;
+        return 0.5;
+      },
+      getTierThreshold(baseLine) {
+        const b = Number(baseLine) || 1;
+        if (b <= 5) return 1.0;
+        const step = this.getDynamicStep(b);
+        return Math.max(1.5, Number((step * 1.5).toFixed(1)));
       },
       getLineTier(baseLine, currentLine) {
-        const diff = currentLine - baseLine;
-        if (diff <= -1.5) return 'GOBLIN';
-        if (diff >= 1.5) return 'DEMON';
+        const diff = Number((currentLine - baseLine).toFixed(2));
+        const thresh = this.getTierThreshold(baseLine);
+        if (diff <= -thresh) return 'GOBLIN';
+        if (diff >= thresh) return 'DEMON';
         return 'STANDARD';
+      },
+      // Stat-proportional probability shift scaled to prop magnitude
+      shiftProbability(baseOverProb, baseLine, newLine, isOver) {
+        const diff = newLine - baseLine;
+        const b = Math.max(0.5, Number(baseLine) || 1);
+        const sigma = b <= 5 ? Math.max(1.35, b * 0.48) : b <= 60 ? Math.max(2.6, b * 0.24) : b * 0.22;
+        const zDelta = diff / sigma;
+        const shiftedOver = baseOverProb - zDelta * 0.36;
+        const clampedOver = Math.max(0.08, Math.min(0.92, shiftedOver));
+        return isOver ? clampedOver : (1 - clampedOver);
       },
       calcMultFactor(legs) {
         let factor = 1.0;
@@ -713,11 +782,9 @@
         });
         return factor;
       },
-      // Exact Poisson-Binomial expected value across all Power & Flex payout tiers
       calcExactSlipEv(legs, playType, factor) {
         const n = legs.length;
         if (n < 2) return 0;
-        // dp[k] = probability of hitting exactly k legs
         let dp = new Array(n + 1).fill(0);
         dp[0] = 1;
         for (let i = 0; i < n; i++) {
@@ -744,34 +811,6 @@
         return (expectedReturn - 1) * 100;
       }
     };
-
-    // ==================== TEAM NAME TO ABBREVIATION MAP ====================
-    const TEAM_ABBR_MAP = {
-      'atlanta hawks': 'ATL', 'boston celtics': 'BOS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
-      'chicago bulls': 'CHI', 'cleveland cavaliers': 'CLE', 'dallas mavericks': 'DAL', 'denver nuggets': 'DEN',
-      'detroit pistons': 'DET', 'golden state warriors': 'GSW', 'houston rockets': 'HOU', 'indiana pacers': 'IND',
-      'los angeles clippers': 'LAC', 'la clippers': 'LAC', 'los angeles lakers': 'LAL', 'la lakers': 'LAL',
-      'memphis grizzlies': 'MEM', 'miami heat': 'MIA', 'milwaukee bucks': 'MIL', 'minnesota timberwolves': 'MIN',
-      'new orleans pelicans': 'NOP', 'new york knicks': 'NYK', 'oklahoma city thunder': 'OKC', 'orlando magic': 'ORL',
-      'philadelphia 76ers': 'PHI', 'phoenix suns': 'PHX', 'portland trail blazers': 'POR', 'sacramento kings': 'SAC',
-      'san antonio spurs': 'SAS', 'toronto raptors': 'TOR', 'utah jazz': 'UTA', 'washington wizards': 'WAS',
-      'arizona cardinals': 'ARI', 'atlanta falcons': 'ATL', 'baltimore ravens': 'BAL', 'buffalo bills': 'BUF',
-      'carolina panthers': 'CAR', 'chicago bears': 'CHI', 'cincinnati bengals': 'CIN', 'cleveland browns': 'CLE',
-      'dallas cowboys': 'DAL', 'denver broncos': 'DEN', 'detroit lions': 'DET', 'green bay packers': 'GB',
-      'houston texans': 'HOU', 'indianapolis colts': 'IND', 'jacksonville jaguars': 'JAX', 'kansas city chiefs': 'KC',
-      'las vegas raiders': 'LV', 'los angeles chargers': 'LAC', 'los angeles rams': 'LAR', 'miami dolphins': 'MIA',
-      'minnesota vikings': 'MIN', 'new england patriots': 'NE', 'new orleans saints': 'NO', 'new york giants': 'NYG',
-      'new york jets': 'NYJ', 'philadelphia eagles': 'PHI', 'pittsburgh steelers': 'PIT', 'san francisco 49ers': 'SF',
-      'seattle seahawks': 'SEA', 'tampa bay buccaneers': 'TB', 'tennessee titans': 'TEN', 'washington commanders': 'WAS'
-    };
-
-    function abbreviateTeam(name) {
-      if (!name) return 'TM';
-      const clean = name.trim().toLowerCase();
-      if (TEAM_ABBR_MAP[clean]) return TEAM_ABBR_MAP[clean];
-      const parts = name.trim().split(' ');
-      return parts[parts.length - 1].slice(0, 3).toUpperCase();
-    }
 
     // ==================== FEATURED SLATE ====================
     const FEATURED_SLATE = [
@@ -909,7 +948,7 @@
       sport: 'basketball_nba',
       statFilter: 'All',
       gameFilter: 'All',
-      sortMode: 'edge', // 'edge' | 'hit'
+      sortMode: 'edge',
       evOnly: false,
       cards: [],
       lineup: [],
@@ -928,16 +967,27 @@
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem('edgepicks_pro_v5') || localStorage.getItem('edgepicks_pro_v4') || '{}');
+      const saved = JSON.parse(
+        localStorage.getItem('edgepicks_pro_v6') ||
+        localStorage.getItem('edgepicks_pro_v5') ||
+        localStorage.getItem('edgepicks_pro_v4') ||
+        '{}'
+      );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
       if (Array.isArray(saved.cards) && saved.cards.length) {
         state.cards = saved.cards.map(c => ({
           ...c,
+          team: normalizeTeamAbbr(c.team),
+          awayTeam: c.awayTeam ? normalizeTeamAbbr(c.awayTeam) : null,
+          homeTeam: c.homeTeam ? normalizeTeamAbbr(c.homeTeam) : null,
+          gameKey: c.gameKey ? normalizeTeamAbbr(c.gameKey.replace('@', '/')).replace('/', '@') : null,
           baseOverProb: typeof c.baseOverProb === 'number' ? c.baseOverProb : c.overProb,
           baseUnderProb: typeof c.baseUnderProb === 'number' ? c.baseUnderProb : c.underProb
         }));
       }
-      if (Array.isArray(saved.lineup)) state.lineup = saved.lineup;
+      if (Array.isArray(saved.lineup)) {
+        state.lineup = saved.lineup.map(l => ({ ...l, team: normalizeTeamAbbr(l.team) }));
+      }
       if (Array.isArray(saved.entries)) state.entries = saved.entries;
       if (typeof saved.syncSeconds === 'number') state.syncSeconds = saved.syncSeconds;
       if (Array.isArray(saved.notifiedIds)) state.notifiedIds = saved.notifiedIds;
@@ -953,7 +1003,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v5', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v6', JSON.stringify({
           bankroll: state.bankroll,
           cards: state.cards,
           lineup: state.lineup,
@@ -975,12 +1025,13 @@
       saveState();
       renderSportStrip();
       renderStatStrip();
+      renderLiveGamesStrip();
       renderBoard();
       renderDrawer();
       showToast('Featured slate restored');
     }
 
-    // ==================== BACKUP & RESTORE JSON ====================
+    // ==================== BACKUP & RESTORE JSON (DEDUPLICATED) ====================
     function exportBackupJson() {
       const payload = JSON.stringify({
         bankroll: state.bankroll,
@@ -1003,11 +1054,19 @@
         if (typeof data.bankroll === 'number') state.bankroll = data.bankroll;
         if (Array.isArray(data.entries)) state.entries = data.entries;
         if (Array.isArray(data.cards)) {
-          state.cards = [...data.cards, ...state.cards];
+          const existingIds = new Set(state.cards.map(c => c.id));
+          const uniqueImported = data.cards
+            .filter(c => !existingIds.has(c.id))
+            .map(c => ({ ...c, team: normalizeTeamAbbr(c.team) }));
+          state.cards = [...uniqueImported, ...state.cards];
         }
         if (data.keys) state.keys = { ...state.keys, ...data.keys };
         saveState();
+        renderSportStrip();
+        renderStatStrip();
+        renderLiveGamesStrip();
         renderBoard();
+        renderDrawer();
         renderHistoryView();
         showToast('Backup restored!');
       } catch (e) {
@@ -1110,15 +1169,17 @@
           const competitors = comp.competitors || [];
           const home = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
           const away = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
+          const awayAbbr = normalizeTeamAbbr(away.team?.abbreviation || 'AWY');
+          const homeAbbr = normalizeTeamAbbr(home.team?.abbreviation || 'HME');
           return {
             id: ev.id,
-            shortName: ev.shortName || `${away.team?.abbreviation || 'AWY'} @ ${home.team?.abbreviation || 'HME'}`,
+            shortName: `${awayAbbr} @ ${homeAbbr}`,
             state: ev.status?.type?.state || 'pre',
             detail: ev.status?.type?.shortDetail || 'Scheduled',
-            awayAbbr: (away.team?.abbreviation || 'AWY').toUpperCase(),
+            awayAbbr,
             awayId: away.team?.id || null,
             awayScore: away.score || '0',
-            homeAbbr: (home.team?.abbreviation || 'HME').toUpperCase(),
+            homeAbbr,
             homeId: home.team?.id || null,
             homeScore: home.score || '0'
           };
@@ -1175,13 +1236,18 @@
       renderBoard();
     }
 
-    // ==================== SPORT-SCOPED ESPN GAMELOGS & STAT MAPPING ====================
+    // ==================== SPORT-SCOPED ESPN GAMELOGS (MULTI-SEASON MERGED) ====================
+    function cleanNum(raw) {
+      if (raw === undefined || raw === null) return 0;
+      return parseFloat(String(raw).replace(/,/g, '').split('-')[0]) || 0;
+    }
+
     function extractGamelogStatValue(stats, names, labels, statType) {
       const getByNames = (candidates) => {
         for (const key of candidates) {
           const idx = names.indexOf(key);
           if (idx >= 0 && stats[idx] !== undefined) {
-            return parseFloat(String(stats[idx]).split('-')[0]) || 0;
+            return cleanNum(stats[idx]);
           }
         }
         return null;
@@ -1190,7 +1256,7 @@
       const getByLabel = (lbl) => {
         const idx = labels.indexOf(lbl);
         if (idx >= 0 && stats[idx] !== undefined) {
-          return parseFloat(String(stats[idx]).split('-')[0]) || 0;
+          return cleanNum(stats[idx]);
         }
         return 0;
       };
@@ -1245,7 +1311,7 @@
 
         if (!athlete || !athlete.id) return null;
 
-        const resolvedTeam = athlete.team?.abbreviation?.toUpperCase() || null;
+        const resolvedTeam = athlete.team?.abbreviation ? normalizeTeamAbbr(athlete.team.abbreviation) : null;
 
         const logUrl = `https://site.web.api.espn.com/apis/common/v3/sports/${sportCfg.espn}/athletes/${athlete.id}/gamelog`;
         const lRes = await fetch(logUrl);
@@ -1255,15 +1321,33 @@
         const names = lData.names || [];
         const labels = lData.labels || [];
         const seasonTypes = lData.seasonTypes || [];
-        const regSeason = seasonTypes[0] || {};
-        const events = (regSeason.categories || [])[0]?.events || [];
-        const totals = (regSeason.categories || [])[0]?.totals || [];
 
-        const last20 = events.slice(0, 20).map(ev => {
+        // Merge events across Postseason & Regular Season so L10/L20 never truncates
+        const seenEvIds = new Set();
+        const combinedEvents = [];
+        let primaryTotals = [];
+
+        seasonTypes.forEach((st, stIdx) => {
+          const cat = (st.categories || [])[0] || {};
+          if (stIdx === 0 && cat.totals) primaryTotals = cat.totals;
+          if (cat.totals && cat.totals.length && (!primaryTotals.length || (cat.events?.length || 0) > 3)) {
+            primaryTotals = cat.totals;
+          }
+          (cat.events || []).forEach(ev => {
+            const evKey = ev.eventId || `${ev.gameDate}-${ev.opponent?.abbreviation}`;
+            if (!seenEvIds.has(evKey)) {
+              seenEvIds.add(evKey);
+              combinedEvents.push(ev);
+            }
+          });
+        });
+
+        const last20 = combinedEvents.slice(0, 20).map(ev => {
           const stats = ev.stats || [];
           const val = extractGamelogStatValue(stats, names, labels, statType);
+          const oppAbbr = normalizeTeamAbbr(ev.opponent?.abbreviation || 'OPP');
           return {
-            opp: ev.atVs ? `${ev.atVs}${ev.opponent?.abbreviation || ''}` : 'OPP',
+            opp: ev.atVs ? `${ev.atVs}${oppAbbr}` : oppAbbr,
             val
           };
         });
@@ -1275,8 +1359,8 @@
         const seasonSummary = [];
         ['PTS', 'REB', 'AST', 'MIN', 'YDS', 'TD', 'REC', 'AVG', 'HR', 'SO'].forEach(code => {
           const i = labels.indexOf(code);
-          if (i >= 0 && totals[i] && seasonSummary.length < 4) {
-            seasonSummary.push({ label: code, val: totals[i] });
+          if (i >= 0 && primaryTotals[i] && seasonSummary.length < 4) {
+            seasonSummary.push({ label: code, val: primaryTotals[i] });
           }
         });
 
@@ -1307,12 +1391,50 @@
       }
     }
 
-    // ==================== LIVE BOX-SCORE GRADING, DNP VOIDS & PUSH REVERTS ====================
+    // ==================== EXACT BOX-SCORE NAME MATCHING & LIVE GRADING ====================
+    function canonicalPlayerName(name) {
+      return String(name || '')
+        .toLowerCase()
+        .replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '')
+        .replace(/[^a-z\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function namesMatch(espnDisplayName, targetName) {
+      const a = canonicalPlayerName(espnDisplayName);
+      const b = canonicalPlayerName(targetName);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const tokensA = a.split(' ');
+      const tokensB = b.split(' ');
+      return tokensB.every(tok => tokensA.includes(tok));
+    }
+
+    function getDateStringsForLookup(leg) {
+      const dates = [];
+      if (leg.gameDate) dates.push(leg.gameDate);
+      const now = new Date();
+      const fmt = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}${m}${day}`;
+      };
+      const todayStr = fmt(now);
+      if (!dates.includes(todayStr)) dates.push(todayStr);
+      const yest = new Date(now.getTime() - 24 * 3600 * 1000);
+      const yestStr = fmt(yest);
+      if (!dates.includes(yestStr)) dates.push(yestStr);
+      return dates;
+    }
+
     function settleEntryWithPushes(entry) {
       const legs = entry.legs || [];
       const hits = legs.filter(l => l.grade === 'HIT').length;
       const misses = legs.filter(l => l.grade === 'MISS').length;
-      const pushes = legs.filter(l => l.grade === 'PUSH' || l.grade === 'DNP').length;
+      const dnps = legs.filter(l => l.grade === 'DNP').length;
+      const pushes = legs.filter(l => l.grade === 'PUSH').length;
       const pending = legs.filter(l => l.grade === 'PENDING').length;
 
       if (entry.playType === 'power' && misses > 0) {
@@ -1323,21 +1445,37 @@
         return { settled: false };
       }
 
+      // Active legs exclude both DNP and PUSH
       const activeLegs = legs.filter(l => l.grade === 'HIT' || l.grade === 'MISS');
       const activeCount = activeLegs.length;
-      // Calculate multiplier factor ONLY from non-pushed active legs
       const activeFactor = MathCore.calcMultFactor(activeLegs);
 
+      // PrizePicks DNP Rules: if DNPs leave < 2 active legs OR all remaining active legs on same team -> 1x Refund
+      if (dnps > 0) {
+        if (activeCount < 2) {
+          return { settled: true, status: 'won', payout: entry.stake, note: 'DNP Refund (1x)' };
+        }
+        const uniqueActiveTeams = new Set(
+          activeLegs
+            .map(l => normalizeTeamAbbr(l.team))
+            .filter(t => t && !t.includes('/'))
+        );
+        if (uniqueActiveTeams.size <= 1) {
+          return { settled: true, status: 'won', payout: entry.stake, note: 'DNP Same-Team Refund (1x)' };
+        }
+      }
+
+      // PrizePicks Push (Tie) Rules: Pushes do NOT trigger same-team ineligibility
       if (activeCount === 0) {
-        return { settled: true, status: 'won', payout: entry.stake, note: 'All-Push/DNP Refund (1x)' };
+        return { settled: true, status: 'won', payout: entry.stake, note: 'All-Push/Void Refund (1x)' };
       }
 
       if (activeCount === 1) {
         if (hits === 1) {
           const payout = Number((entry.stake * 1.5 * activeFactor).toFixed(2));
-          return { settled: true, status: 'won', payout, note: 'Push/DNP Revert 1-Hit (1.5x)' };
+          return { settled: true, status: 'won', payout, note: 'Push Revert 1-Hit (1.5x)' };
         }
-        return { settled: true, status: 'lost', payout: 0, note: 'Push/DNP Revert Loss' };
+        return { settled: true, status: 'lost', payout: 0, note: 'Push Revert Loss' };
       }
 
       const effectivePlayType = (entry.playType === 'flex' && activeCount === 2) ? 'power' : entry.playType;
@@ -1347,7 +1485,7 @@
           const baseMult = PP_PAYOUTS.power[activeCount] || 3;
           const finalMult = Number((baseMult * activeFactor).toFixed(2));
           const payout = Number((entry.stake * finalMult).toFixed(2));
-          const note = pushes > 0 ? `Reverted ${activeCount}-Power (${finalMult}x)` : `Power Hit (${finalMult}x)`;
+          const note = (pushes + dnps) > 0 ? `Reverted ${activeCount}-Power (${finalMult}x)` : `Power Hit (${finalMult}x)`;
           return { settled: true, status: 'won', payout, note };
         }
         return { settled: true, status: 'lost', payout: 0, note: 'Missed leg' };
@@ -1358,7 +1496,7 @@
       if (baseMult > 0) {
         const finalMult = Number((baseMult * activeFactor).toFixed(2));
         const payout = Number((entry.stake * finalMult).toFixed(2));
-        const note = pushes > 0
+        const note = (pushes + dnps) > 0
           ? `Reverted ${hits}/${activeCount} Flex (${finalMult}x)`
           : `${hits}/${activeCount} Flex (${finalMult}x)`;
         return { settled: true, status: 'won', payout, note };
@@ -1381,21 +1519,31 @@
           if (leg.grade !== 'PENDING') continue;
 
           const sportCfg = SPORTS.find(s => s.label === leg.sport) || SPORTS[0];
-          try {
-            if (!sbCache[sportCfg.espn]) {
-              const sbRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard`);
-              sbCache[sportCfg.espn] = sbRes.ok ? await sbRes.json() : null;
-            }
-            const sbData = sbCache[sportCfg.espn];
-            if (!sbData) continue;
+          const lookupDates = getDateStringsForLookup(leg);
+          const teamTokens = [leg.team, leg.awayTeam, leg.homeTeam]
+            .filter(Boolean)
+            .flatMap(t => normalizeTeamAbbr(t).split('/'))
+            .filter(Boolean);
 
-            const teamTokens = [leg.team, leg.awayTeam, leg.homeTeam].filter(Boolean).map(t => t.toUpperCase());
-            const matchingEvent = (sbData.events || []).find(ev => {
-              const comps = ev.competitions?.[0]?.competitors || [];
-              const abbrs = comps.map(c => c.team?.abbreviation?.toUpperCase());
-              return teamTokens.some(tok => abbrs.includes(tok)) ||
-                teamTokens.some(tok => ev.shortName?.toUpperCase().includes(tok));
-            });
+          try {
+            let matchingEvent = null;
+
+            for (const dt of lookupDates) {
+              const sbKey = `${sportCfg.espn}:${dt}`;
+              if (!(sbKey in sbCache)) {
+                const sbRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard?dates=${dt}`);
+                sbCache[sbKey] = sbRes.ok ? await sbRes.json() : null;
+              }
+              const sbData = sbCache[sbKey];
+              if (!sbData) continue;
+
+              matchingEvent = (sbData.events || []).find(ev => {
+                const comps = ev.competitions?.[0]?.competitors || [];
+                const abbrs = comps.map(c => normalizeTeamAbbr(c.team?.abbreviation));
+                return teamTokens.some(tok => abbrs.includes(tok));
+              });
+              if (matchingEvent) break;
+            }
 
             if (!matchingEvent) continue;
 
@@ -1412,6 +1560,8 @@
 
               if (sumData) {
                 const boxRes = extractPlayerStatFromBoxscore(sumData, leg.player, leg.stat);
+                const isYardage = YARDAGE_STATS.includes(leg.stat);
+
                 if (boxRes.dnp && statusState === 'post') {
                   leg.grade = 'DNP';
                   leg.gameClock = 'DNP / Void';
@@ -1420,7 +1570,7 @@
                   leg.liveVal = boxRes.value;
                   stateChanged = true;
 
-                  if (statusState === 'in') {
+                  if (statusState === 'in' && !isYardage) {
                     if (leg.pick === 'MORE' && boxRes.value > leg.line) {
                       leg.grade = 'HIT';
                     } else if (leg.pick === 'LESS' && boxRes.value > leg.line) {
@@ -1436,10 +1586,17 @@
                     }
                   }
                 } else if (statusState === 'post') {
-                  // Player completely absent from final game boxscore -> DNP void
-                  leg.grade = 'DNP';
-                  leg.gameClock = 'DNP / Void';
-                  stateChanged = true;
+                  if (boxRes.playedInGame) {
+                    // Player appeared in another stat block (e.g., played snaps with 0 targets/carries) -> actual stat is 0!
+                    leg.liveVal = 0;
+                    leg.grade = leg.pick === 'LESS' ? (0 < leg.line ? 'HIT' : 'PUSH') : (0 > leg.line ? 'HIT' : 'MISS');
+                    stateChanged = true;
+                  } else {
+                    // Completely absent from every boxscore table in finished game -> true DNP void
+                    leg.grade = 'DNP';
+                    leg.gameClock = 'DNP / Void';
+                    stateChanged = true;
+                  }
                 }
               }
             }
@@ -1477,7 +1634,8 @@
 
     function extractPlayerStatFromBoxscore(summaryData, playerName, statType) {
       const playersGroups = summaryData?.boxscore?.players || [];
-      const target = playerName.toLowerCase();
+      let playedInGame = false;
+      let explicitDnp = false;
 
       const groupKeywordMap = {
         'Pass Yds': 'passing',
@@ -1491,27 +1649,33 @@
 
       for (const teamGroup of playersGroups) {
         for (const statBlock of (teamGroup.statistics || [])) {
+          const athleteRow = (statBlock.athletes || []).find(a =>
+            namesMatch(a.athlete?.displayName, playerName)
+          );
+          if (!athleteRow) continue;
+
+          if (athleteRow.didNotPlay) {
+            explicitDnp = true;
+            continue;
+          }
+          playedInGame = true;
+
           const blockName = (statBlock.name || '').toLowerCase();
           const expectedGroup = groupKeywordMap[statType];
           if (expectedGroup && blockName && !blockName.includes(expectedGroup)) continue;
 
           const names = statBlock.names || [];
           const keys = statBlock.keys || [];
-          const athleteRow = (statBlock.athletes || []).find(a =>
-            a.athlete?.displayName?.toLowerCase().includes(target)
-          );
-          if (!athleteRow) continue;
-          if (athleteRow.didNotPlay) return { value: null, dnp: true };
-
           const stats = athleteRow.stats || [];
-          const pts = () => parseFloat(stats[names.indexOf('PTS')]) || 0;
-          const reb = () => parseFloat(stats[names.indexOf('REB')]) || 0;
-          const ast = () => parseFloat(stats[names.indexOf('AST')]) || 0;
 
-          if (statType === 'PRA') return { value: pts() + reb() + ast(), dnp: false };
-          if (statType === 'Pts+Reb') return { value: pts() + reb(), dnp: false };
-          if (statType === 'Pts+Ast') return { value: pts() + ast(), dnp: false };
-          if (statType === 'Reb+Ast') return { value: reb() + ast(), dnp: false };
+          const pts = () => cleanNum(stats[names.indexOf('PTS')]);
+          const reb = () => cleanNum(stats[names.indexOf('REB')]);
+          const ast = () => cleanNum(stats[names.indexOf('AST')]);
+
+          if (statType === 'PRA') return { value: pts() + reb() + ast(), dnp: false, playedInGame: true };
+          if (statType === 'Pts+Reb') return { value: pts() + reb(), dnp: false, playedInGame: true };
+          if (statType === 'Pts+Ast') return { value: pts() + ast(), dnp: false, playedInGame: true };
+          if (statType === 'Reb+Ast') return { value: reb() + ast(), dnp: false, playedInGame: true };
 
           const keyMap = {
             'Points': ['points'],
@@ -1530,7 +1694,7 @@
           for (const k of (keyMap[statType] || [])) {
             const kIdx = keys.indexOf(k);
             if (kIdx >= 0 && stats[kIdx] !== undefined) {
-              return { value: parseFloat(String(stats[kIdx]).split('-')[0]) || 0, dnp: false };
+              return { value: cleanNum(stats[kIdx]), dnp: false, playedInGame: true };
             }
           }
 
@@ -1541,14 +1705,19 @@
           };
           const idx = names.indexOf(codeMap[statType] || 'PTS');
           if (idx >= 0 && stats[idx] !== undefined) {
-            return { value: parseFloat(String(stats[idx]).split('-')[0]) || 0, dnp: false };
+            return { value: cleanNum(stats[idx]), dnp: false, playedInGame: true };
           }
         }
       }
-      return { value: null, dnp: false };
+
+      return {
+        value: null,
+        dnp: explicitDnp && !playedInGame,
+        playedInGame
+      };
     }
 
-    // ==================== LIVE ODDS API FETCHER (QUOTA-PROTECTED + AUTO TEAM/HEADSHOT ENRICH) ====================
+    // ==================== LIVE ODDS API FETCHER (QUOTA-PROTECTED + AUTO TEAM ENRICH) ====================
     async function fetchLivePlayerProps(manual = false) {
       const apiKey = state.keys.odds.trim();
       if (!apiKey) return;
@@ -1602,12 +1771,23 @@
         renderBoard();
         if (manual) showToast(`Synced ${newCards.length} live props (${state.oddsRemaining || '?'} API reqs left)`);
 
-        // Background enrich top 10 props with real ESPN team abbreviations, headshots & L10 logs
-        const uncachedTop = newCards.filter(c => !state.espnCache[`${sportCfg.label}:${c.player.toLowerCase()}`]).slice(0, 10);
+        // Background enrich top 24 unique players with real ESPN team abbreviations, headshots & L10 logs
+        const seenPlayers = new Set();
+        const uncachedTop = [];
+        for (const c of newCards) {
+          const pKey = `${sportCfg.label}:${c.player.toLowerCase()}`;
+          if (!state.espnCache[pKey] && !seenPlayers.has(pKey)) {
+            seenPlayers.add(pKey);
+            uncachedTop.push(c);
+            if (uncachedTop.length >= 24) break;
+          }
+        }
+
         if (uncachedTop.length) {
-          Promise.all(uncachedTop.map(c => fetchEspnPlayerStats(c.player, sportCfg.label, c.stat))).then(() => {
-            renderBoard();
-          });
+          for (let i = 0; i < uncachedTop.length; i += 6) {
+            await Promise.all(uncachedTop.slice(i, i + 6).map(c => fetchEspnPlayerStats(c.player, sportCfg.label, c.stat)));
+          }
+          renderBoard();
         }
       } catch (err) {
         if (manual) showToast(err.message || 'Prop sync error');
@@ -1645,7 +1825,7 @@
         const dv = MathCore.devig(avgOver, avgUnder);
 
         const cachedAthlete = state.espnCache[`${sportLabel}:${b.player.toLowerCase()}`];
-        const playerTeam = cachedAthlete?.team || `${awayAbbr}/${homeAbbr}`;
+        const playerTeam = cachedAthlete?.team ? normalizeTeamAbbr(cachedAthlete.team) : `${awayAbbr}/${homeAbbr}`;
 
         cards.push({
           id: `${eventData.id}-${idx}-${b.player.replace(/[^a-zA-Z0-9]/g, '')}`,
@@ -1694,7 +1874,7 @@
       document.getElementById('pm-team').textContent = card.team;
       document.getElementById('pm-matchup').textContent = `${card.matchup} • ${card.stat}`;
 
-      const step = card.baseLine >= 100 ? 5 : card.baseLine >= 20 ? 1 : 0.5;
+      const step = MathCore.getDynamicStep(card.baseLine);
       const goblinVal = Math.max(0.5, Number((card.baseLine - step * 2).toFixed(1)));
       const demonVal = Number((card.baseLine + step * 2).toFixed(1));
 
@@ -1703,10 +1883,17 @@
       document.getElementById('pm-std-val').textContent = card.baseLine;
       document.getElementById('pm-demon-val').textContent = demonVal;
 
+      const btnDown = document.getElementById('pm-step-down');
+      const btnUp = document.getElementById('pm-step-up');
+      btnDown.textContent = `-${step}`;
+      btnDown.onclick = () => adjustModalLine(-step);
+      btnUp.textContent = `+${step}`;
+      btnUp.onclick = () => adjustModalLine(step);
+
       const slider = document.getElementById('pm-line-slider');
       slider.min = Math.max(0.5, Number((card.baseLine - step * 5).toFixed(1)));
       slider.max = Number((card.baseLine + step * 5).toFixed(1));
-      slider.step = card.baseLine >= 100 ? 1 : 0.5;
+      slider.step = step;
       slider.value = card.line;
 
       document.getElementById('pm-line-input').value = card.line;
@@ -1740,7 +1927,7 @@
     function setPresetLine(mode) {
       const card = state.cards.find(c => c.id === activeModalCardId);
       if (!card) return;
-      const step = card.baseLine >= 100 ? 5 : card.baseLine >= 20 ? 1 : 0.5;
+      const step = MathCore.getDynamicStep(card.baseLine);
       let val = card.baseLine;
       if (mode === 'goblin') val = Math.max(0.5, Number((card.baseLine - step * 2).toFixed(1)));
       if (mode === 'demon') val = Number((card.baseLine + step * 2).toFixed(1));
@@ -1783,16 +1970,30 @@
 
     function renderModalLogsAndAnalytics(card, curLine) {
       const tier = MathCore.getLineTier(card.baseLine, curLine);
+      const isSpecialTier = tier !== 'STANDARD';
       const tierBadge = document.getElementById('pm-tier-badge');
+      const btnLess = document.getElementById('pm-btn-less');
+
       if (tier === 'GOBLIN') {
-        tierBadge.textContent = '🟢 GOBLIN';
+        tierBadge.textContent = '🟢 GOBLIN (MORE ONLY)';
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
       } else if (tier === 'DEMON') {
-        tierBadge.textContent = '🔴 DEMON';
+        tierBadge.textContent = '🔴 DEMON (MORE ONLY)';
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-black bg-rose-500/20 text-rose-400 border border-rose-500/40';
       } else {
         tierBadge.textContent = 'STANDARD';
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400';
+      }
+
+      // Enforce PrizePicks rule: Goblins & Demons are MORE-only
+      if (isSpecialTier) {
+        btnLess.disabled = true;
+        btnLess.className = 'py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-600 font-black text-[11px] uppercase tracking-wider cursor-not-allowed';
+        btnLess.innerHTML = `MORE ONLY (${tier})`;
+      } else {
+        btnLess.disabled = false;
+        btnLess.className = 'py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/25 active:scale-95';
+        btnLess.innerHTML = `LESS (<span id="pm-btn-less-line">${curLine}</span>)`;
       }
 
       const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
@@ -1801,7 +2002,7 @@
       const overEv = MathCore.calcDfsEv(adjOverProb);
       const underEv = MathCore.calcDfsEv(adjUnderProb);
 
-      const recommendMore = overEv >= underEv;
+      const recommendMore = isSpecialTier ? true : (overEv >= underEv);
       const bestProb = recommendMore ? adjOverProb : adjUnderProb;
       const bestEv = recommendMore ? overEv : underEv;
 
@@ -1874,7 +2075,7 @@
       if (recommendMore) {
         recBox.className = 'rounded-2xl p-3 border bg-emerald-500/10 border-emerald-500/40 flex items-center justify-between';
         recTitle.className = 'text-sm font-black text-emerald-400 mt-0.5';
-        recTitle.textContent = `BETTER PLAY: MORE ${curLine}`;
+        recTitle.textContent = isSpecialTier ? `${tier}: MORE ${curLine} ONLY` : `BETTER PLAY: MORE ${curLine}`;
         recEv.className = 'font-mono text-lg font-black text-emerald-400';
       } else {
         recBox.className = 'rounded-2xl p-3 border bg-purple-600/15 border-purple-500/40 flex items-center justify-between';
@@ -1892,6 +2093,12 @@
       const card = state.cards.find(c => c.id === activeModalCardId);
       if (!card) return;
       const newLine = parseFloat(document.getElementById('pm-line-input').value) || card.line;
+      const tier = MathCore.getLineTier(card.baseLine, newLine);
+
+      if (tier !== 'STANDARD' && direction === 'LESS') {
+        showToast(`${tier} lines are MORE-only on PrizePicks`);
+        return;
+      }
 
       const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
       card.line = newLine;
@@ -1910,7 +2117,8 @@
       const candidates = state.cards
         .filter(c => c.sport === sportLabel)
         .map(c => {
-          const leanMore = c.overEv >= c.underEv;
+          const tier = MathCore.getLineTier(c.baseLine, c.line);
+          const leanMore = tier !== 'STANDARD' ? true : (c.overEv >= c.underEv);
           return {
             card: c,
             pick: leanMore ? 'MORE' : 'LESS',
@@ -1958,13 +2166,9 @@
 
     function areSameTeamConflict(itemA, itemB) {
       if (itemA.player.toLowerCase() === itemB.player.toLowerCase()) return true;
-      const tA = (itemA.team || '').toUpperCase();
-      const tB = (itemB.team || '').toUpperCase();
-      if (!tA.includes('/') && !tB.includes('/')) {
-        return tA === tB;
-      }
-      // If one card still has unresolved "AWY/HME" matchup tag, block only if it matches the exact same unresolved pair
-      return tA === tB;
+      const teamsA = normalizeTeamAbbr(itemA.team).split('/').filter(Boolean);
+      const teamsB = normalizeTeamAbbr(itemB.team).split('/').filter(Boolean);
+      return teamsA.some(t => teamsB.includes(t));
     }
 
     // ==================== CUSTOM PROP CREATOR & LIVE ESPN ROSTER PICKER ====================
@@ -2020,9 +2224,12 @@
           const data = await res.json();
           const list = [];
           (data.athletes || []).forEach(group => {
-            const items = group.items || (group.fullName ? [group] : []);
+            const items = Array.isArray(group.items) ? group.items : [group];
             items.forEach(p => {
-              if (p.fullName) list.push({ id: p.id, name: p.fullName, team: tAbbr, pos: p.position?.abbreviation || '' });
+              const pName = p.fullName || p.displayName || p.shortName;
+              if (pName) {
+                list.push({ id: p.id, name: pName, team: tAbbr, pos: p.position?.abbreviation || '' });
+              }
             });
           });
           state.rosterCache[cacheKey] = list;
@@ -2035,7 +2242,7 @@
         ]);
         const allPlayers = [...awayPlayers, ...homePlayers];
         rosSel.innerHTML = `<option value="">2. Pick Player (${allPlayers.length})...</option>` +
-          allPlayers.map(p => `<option value="${p.name}|${p.team}|${p.id}">${p.team} • ${p.name} (${p.pos})</option>`).join('');
+          allPlayers.map(p => `<option value="${p.name}|${p.team}|${p.id}">${p.team} • ${p.name}${p.pos ? ` (${p.pos})` : ''}</option>`).join('');
       } catch (e) {
         rosSel.innerHTML = `<option value="">Enter name manually below</option>`;
       }
@@ -2062,7 +2269,7 @@
 
     async function createCustomBoardCard() {
       const player = document.getElementById('cp-player').value.trim();
-      const team = document.getElementById('cp-team').value.trim().toUpperCase();
+      const team = normalizeTeamAbbr(document.getElementById('cp-team').value);
       const sport = document.getElementById('cp-sport').value;
       const stat = document.getElementById('cp-stat').value;
       const line = parseFloat(document.getElementById('cp-line').value);
@@ -2107,13 +2314,11 @@
       showToast(`${player} added — syncing ESPN logs...`);
 
       const stats = await fetchEspnPlayerStats(player, sport, stat);
-      // If user left sharp odds blank, compute empirical hit-rate probability from real ESPN L10/L20 game logs
       if (!hasSharpOdds && stats?.last20?.length) {
         const logs = stats.last20;
         const overHits = logs.filter(g => g.val > line).length;
         const underHits = logs.filter(g => g.val < line).length;
         const total = logs.length;
-        // Laplace-smoothed empirical probability clamped to [0.20, 0.80]
         const empOver = Math.max(0.20, Math.min(0.80, (overHits + 1) / (total + 2)));
         const empUnder = Math.max(0.20, Math.min(0.80, (underHits + 1) / (total + 2)));
         card.baseOverProb = empOver;
@@ -2189,7 +2394,8 @@
     }
 
     function getCardL10HitPct(card) {
-      const leanMore = card.overEv >= card.underEv;
+      const tier = MathCore.getLineTier(card.baseLine, card.line);
+      const leanMore = tier !== 'STANDARD' ? true : (card.overEv >= card.underEv);
       const logs = getLogsForCard(card);
       if (logs.length) {
         const l10 = logs.slice(0, 10);
@@ -2211,10 +2417,11 @@
         if (c.sport !== sportLabel) return false;
         if (state.statFilter !== 'All' && c.stat !== state.statFilter) return false;
         if (state.gameFilter !== 'All') {
-          const [away, home] = state.gameFilter.split('@');
-          const matchesGame = c.gameKey === state.gameFilter ||
-            c.team.toUpperCase().includes(away) ||
-            c.team.toUpperCase().includes(home);
+          const [away, home] = state.gameFilter.split('@').map(normalizeTeamAbbr);
+          const cardTeams = normalizeTeamAbbr(c.team).split('/');
+          const matchesGame = c.gameKey === `${away}@${home}` ||
+            cardTeams.includes(away) ||
+            cardTeams.includes(home);
           if (!matchesGame) return false;
         }
         const bestEv = Math.max(c.overEv, c.underEv);
@@ -2254,10 +2461,11 @@
 
       grid.innerHTML = filtered.map(card => {
         const sel = state.lineup.find(l => l.cardId === card.id);
-        const leanMore = card.overEv >= card.underEv;
+        const tier = MathCore.getLineTier(card.baseLine, card.line);
+        const isSpecialTier = tier !== 'STANDARD';
+        const leanMore = isSpecialTier ? true : (card.overEv >= card.underEv);
         const bestEv = leanMore ? card.overEv : card.underEv;
         const bestProb = (leanMore ? card.overProb : card.underProb) * 100;
-        const tier = MathCore.getLineTier(card.baseLine, card.line);
 
         const logs = getLogsForCard(card);
         let hitBadge = `${bestProb.toFixed(0)}% Win`;
@@ -2315,15 +2523,17 @@
                 }">
                 MORE
               </button>
-              <button onclick="togglePick('${card.id}', 'LESS')"
-                class="py-2 rounded-xl font-black text-[11px] tracking-wide transition active:scale-95 ${
-                  sel?.pick === 'LESS'
-                    ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                    : !leanMore
-                      ? 'bg-purple-600/20 text-purple-300 border border-purple-500/40'
-                      : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
+              <button onclick="togglePick('${card.id}', 'LESS')" ${isSpecialTier ? 'disabled' : ''}
+                class="py-2 rounded-xl font-black text-[11px] tracking-wide transition ${
+                  isSpecialTier
+                    ? 'bg-zinc-950 text-zinc-600 border border-zinc-800/70 cursor-not-allowed text-[9px]'
+                    : sel?.pick === 'LESS'
+                      ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 active:scale-95'
+                      : !leanMore
+                        ? 'bg-purple-600/20 text-purple-300 border border-purple-500/40 active:scale-95'
+                        : 'bg-zinc-900 text-zinc-400 border border-zinc-800 active:scale-95'
                 }">
-                LESS
+                ${isSpecialTier ? 'ONLY' : 'LESS'}
               </button>
             </div>
           </div>`;
@@ -2335,6 +2545,12 @@
       const existingIdx = state.lineup.findIndex(l => l.cardId === cardId);
       const card = state.cards.find(c => c.id === cardId);
       if (!card) return;
+
+      const tier = MathCore.getLineTier(card.baseLine, card.line);
+      if (tier !== 'STANDARD' && direction === 'LESS') {
+        showToast(`${tier} projections are MORE-only`);
+        return;
+      }
 
       if (existingIdx >= 0) {
         if (state.lineup[existingIdx].pick === direction && !forceUpdate) {
@@ -2362,7 +2578,10 @@
       }
 
       if (state.lineup.some(l => areSameTeamConflict(l, card))) {
-        showToast(`Blocked: Already have a pick from ${card.team}`);
+        const msg = card.team.includes('/')
+          ? `Same-game conflict (${card.team}) — tap player to verify exact team`
+          : `Blocked: Already have a pick from ${card.team}`;
+        showToast(msg);
         return;
       }
 
@@ -2427,22 +2646,22 @@
       body.classList.toggle('hidden', !state.drawerOpen || n === 0);
       chev.textContent = (state.drawerOpen && n > 0) ? '▼' : '▲';
 
-      // Always render picked legs list even when n === 1 so user can inspect/remove leg #1
       document.getElementById('drawer-picks-list').innerHTML = state.lineup.map(l => {
         const tier = MathCore.getLineTier(l.baseLine ?? l.line, l.line);
         return `
-          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+          <div onclick="openPlayerModal('${l.cardId}')" class="cursor-pointer bg-zinc-950 hover:border-purple-500/45 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between transition">
             <div>
               <div class="text-xs font-extrabold text-white flex items-center gap-1">
                 <span>${l.player}</span>
                 <span class="text-zinc-500 font-mono text-[10px]">(${l.team})</span>
                 ${tier === 'GOBLIN' ? '<span class="text-[10px]">🟢</span>' : tier === 'DEMON' ? '<span class="text-[10px]">🔴</span>' : ''}
+                <span class="text-[9px] text-purple-400 font-normal ml-0.5">✎</span>
               </div>
               <div class="text-[11px] font-bold ${l.pick === 'MORE' ? 'text-emerald-400' : 'text-purple-400'}">
                 ${l.pick} ${l.line} ${l.stat} <span class="text-zinc-500 font-mono font-normal">• ${(l.trueProb * 100).toFixed(0)}% Win</span>
               </div>
             </div>
-            <button onclick="togglePick('${l.cardId}', '${l.pick}')" class="px-2 py-1 text-zinc-500 hover:text-rose-400 text-xs font-bold">✕</button>
+            <button onclick="event.stopPropagation(); togglePick('${l.cardId}', '${l.pick}')" class="px-2 py-1 text-zinc-500 hover:text-rose-400 text-xs font-bold">✕</button>
           </div>`;
       }).join('');
 
@@ -2522,6 +2741,9 @@
         return;
       }
 
+      const now = new Date();
+      const slateDate = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+
       const mults = getAdjustedMultipliers(state.lineup);
       const mult = state.playType === 'power' ? mults.power : mults.flex;
       state.bankroll = Number((state.bankroll - stake).toFixed(2));
@@ -2540,6 +2762,7 @@
           line: l.line,
           baseLine: l.baseLine,
           pick: l.pick,
+          gameDate: slateDate,
           liveVal: null,
           gameClock: 'Scheduled',
           grade: 'PENDING'
@@ -2628,6 +2851,10 @@
                     ? (pct >= 80 ? 'bg-rose-400' : pct >= 55 ? 'bg-amber-400' : 'bg-purple-400')
                     : 'bg-emerald-400';
 
+              const cushionTag = (isUnder && leg.liveVal !== null && leg.grade === 'PENDING')
+                ? ` • ${Math.max(0, Number((leg.line - leg.liveVal).toFixed(1)))} cushion`
+                : '';
+
               return `
                 <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-2 space-y-1">
                   <div class="flex items-center justify-between text-xs">
@@ -2637,7 +2864,7 @@
                       leg.grade === 'MISS' ? 'text-rose-400' :
                       (leg.grade === 'PUSH' || leg.grade === 'DNP') ? 'text-amber-300' : 'text-zinc-400'
                     }">
-                      ${leg.liveVal !== null ? `${leg.liveVal} / ${leg.line}` : leg.gameClock} (${leg.grade})
+                      ${leg.liveVal !== null ? `${leg.liveVal} / ${leg.line}${cushionTag}` : leg.gameClock} (${leg.grade})
                     </span>
                   </div>
                   <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
@@ -2750,18 +2977,37 @@
 
       const aDiv = document.createElement('div');
       aDiv.className = 'mr-4 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200 whitespace-pre-line';
-      aDiv.textContent = 'Auditing board, hit rates & cross-team rules...';
+      aDiv.textContent = 'Auditing active sport board, hit rates & cross-team rules...';
       feed.appendChild(aDiv);
       feed.scrollTop = feed.scrollHeight;
 
-      const boardCtx = state.cards.slice(0, 15).map(c => {
-        const lean = c.overEv >= c.underEv ? 'LEAN MORE' : 'LEAN LESS';
+      const activeSportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
+      const activeBoardCards = state.cards
+        .filter(c => c.sport === activeSportLabel)
+        .sort((a, b) => Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv))
+        .slice(0, 18);
+
+      const boardCtx = activeBoardCards.map(c => {
+        const tier = MathCore.getLineTier(c.baseLine, c.line);
+        const lean = tier !== 'STANDARD' ? `${tier} MORE ONLY` : (c.overEv >= c.underEv ? 'LEAN MORE' : 'LEAN LESS');
         const l10 = getCardL10HitPct(c);
         return `${c.player} (${c.team}) ${c.line} ${c.stat} [${lean} | L10 Hit: ${l10}%] | MORE Win ${(c.overProb*100).toFixed(1)}% (EV ${c.overEv.toFixed(1)}%) | LESS Win ${(c.underProb*100).toFixed(1)}% (EV ${c.underEv.toFixed(1)}%)`;
-      }).join('\n') || 'NO PROPS LOADED.';
+      }).join('\n') || `NO ${activeSportLabel} PROPS LOADED.`;
 
       const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
-      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below. Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nBOARD:\n${boardCtx}\nLINEUP:\n${lineupCtx}`;
+      const recentSlipsCtx = state.entries.slice(0, 5).map(ent => `${ent.status.toUpperCase()} ${ent.title}: ${ent.legs.map(lg => `${lg.player} ${lg.pick} ${lg.line} ${lg.stat} (${lg.grade})`).join(', ')}`).join('\n') || 'NONE.';
+
+      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Active Sport Tab: ${activeSportLabel}. Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below (note: Goblins and Demons are MORE-only). Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nACTIVE ${activeSportLabel} BOARD:\n${boardCtx}\nACTIVE LINEUP:\n${lineupCtx}\nRECENT SLIPS:\n${recentSlipsCtx}`;
+
+      const tryGemini = async () => {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
+        });
+        const d = await r.json();
+        return d?.candidates?.[0]?.content?.parts?.[0]?.text || d?.error?.message || null;
+      };
 
       try {
         if (state.keys.groq) {
@@ -2771,24 +3017,43 @@
             body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.2 })
           });
           const d = await r.json();
-          aDiv.textContent = d?.choices?.[0]?.message?.content || d?.error?.message || 'No response from Groq.';
+          const groqText = d?.choices?.[0]?.message?.content;
+          if (groqText) {
+            aDiv.textContent = groqText;
+            feed.scrollTop = feed.scrollHeight;
+            return;
+          }
+          if (state.keys.gemini) {
+            const gemText = await tryGemini();
+            if (gemText) {
+              aDiv.textContent = gemText;
+              feed.scrollTop = feed.scrollHeight;
+              return;
+            }
+          }
+          aDiv.textContent = d?.error?.message || 'No response from Groq.';
           feed.scrollTop = feed.scrollHeight;
           return;
         }
         if (state.keys.gemini) {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
-          });
-          const d = await r.json();
-          aDiv.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || d?.error?.message || 'No response from Gemini.';
+          const gemText = await tryGemini();
+          aDiv.textContent = gemText || 'No response from Gemini.';
           feed.scrollTop = feed.scrollHeight;
           return;
         }
         aDiv.textContent = 'Add your Groq or Gemini API key in Settings (gear icon) to enable live AI audits.';
         feed.scrollTop = feed.scrollHeight;
       } catch (err) {
+        if (state.keys.gemini) {
+          try {
+            const gemText = await tryGemini();
+            if (gemText) {
+              aDiv.textContent = gemText;
+              feed.scrollTop = feed.scrollHeight;
+              return;
+            }
+          } catch (e2) {}
+        }
         aDiv.textContent = `Error: ${err.message}`;
         feed.scrollTop = feed.scrollHeight;
       }
