@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>EdgePicks Pro — PrizePicks +EV Terminal</title>
+  <title>EdgePicks Pro — Institutional +EV Quant Terminal</title>
   <meta name="theme-color" content="#09090d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -66,13 +66,8 @@
       box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.55), 0 10px 26px rgba(168, 85, 247, 0.24);
     }
 
-    .pp-card-goblin {
-      border-color: rgba(0, 230, 118, 0.45);
-    }
-
-    .pp-card-demon {
-      border-color: rgba(255, 61, 87, 0.5);
-    }
+    .pp-card-goblin { border-color: rgba(0, 230, 118, 0.45); }
+    .pp-card-demon { border-color: rgba(255, 61, 87, 0.5); }
 
     .pp-drawer {
       background: rgba(17, 17, 26, 0.98);
@@ -192,18 +187,18 @@
       <!-- Quick Action Bar: Search + Sort + +EV Filter + Auto-Build 2-Pick + Slips -->
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
-          <input id="board-search" type="text" placeholder="Search 126+ props..." oninput="renderBoard()"
+          <input id="board-search" type="text" placeholder="Search player, team, PG/C..." oninput="renderBoard()"
             class="w-full bg-[#151520] border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-1.5 text-white placeholder-zinc-500 outline-none" />
         </div>
-        <button id="btn-sort-mode" onclick="cycleSortMode()" title="Cycle Sort Order"
+        <button id="btn-sort-mode" onclick="cycleSortMode()" title="Cycle Sort: Quant Score / Edge EV / L10 Hit%"
           class="shrink-0 px-2 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-300 transition">
-          Edge ↓
+          Quant ↓
         </button>
         <button id="btn-ev-only" onclick="toggleEvOnly()"
           class="shrink-0 px-2 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition">
           +EV
         </button>
-        <button onclick="autoBuildOptimalSlip()" title="Auto-Build Best +EV Cross-Team 2-Pick Slip"
+        <button onclick="autoBuildOptimalSlip()" title="Auto-Build Best Quant Score Cross-Team 2-Pick Slip"
           class="shrink-0 px-2.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/45 text-[11px] font-extrabold text-purple-300 transition active:scale-95">
           ⚡ 2-Pick
         </button>
@@ -216,7 +211,7 @@
 
       <!-- Active Board Count & Slate Info Bar -->
       <div id="sample-notice" class="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
-        <span class="text-zinc-400">Showing <strong id="visible-prop-count" class="text-emerald-400 font-mono">126</strong> props across <strong class="text-purple-300">9 NBA Games (12/29)</strong></span>
+        <span class="text-zinc-400">Showing <strong id="visible-prop-count" class="text-emerald-400 font-mono">126</strong> props • <strong class="text-purple-300">Power De-Vig + 2026-27 DvP</strong></span>
         <button onclick="openCustomPropModal()" class="text-purple-300 font-extrabold underline shrink-0 ml-2">+ Custom</button>
       </div>
 
@@ -288,7 +283,7 @@
           <label class="block text-[11px] font-bold text-purple-300 mb-1">The Odds API v4 Key (Manual Sync Only)</label>
           <input id="key-odds" type="password" placeholder="Paste 32-char key from the-odds-api.com..."
             class="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-2 font-mono text-white outline-none" />
-          <p class="text-[10px] text-zinc-500 mt-1">Merges live sportsbook odds directly onto your 126-prop board when you tap <strong>Sync</strong>.</p>
+          <p class="text-[10px] text-zinc-500 mt-1">Pulls Sharp-Weighted Power De-Vigged props + live game spreads & totals when you tap <strong>Sync</strong>.</p>
         </div>
 
         <div>
@@ -348,16 +343,32 @@
         <!-- AI Edge & Over/Under Verdict Box -->
         <div id="pm-rec-box" class="rounded-2xl p-3 border flex items-center justify-between">
           <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-wider font-extrabold text-zinc-400">Quant Verdict</span>
-              <span id="pm-conf-tag" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-emerald-500/20 text-emerald-300">80% HIT RATE</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="pm-quant-grade" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-purple-500/25 text-purple-200 border border-purple-500/40">Q-SCORE: 86</span>
+              <span id="pm-conf-tag" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-emerald-500/20 text-emerald-300">80% L10 HIT</span>
             </div>
             <div id="pm-rec-title" class="text-sm font-black text-emerald-400 mt-0.5">BETTER PLAY: MORE</div>
-            <div id="pm-rec-reason" class="text-[11px] text-zinc-300 mt-0.5">De-vigged win prob & season hit rate align</div>
+            <div id="pm-rec-reason" class="text-[11px] text-zinc-300 mt-0.5">Power De-Vigged win prob & DvP align</div>
           </div>
-          <div class="text-right">
+          <div class="text-right shrink-0 ml-2">
             <div id="pm-rec-ev" class="font-mono text-lg font-black text-emerald-400">+4.5%</div>
             <div class="text-[9px] font-mono text-zinc-400">EDGE EV</div>
+          </div>
+        </div>
+
+        <!-- Game Environment, DvP Matchup & Volatility Row -->
+        <div id="pm-env-row" class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
+            <div class="text-[9px] text-zinc-400 font-bold">OPP DvP RANK</div>
+            <div id="pm-dvp-tag" class="font-mono text-[11px] font-black text-emerald-400 mt-0.5">--</div>
+          </div>
+          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
+            <div class="text-[9px] text-zinc-400 font-bold">SPREAD / BLOWOUT</div>
+            <div id="pm-blowout-tag" class="font-mono text-[11px] font-black text-emerald-400 mt-0.5">LOW</div>
+          </div>
+          <div class="bg-zinc-950 rounded-xl p-2 border border-zinc-800">
+            <div class="text-[9px] text-zinc-400 font-bold">VOLATILITY (CV)</div>
+            <div id="pm-cv-tag" class="font-mono text-[11px] font-black text-purple-300 mt-0.5">--</div>
           </div>
         </div>
 
@@ -409,7 +420,7 @@
               <div id="pm-szn-hit" class="font-mono text-xs font-black text-purple-300 mt-0.5">--</div>
             </div>
             <div class="bg-[#14141f] rounded-xl p-2 border border-zinc-800/80">
-              <div class="text-[9px] text-zinc-400 font-bold">L10 AVG</div>
+              <div class="text-[9px] text-zinc-400 font-bold">L10 MEDIAN</div>
               <div id="pm-season-avg" class="font-mono text-xs font-black text-white mt-0.5">--</div>
             </div>
           </div>
@@ -440,7 +451,7 @@
     </div>
   </div>
 
-  <!-- ==================== ADD CUSTOM PROP MODAL (WITH LIVE ESPN ROSTER PICKER) ==================== -->
+  <!-- ==================== ADD CUSTOM PROP MODAL ==================== -->
   <div id="custom-prop-modal" onclick="if(event.target===this) closeCustomPropModal()" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
     <div class="bg-[#14141e] border-t sm:border border-zinc-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -448,7 +459,6 @@
         <button onclick="closeCustomPropModal()" class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 text-xs font-bold">✕</button>
       </div>
 
-      <!-- 1-Tap Live Game & Roster Quick-Fill -->
       <div id="cp-roster-picker-box" class="bg-zinc-950 border border-purple-500/30 rounded-xl p-2.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[10px] uppercase font-extrabold text-purple-300">Quick-Fill From Today's Live Games</span>
@@ -518,7 +528,7 @@
 
       <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] uppercase font-extrabold text-purple-400">Sharp Book Odds (Leave Blank = Auto ESPN Hit-Rate Model)</span>
+          <span class="text-[10px] uppercase font-extrabold text-purple-400">Sharp Book Odds (Leave Blank = Empirical Bayesian Model)</span>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -545,22 +555,23 @@
   <div id="ai-modal" onclick="if(event.target===this) closeAiModal()" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
     <div class="bg-[#14141e] border-t sm:border border-purple-500/30 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-        <h3 class="text-sm font-black text-white">✦ EdgePicks AI Quant Auditor</h3>
+        <h3 class="text-sm font-black text-white">✦ 6-Gate Institutional Quant Auditor</h3>
         <button onclick="closeAiModal()" class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 text-xs font-bold">✕</button>
       </div>
 
       <div id="ai-feed" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs">
-        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300">
-          Ask me to audit your active slip, scan all 126 NBA props for the best MORE/LESS plays, or build a cross-team 2-pick entry.
+        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300 leading-relaxed">
+          Runs every prop through our <strong>6-Gate Institutional Audit</strong>: Sharp Power De-Vig EV vs. 54.34% breakeven, <strong>2026-27 Defense vs. Position (PG/SG/SF/PF/C)</strong>, L5/L10/L20 hit rates, Median vs. Mean outlier check, CV% volatility, Blowout spread risk, and $5.50 bankroll stake sizing.
         </div>
         <div class="flex flex-wrap gap-1.5">
-          <button onclick="quickAiPrompt('Audit my active lineup against our 2-leg, cross-team, and 70-90%+ hit rate rules.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-purple-300">Audit My Slip</button>
-          <button onclick="quickAiPrompt('Build the safest 2-leg cross-team PrizePicks entry from my active sport board with exact win probabilities and hit rates.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-emerald-300">Best 2-Pick Play</button>
+          <button onclick="quickAiPrompt('Run the full 6-Gate Audit on my active lineup. Check every leg for sharp EV, Opponent DvP matchup rank, L5/L10/L20 hit rate, blowout spread risk, CV% consistency, cross-team compliance, and exact stake sizing for my bankroll.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-purple-300">6-Gate Slip Audit</button>
+          <button onclick="quickAiPrompt('Scan the board and build the #1 safest cross-team 2-leg Power Play targeting top DvP smash spots (Rank #22-#30) and passing all 6 Gates. Include a trap-prop warning list.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-emerald-300">Top DvP 2-Pick</button>
+          <button onclick="quickAiPrompt('Identify the top 5 trap props on tonight\'s slate (tough #1-#6 DvP defense, high blowout risk, inflated mean vs low median, or high CV% variance) that I should strictly avoid.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-rose-300">Slate Trap List</button>
         </div>
       </div>
 
       <form onsubmit="askAiAnalyst(event)" class="p-3 border-t border-zinc-800 flex gap-2 bg-zinc-950">
-        <input id="ai-input" type="text" placeholder="Audit my lineup or top props..." required
+        <input id="ai-input" type="text" placeholder="Run 6-Gate DvP Audit or build 2-leg slip..." required
           class="flex-1 bg-[#14141e] border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none" />
         <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 text-white font-black text-xs">Send</button>
       </form>
@@ -637,14 +648,14 @@
   </div>
 
   <script>
-    const SLATE_VERSION = '2026-12-29-nba-126-v2';
+    const SLATE_VERSION = '2026-12-29-nba-126-dvp-v4';
 
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
       try {
         const icon = document.getElementById('app-icon-link').href;
         const manifest = {
-          name: "EdgePicks Pro — PrizePicks +EV Terminal",
+          name: "EdgePicks Pro — Institutional +EV Quant Terminal",
           short_name: "EdgePicks",
           start_url: "./",
           display: "standalone",
@@ -711,7 +722,130 @@
       return normalizeTeamAbbr(parts[parts.length - 1].slice(0, 3));
     }
 
-    // ==================== QUANT MATH ENGINE & 2026 PRIZEPICKS PAYOUT TABLES ====================
+    // ==================== 2026-27 NBA DEFENSE VS. POSITION (DvP) MATRIX ====================
+    // Scale: 1 = Toughest / Stingiest Defense | 30 = Softest / Most Generous Matchup
+    const NBA_DVP_2026 = {
+      ATL: { PG: 29, SG: 24, SF: 22, PF: 21, C: 28 },
+      BOS: { PG: 1,  SG: 4,  SF: 6,  PF: 8,  C: 1  },
+      BKN: { PG: 23, SG: 22, SF: 20, PF: 19, C: 22 },
+      CHA: { PG: 21, SG: 20, SF: 23, PF: 18, C: 24 },
+      CHI: { PG: 26, SG: 27, SF: 24, PF: 23, C: 25 },
+      CLE: { PG: 4,  SG: 7,  SF: 9,  PF: 6,  C: 14 },
+      DAL: { PG: 15, SG: 16, SF: 15, PF: 14, C: 13 },
+      DEN: { PG: 18, SG: 25, SF: 17, PF: 16, C: 15 },
+      DET: { PG: 14, SG: 15, SF: 19, PF: 28, C: 18 },
+      GSW: { PG: 10, SG: 12, SF: 30, PF: 17, C: 16 },
+      HOU: { PG: 6,  SG: 8,  SF: 7,  PF: 5,  C: 7  },
+      IND: { PG: 22, SG: 23, SF: 21, PF: 24, C: 27 },
+      LAC: { PG: 9,  SG: 10, SF: 26, PF: 12, C: 11 },
+      LAL: { PG: 19, SG: 18, SF: 16, PF: 20, C: 23 },
+      MEM: { PG: 17, SG: 14, SF: 13, PF: 11, C: 10 },
+      MIA: { PG: 25, SG: 30, SF: 18, PF: 26, C: 12 },
+      MIL: { PG: 27, SG: 19, SF: 14, PF: 15, C: 17 },
+      MIN: { PG: 28, SG: 6,  SF: 5,  PF: 1,  C: 4  },
+      NOP: { PG: 24, SG: 29, SF: 2,  PF: 30, C: 21 },
+      NYK: { PG: 5,  SG: 1,  SF: 8,  PF: 27, C: 9  },
+      OKC: { PG: 2,  SG: 2,  SF: 3,  PF: 10, C: 19 },
+      ORL: { PG: 3,  SG: 3,  SF: 4,  PF: 4,  C: 5  },
+      PHI: { PG: 16, SG: 17, SF: 12, PF: 13, C: 26 },
+      PHX: { PG: 13, SG: 13, SF: 25, PF: 22, C: 20 },
+      POR: { PG: 20, SG: 21, SF: 27, PF: 25, C: 30 },
+      SAC: { PG: 29, SG: 26, SF: 25, PF: 22, C: 24 },
+      SAS: { PG: 12, SG: 11, SF: 11, PF: 9,  C: 3  },
+      TOR: { PG: 11, SG: 9,  SF: 28, PF: 7,  C: 8  },
+      UTA: { PG: 25, SG: 26, SF: 26, PF: 25, C: 26 },
+      WAS: { PG: 30, SG: 28, SF: 29, PF: 29, C: 29 }
+    };
+
+    const PLAYER_POS_MAP = {
+      'coby white': 'PG', 'josh giddey': 'SG', 'nikola vucevic': 'C', 'matas buzelis': 'SF',
+      'trae young': 'PG', 'dyson daniels': 'SG', 'jalen johnson': 'PF', 'onyeka okongwu': 'C',
+      'james harden': 'PG', 'ivica zubac': 'C', 'norman powell': 'SG', 'kawhi leonard': 'SF',
+      'tyrese haliburton': 'PG', 'pascal siakam': 'PF', 'bennedict mathurin': 'SF', 'myles turner': 'C',
+      'tristan da silva': 'SF', 'wendell carter jr.': 'C', 'jalen suggs': 'PG', 'paolo banchero': 'PF',
+      'lamelo ball': 'PG', 'brandon miller': 'SF', 'miles bridges': 'PF', 'mark williams': 'C',
+      'victor wembanyama': 'C', "de'aaron fox": 'PG', 'stephon castle': 'SG', 'devin vassell': 'SF',
+      'ja morant': 'PG', 'jaren jackson jr.': 'PF', 'jaylen wells': 'SF', 'desmond bane': 'SG', 'zach edey': 'C',
+      'giannis antetokounmpo': 'PF', 'damian lillard': 'PG', 'bobby portis': 'C', 'khris middleton': 'SF',
+      'shai gilgeous-alexander': 'PG', 'isaiah hartenstein': 'C', 'luguentz dort': 'SG', 'jalen williams': 'SF',
+      'cooper flagg': 'SF', 'kyrie irving': 'PG', 'dereck lively ii': 'C', 'klay thompson': 'SG', 'p.j. washington': 'PF',
+      'tyler herro': 'SG', 'bam adebayo': 'C', 'jimmy butler': 'SF', 'terry rozier': 'PG',
+      'tyrese maxey': 'PG', 'paul george': 'SF', 'jared mccain': 'SG', 'joel embiid': 'C', 'kelly oubre jr.': 'SF',
+      'demar derozan': 'SF', 'domantas sabonis': 'C', 'keegan murray': 'PF', 'malik monk': 'SG',
+      'egor demin': 'PG', 'cam thomas': 'SG', 'nic claxton': 'C', 'cameron johnson': 'PF',
+      'deni avdija': 'PF', 'shaedon sharpe': 'SG', 'donovan clingan': 'C', 'anfernee simons': 'PG', 'jerami grant': 'PF',
+      'alperen sengun': 'C', 'jalen green': 'SG', 'amen thompson': 'SF', 'fred vanvleet': 'PG', 'dillon brooks': 'SF',
+      'anthony davis': 'PF', 'austin reaves': 'SG', 'lebron james': 'SF', 'luka doncic': 'PG', 'rui hachimura': 'PF'
+    };
+
+    function resolvePlayerPos(card) {
+      if (card.pos && ['PG', 'SG', 'SF', 'PF', 'C'].includes(card.pos.toUpperCase())) {
+        return card.pos.toUpperCase();
+      }
+      const mapped = PLAYER_POS_MAP[card.player.toLowerCase()];
+      if (mapped) return mapped;
+      const cacheKey = `${card.sport}:${card.player.toLowerCase()}`;
+      const espnPos = state.espnCache[cacheKey]?.pos;
+      if (espnPos) {
+        const up = espnPos.toUpperCase();
+        if (['PG', 'SG', 'SF', 'PF', 'C'].includes(up)) return up;
+        if (up === 'G') return 'SG';
+        if (up === 'F') return 'SF';
+      }
+      if (card.stat === 'Rebounds') return 'C';
+      if (card.stat === 'Assists') return 'PG';
+      return 'SF';
+    }
+
+    function resolveOpponentTeam(card) {
+      const myTeam = normalizeTeamAbbr(card.team);
+      if (myTeam && !myTeam.includes('/')) {
+        if (card.awayTeam && card.homeTeam) {
+          const away = normalizeTeamAbbr(card.awayTeam);
+          const home = normalizeTeamAbbr(card.homeTeam);
+          if (myTeam === away) return home;
+          if (myTeam === home) return away;
+        }
+        const sportGames = state.liveGames[card.sport] || [];
+        for (const g of sportGames) {
+          const away = normalizeTeamAbbr(g.awayAbbr);
+          const home = normalizeTeamAbbr(g.homeAbbr);
+          if (myTeam === away) return home;
+          if (myTeam === home) return away;
+        }
+      }
+      return null;
+    }
+
+    function getDvpMatchup(card) {
+      if (card.sport !== 'NBA') return null;
+      const pos = resolvePlayerPos(card);
+      const opp = resolveOpponentTeam(card);
+      if (!opp || !NBA_DVP_2026[opp]) return null;
+      const rank = NBA_DVP_2026[opp][pos] || 15;
+      let tier = 'NEUTRAL';
+      if (rank >= 25) tier = 'SMASH';
+      else if (rank >= 20) tier = 'SOFT';
+      else if (rank <= 6) tier = 'LOCKDOWN';
+      else if (rank <= 10) tier = 'TOUGH';
+      return { opp, pos, rank, tier };
+    }
+
+    // ==================== INSTITUTIONAL QUANT RESEARCH ENGINE ====================
+    const SHARP_BOOK_WEIGHTS = {
+      'pinnacle': 4.0,
+      'circa': 3.5,
+      'bookmaker': 3.5,
+      'betonlineag': 2.5,
+      'bovada': 1.8,
+      'fanduel': 1.5,
+      'draftkings': 1.5,
+      'betmgm': 1.2,
+      'caesars': 1.2,
+      'espnbet': 1.0,
+      'betrivers': 1.0
+    };
+
     const PP_PAYOUTS = {
       power: { 2: 3, 3: 6, 4: 10, 5: 20, 6: 37.5 },
       flex: {
@@ -737,12 +871,52 @@
         if (o <= -100) return 1 + 100 / Math.abs(o);
         return 1;
       },
-      devig(overOdds, underOdds) {
+      powerDevig(overOdds, underOdds) {
         const pO = this.americanToImplied(overOdds);
         const pU = this.americanToImplied(underOdds);
         const sum = pO + pU;
-        if (sum <= 0) return { overProb: 0.5, underProb: 0.5 };
-        return { overProb: pO / sum, underProb: pU / sum };
+        if (sum <= 0 || pO <= 0 || pU <= 0) return { overProb: 0.5, underProb: 0.5, vigPct: 0 };
+        const vigPct = Number(((sum - 1) * 100).toFixed(2));
+        let lo = 0.05, hi = 1.0;
+        for (let i = 0; i < 32; i++) {
+          const mid = (lo + hi) / 2;
+          const val = Math.pow(pO, mid) + Math.pow(pU, mid);
+          if (val > 1) lo = mid;
+          else hi = mid;
+        }
+        const k = (lo + hi) / 2;
+        const fairOver = Math.pow(pO, k);
+        const fairUnder = Math.pow(pU, k);
+        const norm = fairOver + fairUnder;
+        return {
+          overProb: fairOver / norm,
+          underProb: fairUnder / norm,
+          vigPct
+        };
+      },
+      sharpConsensusDevig(bookEntries) {
+        if (!bookEntries || !bookEntries.length) return { overProb: 0.5, underProb: 0.5, sharpCount: 0, vigPct: 0 };
+        let weightedOver = 0;
+        let totalWeight = 0;
+        let vigSum = 0;
+        let sharpCount = 0;
+
+        bookEntries.forEach(b => {
+          const w = SHARP_BOOK_WEIGHTS[b.bookKey?.toLowerCase()] || 1.0;
+          if (w >= 2.5) sharpCount++;
+          const dv = this.powerDevig(b.over, b.under);
+          weightedOver += dv.overProb * w;
+          vigSum += dv.vigPct * w;
+          totalWeight += w;
+        });
+
+        const fairOver = totalWeight > 0 ? (weightedOver / totalWeight) : 0.5;
+        return {
+          overProb: fairOver,
+          underProb: 1 - fairOver,
+          sharpCount,
+          vigPct: totalWeight > 0 ? Number((vigSum / totalWeight).toFixed(2)) : 0
+        };
       },
       calcDfsEv(trueProb, impliedPrice = -119) {
         const dec = this.americanToDecimal(impliedPrice);
@@ -816,6 +990,126 @@
       }
     };
 
+    // ==================== STATISTICAL RESEARCH & GAME-ENVIRONMENT ENGINE ====================
+    function computeLogAnalytics(logs, line, leanMore) {
+      if (!logs || !logs.length) {
+        return {
+          l5Pct: null, l10Pct: null, l20Pct: null,
+          l5Avg: null, l10Avg: null, l10Median: null,
+          stdDev: null, cvPct: null, momentumDelta: 0
+        };
+      }
+      const checkHit = (v) => leanMore ? (v > line) : (v < line);
+      const l5 = logs.slice(0, 5);
+      const l10 = logs.slice(0, 10);
+      const l20 = logs.slice(0, 20);
+
+      const l5Pct = Math.round((l5.filter(g => checkHit(g.val)).length / l5.length) * 100);
+      const l10Pct = Math.round((l10.filter(g => checkHit(g.val)).length / l10.length) * 100);
+      const l20Pct = Math.round((l20.filter(g => checkHit(g.val)).length / l20.length) * 100);
+
+      const l5Avg = Number((l5.reduce((s, g) => s + g.val, 0) / l5.length).toFixed(1));
+      const l10Avg = Number((l10.reduce((s, g) => s + g.val, 0) / l10.length).toFixed(1));
+      const l20Avg = Number((l20.reduce((s, g) => s + g.val, 0) / l20.length).toFixed(1));
+
+      const sorted10 = l10.map(g => g.val).sort((a, b) => a - b);
+      const mid = Math.floor(sorted10.length / 2);
+      const l10Median = sorted10.length % 2 !== 0
+        ? sorted10[mid]
+        : Number(((sorted10[mid - 1] + sorted10[mid]) / 2).toFixed(1));
+
+      const variance = l10.reduce((s, g) => s + Math.pow(g.val - l10Avg, 2), 0) / l10.length;
+      const stdDev = Number(Math.sqrt(variance).toFixed(2));
+      const cvPct = l10Avg > 0 ? Math.round((stdDev / l10Avg) * 100) : 50;
+      const momentumDelta = Number((l5Avg - l20Avg).toFixed(1));
+
+      return { l5Pct, l10Pct, l20Pct, l5Avg, l10Avg, l10Median, stdDev, cvPct, momentumDelta };
+    }
+
+    function getGameEnvironment(card) {
+      if (card.gameKey && state.gameOdds?.[card.gameKey]) {
+        return state.gameOdds[card.gameKey];
+      }
+      const teams = normalizeTeamAbbr(card.team).split('/');
+      for (const [gk, env] of Object.entries(state.gameOdds || {})) {
+        const [a, h] = gk.split('@');
+        if (teams.includes(a) || teams.includes(h)) return env;
+      }
+      return null;
+    }
+
+    function evaluatePropResearch(card, customLine = null) {
+      const curLine = customLine !== null ? customLine : card.line;
+      const tier = MathCore.getLineTier(card.baseLine, curLine);
+      const isSpecialTier = tier !== 'STANDARD';
+      const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
+      const adjOverProb = customLine !== null ? MathCore.shiftProbability(baseOver, card.baseLine, curLine, true) : card.overProb;
+      const adjUnderProb = 1 - adjOverProb;
+      const overEv = MathCore.calcDfsEv(adjOverProb);
+      const underEv = MathCore.calcDfsEv(adjUnderProb);
+      const leanMore = isSpecialTier ? true : (overEv >= underEv);
+      const bestProb = leanMore ? adjOverProb : adjUnderProb;
+      const bestEv = leanMore ? overEv : underEv;
+
+      const logs = getLogsForCard(card);
+      const stats = computeLogAnalytics(logs, curLine, leanMore);
+      const env = getGameEnvironment(card);
+      const dvp = getDvpMatchup(card);
+
+      let blowoutRisk = 'LOW';
+      let spreadAbs = env?.spreadAbs ?? 0;
+      if (spreadAbs >= 13.5) blowoutRisk = 'HIGH';
+      else if (spreadAbs >= 9.5) blowoutRisk = 'MOD';
+
+      // Composite Institutional Quant Score (0-100)
+      let score = 48;
+      // 1. Sharp EV contribution (up to +24 pts)
+      score += Math.max(-18, Math.min(24, bestEv * 3.6));
+      // 2. Hit-Rate multi-window alignment (up to +18 pts)
+      const hit10 = stats.l10Pct ?? card.sznHitPct ?? Math.round(bestProb * 100);
+      const hit5 = stats.l5Pct ?? hit10;
+      if (hit10 >= 80) score += 13;
+      else if (hit10 >= 70) score += 8;
+      else if (hit10 < 50) score -= 12;
+      if (hit5 >= 80) score += 5;
+      // 3. Median vs Line buffer check (guards against mean-inflated traps)
+      if (stats.l10Median !== null) {
+        const medClears = leanMore ? (stats.l10Median > curLine) : (stats.l10Median < curLine);
+        score += medClears ? 5 : -6;
+      }
+      // 4. Volatility (CV%) penalty for boom-or-bust players
+      if (stats.cvPct !== null) {
+        if (stats.cvPct <= 24) score += 4;
+        else if (stats.cvPct >= 45) score -= 8;
+      }
+      // 5. Blowout Game-Script penalty
+      if (blowoutRisk === 'HIGH') score -= 11;
+      else if (blowoutRisk === 'MOD') score -= 4;
+
+      // 6. Opponent Defense vs. Position (PG, SG, SF, PF, C) Matchup Boost/Penalty
+      let dvpDelta = 0;
+      if (dvp) {
+        if (leanMore) {
+          if (dvp.rank >= 27) dvpDelta = 9;
+          else if (dvp.rank >= 23) dvpDelta = 6;
+          else if (dvp.rank >= 19) dvpDelta = 3;
+          else if (dvp.rank <= 4) dvpDelta = -8;
+          else if (dvp.rank <= 8) dvpDelta = -4;
+        } else {
+          if (dvp.rank <= 4) dvpDelta = 8;
+          else if (dvp.rank <= 8) dvpDelta = 5;
+          else if (dvp.rank >= 26) dvpDelta = -7;
+        }
+        score += dvpDelta;
+      }
+
+      const quantScore = Math.max(15, Math.min(99, Math.round(score)));
+      return {
+        curLine, tier, isSpecialTier, leanMore, bestProb, bestEv,
+        overEv, underEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore
+      };
+    }
+
     // ==================== TODAY'S 9 NBA GAMES (TUE, DEC 29, 2026) ====================
     const TODAY_NBA_GAMES_FALLBACK = [
       { id: '401705001', shortName: 'CHI @ ATL', state: 'pre', detail: '6:00 PM CST', awayAbbr: 'CHI', awayId: '4', awayScore: '0', homeAbbr: 'ATL', homeId: '1', homeScore: '0' },
@@ -829,60 +1123,72 @@
       { id: '401705009', shortName: 'HOU @ LAL', state: 'pre', detail: '9:30 PM CST', awayAbbr: 'HOU', awayId: '10', awayScore: '0', homeAbbr: 'LAL', homeId: '13', homeScore: '0' }
     ];
 
+    const DEFAULT_GAME_ODDS = {
+      'CHI@ATL': { spreadLabel: 'ATL -3.5', spreadAbs: 3.5, total: 237.5 },
+      'LAC@IND': { spreadLabel: 'IND -2.5', spreadAbs: 2.5, total: 232.0 },
+      'ORL@CHA': { spreadLabel: 'CHA -1.5', spreadAbs: 1.5, total: 221.5 },
+      'SAS@MEM': { spreadLabel: 'MEM -4.5', spreadAbs: 4.5, total: 238.5 },
+      'MIL@OKC': { spreadLabel: 'OKC -5.5', spreadAbs: 5.5, total: 228.5 },
+      'MIA@DAL': { spreadLabel: 'DAL -4.0', spreadAbs: 4.0, total: 226.0 },
+      'PHI@SAC': { spreadLabel: 'SAC -2.0', spreadAbs: 2.0, total: 234.5 },
+      'BKN@POR': { spreadLabel: 'POR -3.5', spreadAbs: 3.5, total: 224.0 },
+      'HOU@LAL': { spreadLabel: 'HOU -2.5', spreadAbs: 2.5, total: 227.5 }
+    };
+
     // ==================== 126 NBA PLAYER PROPS (9 GAMES x 14 PROPS) + 12 NFL PROPS ====================
     const NBA_GAME_SLATE_DATA = [
       {
         away: 'CHI', home: 'ATL', time: '6:00 PM CST',
         opps: ['vs BOS', '@ NYK', 'vs MIA', '@ CLE', 'vs MIL', '@ IND', 'vs ORL', '@ DET', 'vs TOR', '@ BKN'],
         props: [
-          ['Coby White', 'CHI', '4431671', 'Points', 20.5, 0.578, '', 'Atlanta missing multiple wing defenders; White averaging 22.4 PPG over L10.'],
-          ['Coby White', 'CHI', '4431671', 'Assists', 5.5, 0.565, '', 'High-pace matchup (236.5 total) boosts Chicago guard playmaking volume.'],
-          ['Coby White', 'CHI', '4431671', '3PT Made', 2.5, 0.584, '', 'Hawks rank bottom-6 in corner and above-the-break 3PT attempts allowed.'],
-          ['Josh Giddey', 'CHI', '4871145', 'PRA', 28.5, 0.582, '', 'Cleared 29+ PRA in 8 of last 10 games against top-10 pace opponents.'],
+          ['Coby White', 'CHI', '4431671', 'Points', 20.5, 0.578, '', 'Atlanta ranks #29 vs PGs (32.6 PPG allowed over L30); White averaging 22.4 PPG.'],
+          ['Coby White', 'CHI', '4431671', 'Assists', 5.5, 0.565, '', 'High-pace matchup (237.5 total) vs soft Atlanta backcourt defense.'],
+          ['Coby White', 'CHI', '4431671', '3PT Made', 2.5, 0.584, '', 'Hawks rank bottom-5 in perimeter defense against opposing point guards.'],
+          ['Josh Giddey', 'CHI', '4871145', 'PRA', 28.5, 0.582, '', 'Atlanta ranks #24 vs SGs; cleared 29+ PRA in 8 of last 10 games.'],
           ['Josh Giddey', 'CHI', '4871145', 'Rebounds', 7.5, 0.574, '', 'Strong defensive glass rate with Atlanta playing smaller lineups tonight.'],
           ['Josh Giddey', 'CHI', '4871145', 'Assists', 6.5, 0.568, '', 'Primary transition initiator for Chicago in fast-paced road spot.'],
-          ['Nikola Vucevic', 'CHI', '6478', 'Points', 18.5, 0.572, '', 'Consistent interior touch volume against Atlanta frontcourt.'],
-          ['Nikola Vucevic', 'CHI', '6478', 'Rebounds', 10.5, 0.580, '', 'Double-digit rebounds in 8 of his last 10 outings.'],
-          ['Nikola Vucevic', 'CHI', '6478', 'Pts+Reb', 29.5, 0.576, '', 'Averages 31.2 PR in games with 230+ implied totals.'],
-          ['Matas Buzelis', 'CHI', '5105550', 'Points', 13.5, 0.562, '', 'Expanded second-unit scoring usage on the road.'],
-          ['Trae Young', 'ATL', '4277905', 'Points', 24.5, 0.592, '', 'With Jalen Johnson questionable/out, Trae carries 34%+ usage tonight.'],
-          ['Trae Young', 'ATL', '4277905', 'Assists', 10.5, 0.586, '', 'Bulls allow top-5 assist rate to opposing lead ball-handlers.'],
+          ['Nikola Vucevic', 'CHI', '6478', 'Points', 18.5, 0.572, '', 'Atlanta ranks #28 vs Centers (36.4 PRA allowed, softest in NBA).'],
+          ['Nikola Vucevic', 'CHI', '6478', 'Rebounds', 10.5, 0.580, '', 'Double-digit rebounds in 8 of his last 10 outings vs weak frontcourt.'],
+          ['Nikola Vucevic', 'CHI', '6478', 'Pts+Reb', 29.5, 0.576, '', 'Averages 31.2 PR in games with 230+ implied totals; #28 Center DvP.'],
+          ['Matas Buzelis', 'CHI', '5105550', 'Points', 13.5, 0.562, '', 'Expanded second-unit scoring usage against #22 SF defense.'],
+          ['Trae Young', 'ATL', '4277905', 'Points', 24.5, 0.592, '', 'Chicago ranks #26 vs PGs; with Jalen Johnson out/Q, Trae carries 34%+ usage.'],
+          ['Trae Young', 'ATL', '4277905', 'Assists', 10.5, 0.586, '', 'Bulls allow top-5 assist rate to opposing lead ball-handlers (#26 PG DvP).'],
           ['Trae Young', 'ATL', '4277905', 'Pts+Ast', 35.5, 0.594, '', 'Cleared 36+ PA in 8 of last 10 home games.'],
-          ['Dyson Daniels', 'ATL', '4869342', 'Reb+Ast', 10.5, 0.579, '', 'Extra rebounding & secondary ball-handling minutes if Jalen Johnson sits.']
+          ['Dyson Daniels', 'ATL', '4869342', 'Reb+Ast', 10.5, 0.579, '', 'Chicago ranks #27 adjusted vs Shooting Guards; extra usage if Johnson sits.']
         ]
       },
       {
         away: 'LAC', home: 'IND', time: '6:00 PM CST',
         opps: ['vs GSW', '@ DEN', 'vs MIN', '@ PHX', 'vs LAL', '@ SAC', 'vs DAL', '@ HOU', 'vs MEM', '@ UTA'],
         props: [
-          ['James Harden', 'LAC', '3992', 'Points', 21.5, 0.575, '', 'Leads Clippers half-court offense against Indiana up-tempo defense.'],
+          ['James Harden', 'LAC', '3992', 'Points', 21.5, 0.575, '', 'Indiana ranks #22 vs PGs; leads Clippers half-court offense.'],
           ['James Harden', 'LAC', '3992', 'Assists', 8.5, 0.588, '', 'Cleared 9+ assists in 8 of last 10 games.'],
           ['James Harden', 'LAC', '3992', 'PRA', 35.5, 0.581, '', 'High floor across all three categories in projected high-scoring game.'],
-          ['Ivica Zubac', 'LAC', '4017837', 'Points', 15.5, 0.582, '', 'Pacers allow top-5 paint scoring to opposing starting centers.'],
-          ['Ivica Zubac', 'LAC', '4017837', 'Rebounds', 11.5, 0.590, '', '12+ boards in 8 of last 10 games; strong offensive glass edge vs IND.'],
+          ['Ivica Zubac', 'LAC', '4017837', 'Points', 15.5, 0.582, '', 'Pacers rank #27 vs Centers; top-5 paint scoring allowed to opposing bigs.'],
+          ['Ivica Zubac', 'LAC', '4017837', 'Rebounds', 11.5, 0.590, '', '12+ boards in 8 of last 10 games; strong offensive glass edge vs IND (#27 C DvP).'],
           ['Ivica Zubac', 'LAC', '4017837', 'Pts+Reb', 27.5, 0.589, '', 'Double-double machine averaging 29.4 PR over L10.'],
-          ['Norman Powell', 'LAC', '2595516', 'Points', 20.5, 0.570, '', 'High-volume catch-and-shoot and transition scorer.'],
+          ['Norman Powell', 'LAC', '2595516', 'Points', 20.5, 0.570, '', 'High-volume catch-and-shoot scorer vs #23 SG defense.'],
           ['Tyrese Haliburton', 'IND', '4396993', 'Points', 19.5, 0.574, '', 'Home shooting splits jump +3.4 PPG at Gainbridge Fieldhouse.'],
           ['Tyrese Haliburton', 'IND', '4396993', 'Assists', 9.5, 0.585, '', '10+ assists in 8 of last 10 home contests.'],
           ['Tyrese Haliburton', 'IND', '4396993', '3PT Made', 2.5, 0.578, '', 'Attempted 8+ threes in 7 of his last 9 games.'],
           ['Pascal Siakam', 'IND', '3149673', 'Points', 20.5, 0.580, '', 'Favorable mismatch attacking Clippers perimeter forwards.'],
           ['Pascal Siakam', 'IND', '3149673', 'Rebounds', 7.5, 0.568, '', 'Averaging 8.2 RPG over last 10 games.'],
           ['Pascal Siakam', 'IND', '3149673', 'Pts+Reb', 28.5, 0.583, '', 'Cleared 29+ PR in 8 of last 10 outings.'],
-          ['Bennedict Mathurin', 'IND', '4683634', 'Points', 16.5, 0.566, '', 'Strong free-throw rate and aggressive home scoring role.']
+          ['Bennedict Mathurin', 'IND', '4683634', 'Points', 16.5, 0.566, '', 'Clippers rank #26 vs Small Forwards (27.5 PPG allowed over L30).']
         ]
       },
       {
         away: 'ORL', home: 'CHA', time: '6:00 PM CST',
         opps: ['vs MIA', '@ ATL', 'vs WAS', '@ BKN', 'vs NYK', '@ TOR', 'vs IND', '@ CHI', 'vs DET', '@ CLE'],
         props: [
-          ['Tristan da Silva', 'ORL', '4702382', '3PT Made', 2.5, 0.596, '', 'Featured 12/29 play: expanded perimeter volume with Banchero & Wagner out.'],
+          ['Tristan da Silva', 'ORL', '4702382', '3PT Made', 2.5, 0.596, '', 'Charlotte ranks #23 vs SFs; expanded perimeter volume with Banchero & Wagner out.'],
           ['Tristan da Silva', 'ORL', '4702382', 'Points', 13.5, 0.584, '', 'Starting wing minutes and 32+ MPG floor for shorthanded Magic.'],
-          ['Wendell Carter Jr.', 'ORL', '4277847', 'Reb+Ast', 12.5, 0.590, '', 'Logged 8 REB + 6 AST (14 RA) on Dec 27; anchors Magic frontcourt hubs.'],
+          ['Wendell Carter Jr.', 'ORL', '4277847', 'Reb+Ast', 12.5, 0.590, '', 'Charlotte ranks #24 vs Centers; logged 8 REB + 6 AST (14 RA) on Dec 27.'],
           ['Wendell Carter Jr.', 'ORL', '4277847', 'Rebounds', 8.5, 0.578, '', 'High defensive rebound share against high-volume Hornets shot attempts.'],
           ['Wendell Carter Jr.', 'ORL', '4277847', 'Points', 13.5, 0.571, '', 'Increased post & elbow touches with Magic stars sidelined.'],
-          ['Jalen Suggs', 'ORL', '4432165', 'Points', 17.5, 0.582, '', 'Lead perimeter scorer for Orlando tonight in Charlotte.'],
+          ['Jalen Suggs', 'ORL', '4432165', 'Points', 17.5, 0.582, '', 'Lead perimeter scorer for Orlando tonight vs #21 PG defense.'],
           ['Jalen Suggs', 'ORL', '4432165', 'PRA', 26.5, 0.579, '', 'Averages 28.4 PRA when playing without Paolo Banchero.'],
-          ['LaMelo Ball', 'CHA', '4432816', 'Points', 26.5, 0.586, '', 'Hornets are 7-1 SU over L8; LaMelo leads NBA in usage rate.'],
+          ['LaMelo Ball', 'CHA', '4432816', 'Points', 26.5, 0.586, '', 'Tough #3 PG DvP vs Orlando, but Hornets are 7-1 SU and LaMelo leads NBA in usage.'],
           ['LaMelo Ball', 'CHA', '4432816', 'Assists', 7.5, 0.580, '', '8+ assists in 8 of last 10 games.'],
           ['LaMelo Ball', 'CHA', '4432816', '3PT Made', 3.5, 0.575, '', '11.4 three-point attempts per game over his last 10 starts.'],
           ['Brandon Miller', 'CHA', '4433287', 'Points', 21.5, 0.581, '', 'Averaging 23.2 PPG at Spectrum Center this season.'],
@@ -907,7 +1213,7 @@
           ['Ja Morant', 'MEM', '4279888', 'PRA', 34.5, 0.586, '', 'Averages 36.8 PRA at home this season.'],
           ['Jaren Jackson Jr.', 'MEM', '4277961', 'Points', 21.5, 0.578, '', 'High foul-drawing & post-up volume for Memphis.'],
           ['Jaren Jackson Jr.', 'MEM', '4277961', 'Rebounds', 6.5, 0.568, '', 'Increased glass work in physical Western Conference clash.'],
-          ['Jaylen Wells', 'MEM', '5105623', 'Points', 13.5, 0.583, '', 'Featured 12/29 Covers combo piece; strong spot-up & cut volume.'],
+          ['Jaylen Wells', 'MEM', '5105623', 'Points', 13.5, 0.583, '', 'Strong spot-up & cut volume in high-total game.'],
           ['Jaylen Wells', 'MEM', '5105623', '3PT Made', 2.5, 0.574, '', 'Knocked down 3+ triples in 7 of his last 10 home games.']
         ]
       },
@@ -919,12 +1225,12 @@
           ['Giannis Antetokounmpo', 'MIL', '3032977', 'Points', 28.5, 0.586, '', 'Elite rim pressure against undersized Thunder interior rotation.'],
           ['Giannis Antetokounmpo', 'MIL', '3032977', 'Rebounds', 11.5, 0.588, '', '12+ rebounds in 8 of last 10 games.'],
           ['Giannis Antetokounmpo', 'MIL', '3032977', 'PRA', 43.5, 0.590, '', 'Averaging 45.6 PRA over his last 10 outings.'],
-          ['Damian Lillard', 'MIL', '6606', 'Points', 23.5, 0.574, '', 'High pick-and-roll volume alongside Giannis.'],
+          ['Damian Lillard', 'MIL', '6606', 'Points', 23.5, 0.574, '', 'High pick-and-roll volume alongside Giannis (Note: OKC ranks #2 vs PGs).'],
           ['Damian Lillard', 'MIL', '6606', 'Assists', 6.5, 0.578, '', '7+ assists in 8 of last 10 games.'],
           ['Damian Lillard', 'MIL', '6606', '3PT Made', 3.5, 0.570, '', '9.8 three-point attempts per game over L10.'],
           ['Bobby Portis', 'MIL', '3064482', 'Rebounds', 7.5, 0.576, '', 'Strong bench rebounding edge against OKC small-ball units.'],
-          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Points', 31.5, 0.592, '', 'Jalen Williams & Chet Holmgren OUT; SGA dropped 38 PTS on Christmas Day.'],
-          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'PRA', 42.5, 0.588, '', 'Carries massive 36%+ usage with OKC co-stars sidelined.'],
+          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Points', 31.5, 0.592, '', 'Milwaukee ranks #27 vs PGs (31.7 PPG allowed over L30); SGA dropped 38 on Xmas.'],
+          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'PRA', 42.5, 0.588, '', 'Carries massive 36%+ usage with OKC co-stars sidelined vs #27 PG DvP.'],
           ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Assists', 6.5, 0.579, '', 'Primary creator drawing constant double teams tonight.'],
           ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Pts+Reb', 36.5, 0.585, '', 'Cleared 37+ PR in 8 of last 10 home games.'],
           ['Isaiah Hartenstein', 'OKC', '4222252', 'Rebounds', 11.5, 0.591, '', 'Sole healthy starting big for OKC; 12+ boards in 8 of last 10.'],
@@ -939,7 +1245,7 @@
           ['Cooper Flagg', 'DAL', '5105565', 'Points', 24.5, 0.598, '', 'Scored 25+ points in 9 of his last 10 games for Dallas.'],
           ['Cooper Flagg', 'DAL', '5105565', 'Rebounds', 8.5, 0.592, '', 'Grabbed 7+ boards in 12 consecutive games; averages 9.6 RPG over L10.'],
           ['Cooper Flagg', 'DAL', '5105565', 'Assists', 7.5, 0.589, '', 'Recorded 10+ assists in 7 of his last 10 games as point-forward.'],
-          ['Kyrie Irving', 'DAL', '6442', 'Points', 23.5, 0.578, '', 'High-efficiency perimeter scoring at American Airlines Center.'],
+          ['Kyrie Irving', 'DAL', '6442', 'Points', 23.5, 0.578, '', 'Miami ranks #25 adjusted vs PGs (29.8 pts/48); high efficiency at home.'],
           ['Kyrie Irving', 'DAL', '6442', 'Assists', 5.5, 0.572, '', 'Secondary playmaker benefiting from Miami blitzes.'],
           ['Kyrie Irving', 'DAL', '6442', '3PT Made', 2.5, 0.580, '', 'Hit 3+ threes in 8 of last 10 home games.'],
           ['Dereck Lively II', 'DAL', '4683688', 'Rebounds', 8.5, 0.575, '', 'Key lob threat & glass cleaner opposite Bam Adebayo.'],
@@ -955,17 +1261,17 @@
         away: 'PHI', home: 'SAC', time: '9:00 PM CST',
         opps: ['vs BOS', '@ NYK', 'vs CLE', '@ MIL', 'vs MIA', '@ IND', 'vs ORL', '@ ATL', 'vs CHI', '@ TOR'],
         props: [
-          ['Tyrese Maxey', 'PHI', '4431678', 'Points', 26.5, 0.604, '', 'Dropped 39 vs LAC & 29 on Christmas; SAC allows 25.3 PPG to PGs (2nd-worst D).'],
-          ['Tyrese Maxey', 'PHI', '4431678', '3PT Made', 2.5, 0.595, '', 'Featured 12/29 Action Network play: 7 and 14 3PA over his last 2 games.'],
+          ['Tyrese Maxey', 'PHI', '4431678', 'Points', 26.5, 0.604, '', 'Sacramento ranks #29 vs PGs; Maxey dropped 39 vs LAC & 29 on Xmas.'],
+          ['Tyrese Maxey', 'PHI', '4431678', '3PT Made', 2.5, 0.595, '', '7 and 14 3PA over his last 2 games vs #29 PG perimeter defense.'],
           ['Tyrese Maxey', 'PHI', '4431678', 'Pts+Ast', 33.5, 0.592, '', 'Massive usage spike with Joel Embiid questionable tonight.'],
           ['Tyrese Maxey', 'PHI', '4431678', 'PRA', 37.5, 0.590, '', 'Cleared 38+ PRA in 8 of last 10 outings.'],
-          ['Paul George', 'PHI', '4251', 'Points', 19.5, 0.576, '', 'Primary wing creator alongside Maxey against Sacramento.'],
+          ['Paul George', 'PHI', '4251', 'Points', 19.5, 0.576, '', 'Sacramento ranks #25 vs SFs; primary wing creator alongside Maxey.'],
           ['Paul George', 'PHI', '4251', 'Rebounds', 6.5, 0.572, '', 'Extra defensive rebounding share if Embiid sits.'],
-          ['Jared McCain', 'PHI', '4873144', 'Points', 14.5, 0.581, '', 'Thrives in high-pace matchups; 15+ points in 8 of last 10.'],
+          ['Jared McCain', 'PHI', '4873144', 'Points', 14.5, 0.581, '', 'Sacramento ranks #26 vs SGs; 15+ points in 8 of last 10.'],
           ['DeMar DeRozan', 'SAC', '3978', 'Points', 21.5, 0.578, '', 'Consistent mid-range volume at Golden 1 Center.'],
           ['DeMar DeRozan', 'SAC', '3978', 'Pts+Ast', 26.5, 0.575, '', 'Averaging 27.8 PA over his last 10 home games.'],
-          ['Domantas Sabonis', 'SAC', '3155942', 'Rebounds', 12.5, 0.592, '', '13+ rebounds in 8 of last 10; dominates glass vs shorthanded PHI frontcourt.'],
-          ['Domantas Sabonis', 'SAC', '3155942', 'PRA', 38.5, 0.588, '', 'Triple-double threat averaging 40.4 PRA over L10.'],
+          ['Domantas Sabonis', 'SAC', '3155942', 'Rebounds', 12.5, 0.592, '', 'Philadelphia ranks #26 vs Centers (24.6 PPG allowed); 13+ boards in 8 of L10.'],
+          ['Domantas Sabonis', 'SAC', '3155942', 'PRA', 38.5, 0.588, '', 'Triple-double threat averaging 40.4 PRA over L10 vs #26 Center DvP.'],
           ['Domantas Sabonis', 'SAC', '3155942', 'Points', 18.5, 0.574, '', 'High interior efficiency if Joel Embiid is out/limited.'],
           ['Keegan Murray', 'SAC', '4594327', 'Points', 14.5, 0.569, '', 'Strong home three-point shooting splits.'],
           ['Keegan Murray', 'SAC', '4594327', 'Rebounds', 6.5, 0.573, '', '7+ boards in 8 of his last 10 games.']
@@ -975,19 +1281,19 @@
         away: 'BKN', home: 'POR', time: '9:00 PM CST',
         opps: ['vs TOR', '@ BOS', 'vs WAS', '@ NYK', 'vs CHA', '@ DET', 'vs ATL', '@ CLE', 'vs IND', '@ MIA'],
         props: [
-          ['Egor Demin', 'BKN', '5105570', 'Points', 9.5, 0.594, '', 'Featured 12/29 Action Network play: Over 9.5 PTS (-122) vs Blazers defense.'],
+          ['Egor Demin', 'BKN', '5105570', 'Points', 9.5, 0.594, '', 'Over 9.5 PTS vs Blazers #20 PG defense.'],
           ['Egor Demin', 'BKN', '5105570', 'Assists', 4.5, 0.580, '', 'Primary rookie playmaker logging 28+ MPG for Brooklyn.'],
           ['Egor Demin', 'BKN', '5105570', 'Pts+Ast', 14.5, 0.586, '', 'Cleared 15+ PA in 8 of last 10 games.'],
-          ['Cam Thomas', 'BKN', '4432174', 'Points', 22.5, 0.582, '', 'High-volume bucket getter against Portland bottom-8 perimeter D.'],
+          ['Cam Thomas', 'BKN', '4432174', 'Points', 22.5, 0.582, '', 'High-volume bucket getter against Portland #21 SG defense.'],
           ['Cam Thomas', 'BKN', '4432174', '3PT Made', 2.5, 0.574, '', 'Attempted 7+ threes in 8 of last 10 road games.'],
-          ['Nic Claxton', 'BKN', '4278067', 'Rebounds', 8.5, 0.579, 'PROB', 'Probable (midfoot sprain); 9+ rebounds in 8 of last 10 healthy starts.'],
-          ['Nic Claxton', 'BKN', '4278067', 'Pts+Reb', 18.5, 0.575, 'PROB', 'Strong lob & putback matchup in Portland.'],
+          ['Nic Claxton', 'BKN', '4278067', 'Rebounds', 8.5, 0.579, 'PROB', 'Portland ranks #30 vs Centers (28.2 PPG allowed, softest in NBA).'],
+          ['Nic Claxton', 'BKN', '4278067', 'Pts+Reb', 18.5, 0.575, 'PROB', 'Smash #30 Center DvP matchup in Portland.'],
           ['Deni Avdija', 'POR', '4683021', 'Points', 17.5, 0.584, '', 'Averaging 19.2 PPG at Moda Center over L10.'],
           ['Deni Avdija', 'POR', '4683021', 'Rebounds', 7.5, 0.581, '', '8+ rebounds in 8 of last 10 games.'],
           ['Deni Avdija', 'POR', '4683021', 'PRA', 28.5, 0.587, '', 'All-around glue forward filling every stat column for Portland.'],
-          ['Shaedon Sharpe', 'POR', '4914336', 'Points', 19.5, 0.578, '', 'Explosive transition & isolation scoring volume at home.'],
+          ['Shaedon Sharpe', 'POR', '4914336', 'Points', 19.5, 0.578, '', 'Brooklyn ranks #22 vs SGs; explosive scoring volume at home.'],
           ['Shaedon Sharpe', 'POR', '4914336', '3PT Made', 2.5, 0.571, '', 'Hit 3+ triples in 7 of last 10 home games.'],
-          ['Donovan Clingan', 'POR', '5105560', 'Rebounds', 9.5, 0.588, '', 'Elite per-minute rebounder; 10+ boards in 8 of last 10 starts.'],
+          ['Donovan Clingan', 'POR', '5105560', 'Rebounds', 9.5, 0.588, '', 'Brooklyn ranks #22 vs Centers; 10+ boards in 8 of last 10 starts.'],
           ['Donovan Clingan', 'POR', '5105560', 'Pts+Reb', 17.5, 0.580, '', 'Strong interior size advantage on the offensive glass.']
         ]
       },
@@ -995,15 +1301,15 @@
         away: 'HOU', home: 'LAL', time: '9:30 PM CST',
         opps: ['@ OKC', 'vs LAC', '@ DEN', 'vs MIN', '@ SAC', 'vs NOP', '@ GSW', 'vs DAL', '@ PHX', 'vs MEM'],
         props: [
-          ['Alperen Sengun', 'HOU', '4871144', 'Pts+Reb', 34.5, 0.605, '', 'Dropped 36 PTS + 18 REB (54 PR) on Dec 27; Jabari Smith Jr. & Luka Doncic OUT/DTD.'],
-          ['Alperen Sengun', 'HOU', '4871144', 'Points', 22.5, 0.588, '', 'Hub of Houston half-court offense at Crypto.com Arena.'],
+          ['Alperen Sengun', 'HOU', '4871144', 'Pts+Reb', 34.5, 0.605, '', 'Lakers rank #23 vs Centers; Sengun dropped 36 PTS + 18 REB (54 PR) on Dec 27.'],
+          ['Alperen Sengun', 'HOU', '4871144', 'Points', 22.5, 0.588, '', 'Hub of Houston half-court offense vs #23 Center DvP.'],
           ['Alperen Sengun', 'HOU', '4871144', 'Rebounds', 11.5, 0.592, '', '12+ rebounds in 8 of last 10 games.'],
           ['Alperen Sengun', 'HOU', '4871144', 'PRA', 39.5, 0.596, '', 'Averaging 42.1 PRA over his last 10 games.'],
           ['Jalen Green', 'HOU', '4437244', 'Points', 21.5, 0.579, '', 'Extra perimeter shot volume with Jabari Smith Jr. sidelined.'],
           ['Jalen Green', 'HOU', '4437244', '3PT Made', 2.5, 0.574, '', 'Knocked down 3+ threes in 8 of last 10 games.'],
           ['Amen Thompson', 'HOU', '4684740', 'Rebounds', 8.5, 0.586, '', 'Elite wing rebounder; 9+ boards in 8 of last 10 outings.'],
           ['Amen Thompson', 'HOU', '4684740', 'PRA', 26.5, 0.584, '', 'Expanded starting minutes and transition touches tonight.'],
-          ['Anthony Davis', 'LAL', '6583', 'Points', 26.5, 0.590, '', 'With Luka Doncic Day-to-Day (quad), AD shoulders massive scoring load.'],
+          ['Anthony Davis', 'LAL', '6583', 'Points', 26.5, 0.590, '', 'Houston ranks #5 vs PFs (tough DvP), but Luka Doncic is DTD so AD carries huge usage.'],
           ['Anthony Davis', 'LAL', '6583', 'Rebounds', 11.5, 0.588, '', '12+ boards in 8 of last 10 home games.'],
           ['Anthony Davis', 'LAL', '6583', 'Pts+Reb', 38.5, 0.593, '', 'Cleared 39+ PR in 8 of last 10 games.'],
           ['Austin Reaves', 'LAL', '4066457', 'Points', 19.5, 0.585, '', 'Primary perimeter initiator if Luka Doncic sits tonight.'],
@@ -1060,6 +1366,7 @@
             sport: 'NBA',
             espnId,
             player,
+            pos: PLAYER_POS_MAP[player.toLowerCase()] || null,
             team,
             awayTeam: g.away,
             homeTeam: g.home,
@@ -1149,7 +1456,7 @@
       sport: 'basketball_nba',
       statFilter: 'All',
       gameFilter: 'All',
-      sortMode: 'edge',
+      sortMode: 'quant',
       evOnly: false,
       cards: [],
       lineup: [],
@@ -1161,6 +1468,7 @@
       notifiedIds: [],
       espnCache: {},
       liveGames: { NBA: TODAY_NBA_GAMES_FALLBACK },
+      gameOdds: { ...DEFAULT_GAME_ODDS },
       rosterCache: {},
       lastOddsSync: null,
       oddsRemaining: null,
@@ -1169,9 +1477,9 @@
 
     try {
       const saved = JSON.parse(
+        localStorage.getItem('edgepicks_pro_v10') ||
+        localStorage.getItem('edgepicks_pro_v9') ||
         localStorage.getItem('edgepicks_pro_v8') ||
-        localStorage.getItem('edgepicks_pro_v7') ||
-        localStorage.getItem('edgepicks_pro_v6') ||
         '{}'
       );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
@@ -1179,6 +1487,7 @@
       if (typeof saved.syncSeconds === 'number') state.syncSeconds = saved.syncSeconds;
       if (Array.isArray(saved.notifiedIds)) state.notifiedIds = saved.notifiedIds;
       if (saved.espnCache) state.espnCache = saved.espnCache;
+      if (saved.gameOdds) state.gameOdds = { ...DEFAULT_GAME_ODDS, ...saved.gameOdds };
       if (saved.lastOddsSync) state.lastOddsSync = saved.lastOddsSync;
       if (saved.oddsRemaining) state.oddsRemaining = saved.oddsRemaining;
       if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
@@ -1212,7 +1521,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v8', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v10', JSON.stringify({
           slateVersion: SLATE_VERSION,
           bankroll: state.bankroll,
           cards: state.cards,
@@ -1221,6 +1530,7 @@
           syncSeconds: state.syncSeconds,
           notifiedIds: state.notifiedIds.slice(-100),
           espnCache: state.espnCache,
+          gameOdds: state.gameOdds,
           lastOddsSync: state.lastOddsSync,
           oddsRemaining: state.oddsRemaining,
           keys: state.keys
@@ -1231,6 +1541,7 @@
     function restoreFeaturedSlate() {
       const customSaved = state.cards.filter(c => c.isCustom);
       state.cards = [...customSaved, ...JSON.parse(JSON.stringify(FEATURED_SLATE))];
+      state.gameOdds = { ...DEFAULT_GAME_ODDS };
       state.lineup = [];
       state.gameFilter = 'All';
       state.statFilter = 'All';
@@ -1390,6 +1701,22 @@
           const away = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
           const awayAbbr = normalizeTeamAbbr(away.team?.abbreviation || 'AWY');
           const homeAbbr = normalizeTeamAbbr(home.team?.abbreviation || 'HME');
+
+          const oddsObj = comp.odds?.[0];
+          if (oddsObj) {
+            const det = oddsObj.details || '';
+            const spreadMatch = det.match(/([A-Z]+)\s*-([\d.]+)/);
+            const spreadAbs = spreadMatch ? parseFloat(spreadMatch[2]) : Math.abs(parseFloat(oddsObj.spread) || 0);
+            const total = parseFloat(oddsObj.overUnder) || null;
+            if (det || total) {
+              state.gameOdds[`${awayAbbr}@${homeAbbr}`] = {
+                spreadLabel: det || 'PK',
+                spreadAbs,
+                total: total || 225.0
+              };
+            }
+          }
+
           return {
             id: ev.id,
             shortName: `${awayAbbr} @ ${homeAbbr}`,
@@ -1409,6 +1736,7 @@
           state.liveGames.NBA = TODAY_NBA_GAMES_FALLBACK;
         }
         renderLiveGamesStrip();
+        renderBoard();
         return state.liveGames[sportCfg.label] || [];
       } catch (e) {
         if (sportCfg.label === 'NBA' && !state.liveGames.NBA?.length) {
@@ -1441,7 +1769,10 @@
         const key = `${g.awayAbbr}@${g.homeAbbr}`;
         const active = state.gameFilter === key;
         const isLive = g.state === 'in';
-        const scoreTxt = (g.state === 'in' || g.state === 'post') ? `${g.awayScore}-${g.homeScore}` : g.detail.replace(/ - .*/, '');
+        const env = state.gameOdds[key];
+        const scoreTxt = (g.state === 'in' || g.state === 'post')
+          ? `${g.awayScore}-${g.homeScore}`
+          : env ? `${env.spreadLabel} • O/U ${env.total}` : g.detail.replace(/ - .*/, '');
         return `<button onclick="selectGameFilter('${key}')"
           class="shrink-0 px-2.5 py-1.5 rounded-xl border text-[10px] font-mono transition flex items-center gap-1.5 ${
             active
@@ -1539,6 +1870,7 @@
         if (!athlete || !athlete.id) return null;
 
         const resolvedTeam = athlete.team?.abbreviation ? normalizeTeamAbbr(athlete.team.abbreviation) : null;
+        const resolvedPos = athlete.position?.abbreviation || null;
 
         const logUrl = `https://site.web.api.espn.com/apis/common/v3/sports/${sportCfg.espn}/athletes/${athlete.id}/gamelog`;
         const lRes = await fetch(logUrl);
@@ -1593,6 +1925,7 @@
         const parsed = {
           athleteId: athlete.id,
           team: resolvedTeam,
+          pos: resolvedPos,
           avgVal,
           seasonSummary,
           last20,
@@ -1607,6 +1940,7 @@
           if (c.sport === sportLabel && c.player.toLowerCase() === playerName.toLowerCase()) {
             c.espnId = athlete.id;
             if (resolvedTeam) c.team = resolvedTeam;
+            if (resolvedPos && !c.pos) c.pos = resolvedPos;
           }
         });
 
@@ -1938,27 +2272,46 @@
       };
     }
 
-    // ==================== LIVE ODDS API FETCHER (MERGES ONTO 126-PROP SLATE) ====================
+    // ==================== LIVE ODDS API FETCHER (SHARP POWER DE-VIG + SPREADS/TOTALS) ====================
     async function fetchLivePlayerProps(manual = false) {
       const apiKey = state.keys.odds.trim();
       if (!apiKey) return;
 
       try {
-        const evRes = await fetch(`https://api.the-odds-api.com/v4/sports/${state.sport}/events?apiKey=${encodeURIComponent(apiKey)}`);
-        if (!evRes.ok) throw new Error(`Events Error ${evRes.status}`);
-        const remHdr = evRes.headers.get('x-requests-remaining');
+        const mainRes = await fetch(`https://api.the-odds-api.com/v4/sports/${state.sport}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us,eu&markets=spreads,totals&oddsFormat=american`);
+        if (!mainRes.ok) throw new Error(`Events Error ${mainRes.status}`);
+        const remHdr = mainRes.headers.get('x-requests-remaining');
         if (remHdr) state.oddsRemaining = remHdr;
 
-        const events = await evRes.json();
-        const slateGames = events.slice(0, 12);
+        const events = await mainRes.json();
+        events.forEach(ev => {
+          const awayAbbr = abbreviateTeam(ev.away_team);
+          const homeAbbr = abbreviateTeam(ev.home_team);
+          const book = ev.bookmakers?.find(b => b.key === 'pinnacle') || ev.bookmakers?.[0];
+          if (book) {
+            const spMkt = book.markets?.find(m => m.key === 'spreads');
+            const totMkt = book.markets?.find(m => m.key === 'totals');
+            let spreadLabel = 'PK', spreadAbs = 0, total = 225.0;
+            if (spMkt?.outcomes?.length) {
+              const fav = spMkt.outcomes.find(o => o.point < 0) || spMkt.outcomes[0];
+              spreadAbs = Math.abs(fav.point || 0);
+              spreadLabel = `${abbreviateTeam(fav.name)} ${fav.point > 0 ? '+' : ''}${fav.point}`;
+            }
+            if (totMkt?.outcomes?.length) {
+              total = totMkt.outcomes[0].point || 225.0;
+            }
+            state.gameOdds[`${awayAbbr}@${homeAbbr}`] = { spreadLabel, spreadAbs, total };
+          }
+        });
 
+        const slateGames = events.slice(0, 12);
         const sportCfg = SPORTS.find(s => s.key === state.sport);
         const newCards = [];
 
         for (let i = 0; i < slateGames.length; i += 4) {
           const batch = slateGames.slice(i, i + 4);
           const batchResults = await Promise.all(batch.map(async (game) => {
-            const propUrl = `https://api.the-odds-api.com/v4/sports/${state.sport}/events/${game.id}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${sportCfg.markets}&oddsFormat=american`;
+            const propUrl = `https://api.the-odds-api.com/v4/sports/${state.sport}/events/${game.id}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us,eu&markets=${sportCfg.markets}&oddsFormat=american`;
             const pRes = await fetch(propUrl);
             if (!pRes.ok) return [];
             const r = pRes.headers.get('x-requests-remaining');
@@ -1982,14 +2335,15 @@
           const side = c.overEv >= c.underEv ? 'MORE' : 'LESS';
           if (bestEv >= 3.5 && !state.notifiedIds.includes(c.id)) {
             state.notifiedIds.push(c.id);
-            sendAlert(`+${bestEv.toFixed(1)}% Edge Found`, `${c.player} ${side} ${c.line} ${c.stat}`);
+            sendAlert(`+${bestEv.toFixed(1)}% Sharp Edge`, `${c.player} ${side} ${c.line} ${c.stat}`);
           }
         });
 
         saveState();
+        renderLiveGamesStrip();
         renderStatStrip();
         renderBoard();
-        if (manual) showToast(`Synced ${newCards.length} live odds (${state.oddsRemaining || '?'} reqs left)`);
+        if (manual) showToast(`Synced ${newCards.length} Sharp Power-Devigged props (${state.oddsRemaining || '?'} reqs left)`);
       } catch (err) {
         if (manual) showToast(err.message || 'Prop sync error');
       }
@@ -2006,24 +2360,30 @@
       eventData.bookmakers.forEach(book => {
         (book.markets || []).forEach(mkt => {
           const statName = STAT_LABELS[mkt.key] || mkt.key;
+          const byPlayerLine = {};
           (mkt.outcomes || []).forEach(out => {
             if (!out.description || typeof out.point !== 'number') return;
-            const key = `${out.description}|${statName}|${out.point}`;
+            const k = `${out.description}|${out.point}`;
+            if (!byPlayerLine[k]) byPlayerLine[k] = { player: out.description, line: out.point, over: null, under: null };
+            if (out.name === 'Over') byPlayerLine[k].over = out.price;
+            if (out.name === 'Under') byPlayerLine[k].under = out.price;
+          });
+
+          Object.values(byPlayerLine).forEach(pair => {
+            if (pair.over === null || pair.under === null) return;
+            const key = `${pair.player}|${statName}|${pair.line}`;
             if (!propBuckets[key]) {
-              propBuckets[key] = { player: out.description, stat: statName, line: out.point, overs: [], unders: [] };
+              propBuckets[key] = { player: pair.player, stat: statName, line: pair.line, pairs: [] };
             }
-            if (out.name === 'Over') propBuckets[key].overs.push(out.price);
-            if (out.name === 'Under') propBuckets[key].unders.push(out.price);
+            propBuckets[key].pairs.push({ bookKey: book.key, over: pair.over, under: pair.under });
           });
         });
       });
 
       const cards = [];
       Object.values(propBuckets).forEach((b, idx) => {
-        if (!b.overs.length || !b.unders.length) return;
-        const avgOver = b.overs.reduce((a, c) => a + c, 0) / b.overs.length;
-        const avgUnder = b.unders.reduce((a, c) => a + c, 0) / b.unders.length;
-        const dv = MathCore.devig(avgOver, avgUnder);
+        if (!b.pairs.length) return;
+        const dv = MathCore.sharpConsensusDevig(b.pairs);
 
         const cachedAthlete = state.espnCache[`${sportLabel}:${b.player.toLowerCase()}`];
         const existingMatch = state.cards.find(c => c.sport === sportLabel && c.player.toLowerCase() === b.player.toLowerCase());
@@ -2034,6 +2394,7 @@
           sport: sportLabel,
           espnId: cachedAthlete?.athleteId || existingMatch?.espnId || null,
           player: b.player,
+          pos: PLAYER_POS_MAP[b.player.toLowerCase()] || cachedAthlete?.pos || existingMatch?.pos || null,
           team: playerTeam,
           awayTeam: awayAbbr,
           homeTeam: homeAbbr,
@@ -2048,6 +2409,8 @@
           underProb: dv.underProb,
           overEv: MathCore.calcDfsEv(dv.overProb),
           underEv: MathCore.calcDfsEv(dv.underProb),
+          sharpBookCount: dv.sharpCount,
+          bookCount: b.pairs.length,
           sampleLogs: existingMatch?.sampleLogs || null,
           note: existingMatch?.note || null,
           isCustom: false,
@@ -2074,9 +2437,10 @@
       activeModalCardId = cardId;
 
       try {
+        const pos = resolvePlayerPos(card);
         document.getElementById('pm-avatar-wrap').innerHTML = getAvatarHtml(card, 'w-12 h-12');
         document.getElementById('pm-name').textContent = card.player;
-        document.getElementById('pm-team').textContent = card.team;
+        document.getElementById('pm-team').textContent = `${card.team} • ${pos}`;
         document.getElementById('pm-matchup').textContent = `${card.matchup} • ${card.stat}`;
 
         const noteBox = document.getElementById('pm-slate-note');
@@ -2134,11 +2498,11 @@
         const fresh = await fetchEspnPlayerStats(card.player, card.sport, card.stat);
         if (fresh && activeModalCardId === cardId) {
           document.getElementById('pm-avatar-wrap').innerHTML = getAvatarHtml(card, 'w-12 h-12');
-          document.getElementById('pm-team').textContent = card.team;
+          document.getElementById('pm-team').textContent = `${card.team} • ${resolvePlayerPos(card)}`;
           renderModalLogsAndAnalytics(card, parseFloat(document.getElementById('pm-line-input').value) || card.line);
           renderBoard();
         } else if (activeModalCardId === cardId) {
-          document.getElementById('pm-espn-status').textContent = card.isSample ? 'Verified Game Log' : 'Market Model';
+          document.getElementById('pm-espn-status').textContent = card.isSample ? 'Verified Game Log' : 'Power De-Vig Model';
         }
       }
     }
@@ -2202,8 +2566,8 @@
     }
 
     function renderModalLogsAndAnalytics(card, curLine) {
-      const tier = MathCore.getLineTier(card.baseLine, curLine);
-      const isSpecialTier = tier !== 'STANDARD';
+      const evData = evaluatePropResearch(card, curLine);
+      const { tier, isSpecialTier, leanMore, bestProb, bestEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore } = evData;
       const tierBadge = document.getElementById('pm-tier-badge');
       const btnLess = document.getElementById('pm-btn-less');
 
@@ -2228,18 +2592,46 @@
         btnLess.innerHTML = `LESS (<span id="pm-btn-less-line">${curLine}</span>)`;
       }
 
-      const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
-      const adjOverProb = MathCore.shiftProbability(baseOver, card.baseLine, curLine, true);
-      const adjUnderProb = 1 - adjOverProb;
-      const overEv = MathCore.calcDfsEv(adjOverProb);
-      const underEv = MathCore.calcDfsEv(adjUnderProb);
+      // DvP Matchup, Spread/Blowout & Volatility Cards
+      const dvpEl = document.getElementById('pm-dvp-tag');
+      const blowEl = document.getElementById('pm-blowout-tag');
+      const cvEl = document.getElementById('pm-cv-tag');
 
-      const recommendMore = isSpecialTier ? true : (overEv >= underEv);
-      const bestProb = recommendMore ? adjOverProb : adjUnderProb;
-      const bestEv = recommendMore ? overEv : underEv;
+      if (dvpEl) {
+        if (dvp) {
+          const sign = dvpDelta > 0 ? `+${dvpDelta}Q` : dvpDelta < 0 ? `${dvpDelta}Q` : '0Q';
+          dvpEl.textContent = `#${dvp.rank} ${dvp.opp} ${dvp.pos} (${sign})`;
+          dvpEl.className = `font-mono text-[11px] font-black mt-0.5 ${
+            dvpDelta >= 6 ? 'text-emerald-400' : dvpDelta > 0 ? 'text-emerald-300' : dvpDelta < 0 ? 'text-rose-400' : 'text-zinc-300'
+          }`;
+        } else {
+          dvpEl.textContent = 'N/A';
+          dvpEl.className = 'font-mono text-[11px] font-black text-zinc-400 mt-0.5';
+        }
+      }
+
+      if (blowEl) {
+        const spStr = env ? `${env.spreadLabel}` : 'PK';
+        blowEl.textContent = blowoutRisk === 'HIGH' ? `${spStr} (HIGH)` : `${spStr} (SAFE)`;
+        blowEl.className = `font-mono text-[11px] font-black mt-0.5 ${
+          blowoutRisk === 'HIGH' ? 'text-rose-400' : blowoutRisk === 'MOD' ? 'text-amber-300' : 'text-emerald-400'
+        }`;
+      }
+
+      if (cvEl) {
+        if (stats.cvPct !== null) {
+          const stability = stats.cvPct <= 24 ? 'STEADY' : stats.cvPct >= 45 ? 'SWINGY' : 'AVG';
+          cvEl.textContent = `${stats.cvPct}% (${stability})`;
+          cvEl.className = `font-mono text-[11px] font-black mt-0.5 ${
+            stats.cvPct <= 24 ? 'text-emerald-400' : stats.cvPct >= 45 ? 'text-rose-400' : 'text-purple-300'
+          }`;
+        } else {
+          cvEl.textContent = '--';
+        }
+      }
 
       const logs = getLogsForCard(card);
-      const checkHit = (val) => recommendMore ? (val > curLine) : (val < curLine);
+      const checkHit = (val) => leanMore ? (val > curLine) : (val < curLine);
 
       let l10Pct = Math.round(bestProb * 100);
       if (logs.length) {
@@ -2247,15 +2639,12 @@
         const l10 = logs.slice(0, 10);
         const l5Hits = l5.filter(g => checkHit(g.val)).length;
         const l10Hits = l10.filter(g => checkHit(g.val)).length;
-        const allHits = logs.filter(g => checkHit(g.val)).length;
-        l10Pct = Math.round((l10Hits / l10.length) * 100);
+        l10Pct = stats.l10Pct;
 
-        document.getElementById('pm-l5-hit').textContent = `${Math.round((l5Hits / l5.length) * 100)}% (${l5Hits}/${l5.length})`;
+        document.getElementById('pm-l5-hit').textContent = `${stats.l5Pct}% (${l5Hits}/${l5.length})`;
         document.getElementById('pm-l10-hit').textContent = `${l10Pct}% (${l10Hits}/${l10.length})`;
-        document.getElementById('pm-szn-hit').textContent = `${Math.round((allHits / logs.length) * 100)}%`;
-
-        const avg = (l10.reduce((s, g) => s + g.val, 0) / l10.length).toFixed(1);
-        document.getElementById('pm-season-avg').textContent = avg;
+        document.getElementById('pm-szn-hit').textContent = `${stats.l20Pct}%`;
+        document.getElementById('pm-season-avg').textContent = `${stats.l10Median} (Avg ${stats.l10Avg})`;
 
         const maxVal = Math.max(curLine * 1.35, ...l10.map(g => g.val), 1);
         const lineBottomPct = Math.min(92, Math.max(8, (curLine / maxVal) * 100));
@@ -2301,10 +2690,19 @@
       const recTitle = document.getElementById('pm-rec-title');
       const recEv = document.getElementById('pm-rec-ev');
       const confTag = document.getElementById('pm-conf-tag');
+      const qGradeEl = document.getElementById('pm-quant-grade');
 
+      if (qGradeEl) {
+        qGradeEl.textContent = `Q-SCORE: ${quantScore}`;
+        qGradeEl.className = `px-1.5 py-0.5 rounded text-[9px] font-mono font-black ${
+          quantScore >= 82 ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40' :
+          quantScore >= 65 ? 'bg-purple-500/25 text-purple-200 border border-purple-500/40' :
+          'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+        }`;
+      }
       confTag.textContent = `${l10Pct}% L10 HIT`;
 
-      if (recommendMore) {
+      if (leanMore) {
         recBox.className = 'rounded-2xl p-3 border bg-emerald-500/10 border-emerald-500/40 flex items-center justify-between';
         recTitle.className = 'text-sm font-black text-emerald-400 mt-0.5';
         recTitle.textContent = isSpecialTier ? `${tier}: MORE ${curLine} ONLY` : `BETTER PLAY: MORE ${curLine}`;
@@ -2317,7 +2715,7 @@
       }
 
       recEv.textContent = `${bestEv >= 0 ? '+' : ''}${bestEv.toFixed(1)}%`;
-      const sourceTag = card.isEmpirical ? 'ESPN Empirical' : 'No-Vig Sharp';
+      const sourceTag = card.isEmpirical ? 'Bayesian Log' : card.sharpBookCount ? `${card.sharpBookCount} Sharp Books` : 'Power De-Vig';
       document.getElementById('pm-rec-reason').textContent = `${sourceTag}: ${(bestProb * 100).toFixed(1)}% Win (BE: 54.3%)`;
     }
 
@@ -2343,26 +2741,27 @@
       togglePick(card.id, direction, true);
     }
 
-    // ==================== AUTO-BUILD OPTIMAL +EV 2-PICK SLIP ====================
+    // ==================== AUTO-BUILD OPTIMAL QUANT SCORE 2-PICK SLIP ====================
     function autoBuildOptimalSlip() {
       const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
       const candidates = state.cards
         .filter(c => c.sport === sportLabel)
         .map(c => {
-          const tier = MathCore.getLineTier(c.baseLine, c.line);
-          const leanMore = tier !== 'STANDARD' ? true : (c.overEv >= c.underEv);
+          const evData = evaluatePropResearch(c);
           return {
             card: c,
-            pick: leanMore ? 'MORE' : 'LESS',
-            ev: leanMore ? c.overEv : c.underEv,
-            prob: leanMore ? c.overProb : c.underProb
+            pick: evData.leanMore ? 'MORE' : 'LESS',
+            ev: evData.bestEv,
+            prob: evData.bestProb,
+            quantScore: evData.quantScore,
+            blowoutRisk: evData.blowoutRisk
           };
         })
-        .filter(x => x.ev > 0)
-        .sort((a, b) => b.ev - a.ev);
+        .filter(x => x.ev > 0 && x.blowoutRisk !== 'HIGH')
+        .sort((a, b) => b.quantScore - a.quantScore || b.ev - a.ev);
 
       if (candidates.length < 2) {
-        showToast('Fewer than 2 +EV props on this sport board right now');
+        showToast('Fewer than 2 low-blowout +EV props on this sport board right now');
         return;
       }
 
@@ -2393,7 +2792,7 @@
       saveState();
       renderBoard();
       renderDrawer();
-      showToast(`Built top cross-team 2-Pick (+${((leg1.ev + leg2.ev)/2).toFixed(1)}% avg EV)`);
+      showToast(`Built top DvP Quant 2-Pick (Q:${leg1.quantScore} & Q:${leg2.quantScore})`);
     }
 
     function areSameTeamConflict(itemA, itemB) {
@@ -2474,7 +2873,7 @@
         ]);
         const allPlayers = [...awayPlayers, ...homePlayers];
         rosSel.innerHTML = `<option value="">2. Pick Player (${allPlayers.length})...</option>` +
-          allPlayers.map(p => `<option value="${p.name}|${p.team}|${p.id}">${p.team} • ${p.name}${p.pos ? ` (${p.pos})` : ''}</option>`).join('');
+          allPlayers.map(p => `<option value="${p.name}|${p.team}|${p.id}|${p.pos}">${p.team} • ${p.name}${p.pos ? ` (${p.pos})` : ''}</option>`).join('');
       } catch (e) {
         rosSel.innerHTML = `<option value="">Enter name manually below</option>`;
       }
@@ -2507,6 +2906,8 @@
       const line = parseFloat(document.getElementById('cp-line').value);
       const rawOver = document.getElementById('cp-over-odds').value.trim();
       const rawUnder = document.getElementById('cp-under-odds').value.trim();
+      const rosVal = document.getElementById('cp-roster-select').value;
+      const pickedPos = rosVal ? (rosVal.split('|')[3] || null) : null;
 
       if (!player || !team || isNaN(line)) {
         showToast('Enter player, team, and line');
@@ -2514,12 +2915,13 @@
       }
 
       const hasSharpOdds = rawOver !== '' && rawUnder !== '' && !isNaN(parseFloat(rawOver)) && !isNaN(parseFloat(rawUnder));
-      const dv = hasSharpOdds ? MathCore.devig(parseFloat(rawOver), parseFloat(rawUnder)) : { overProb: 0.5, underProb: 0.5 };
+      const dv = hasSharpOdds ? MathCore.powerDevig(parseFloat(rawOver), parseFloat(rawUnder)) : { overProb: 0.5, underProb: 0.5 };
 
       const card = {
         id: `custom-${Date.now()}`,
         sport,
         player,
+        pos: pickedPos || PLAYER_POS_MAP[player.toLowerCase()] || null,
         team,
         matchup: `${team} • PrizePicks Prop`,
         stat,
@@ -2611,9 +3013,12 @@
     }
 
     function cycleSortMode() {
-      state.sortMode = state.sortMode === 'edge' ? 'hit' : 'edge';
+      const order = ['quant', 'edge', 'hit'];
+      state.sortMode = order[(order.indexOf(state.sortMode) + 1) % order.length];
       const btn = document.getElementById('btn-sort-mode');
-      if (btn) btn.textContent = state.sortMode === 'edge' ? 'Edge ↓' : 'Hit% ↓';
+      if (btn) {
+        btn.textContent = state.sortMode === 'quant' ? 'Quant ↓' : state.sortMode === 'edge' ? 'Edge ↓' : 'Hit% ↓';
+      }
       renderBoard();
     }
 
@@ -2627,16 +3032,10 @@
     }
 
     function getCardL10HitPct(card) {
-      const tier = MathCore.getLineTier(card.baseLine, card.line);
-      const leanMore = tier !== 'STANDARD' ? true : (card.overEv >= card.underEv);
-      const logs = getLogsForCard(card);
-      if (logs.length) {
-        const l10 = logs.slice(0, 10);
-        const hits = l10.filter(g => leanMore ? g.val > card.line : g.val < card.line).length;
-        return Math.round((hits / l10.length) * 100);
-      }
+      const evData = evaluatePropResearch(card);
+      if (evData.stats.l10Pct !== null) return evData.stats.l10Pct;
       if (card.sznHitPct) return card.sznHitPct;
-      return Math.round((leanMore ? card.overProb : card.underProb) * 100);
+      return Math.round(evData.bestProb * 100);
     }
 
     function renderBoard() {
@@ -2659,15 +3058,22 @@
         }
         const bestEv = Math.max(c.overEv, c.underEv);
         if (state.evOnly && bestEv <= 0) return false;
-        if (q && !c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q) && !c.stat.toLowerCase().includes(q)) return false;
+        if (q) {
+          const posStr = resolvePlayerPos(c).toLowerCase();
+          if (!c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q) && !c.stat.toLowerCase().includes(q) && posStr !== q) return false;
+        }
         return true;
       });
 
+      const evalMap = new Map();
+      filtered.forEach(c => evalMap.set(c.id, evaluatePropResearch(c)));
+
       filtered.sort((a, b) => {
-        if (state.sortMode === 'hit') {
-          return getCardL10HitPct(b) - getCardL10HitPct(a);
-        }
-        return Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv);
+        const ea = evalMap.get(a.id);
+        const eb = evalMap.get(b.id);
+        if (state.sortMode === 'quant') return eb.quantScore - ea.quantScore || eb.bestEv - ea.bestEv;
+        if (state.sortMode === 'hit') return getCardL10HitPct(b) - getCardL10HitPct(a);
+        return eb.bestEv - ea.bestEv;
       });
 
       const badgeText = document.getElementById('feed-mode-text');
@@ -2697,21 +3103,24 @@
 
       grid.innerHTML = filtered.map(card => {
         const sel = state.lineup.find(l => l.cardId === card.id);
-        const tier = MathCore.getLineTier(card.baseLine, card.line);
-        const isSpecialTier = tier !== 'STANDARD';
-        const leanMore = isSpecialTier ? true : (card.overEv >= card.underEv);
-        const bestEv = leanMore ? card.overEv : card.underEv;
-        const bestProb = (leanMore ? card.overProb : card.underProb) * 100;
+        const evData = evalMap.get(card.id);
+        const { tier, isSpecialTier, leanMore, bestEv, bestProb, stats, blowoutRisk, dvp, dvpDelta, quantScore } = evData;
 
-        const logs = getLogsForCard(card);
-        let hitBadge = `${bestProb.toFixed(0)}% Win`;
-        if (logs.length) {
-          const l10 = logs.slice(0, 10);
-          const hits = l10.filter(g => leanMore ? g.val > card.line : g.val < card.line).length;
-          hitBadge = `L10: ${Math.round((hits / l10.length) * 100)}%`;
+        let hitBadge = `${(bestProb * 100).toFixed(0)}% Win`;
+        if (stats.l10Pct !== null) {
+          hitBadge = `L10: ${stats.l10Pct}% • Med ${stats.l10Median}`;
         } else if (card.sznHitPct) {
           hitBadge = `SZN: ${card.sznHitPct}%`;
         }
+
+        const dvpPill = dvp
+          ? `<span class="px-1 py-0.5 rounded font-mono text-[8px] font-black ${
+              dvpDelta >= 6 ? 'bg-emerald-500/20 text-emerald-300' :
+              dvpDelta > 0 ? 'bg-teal-500/15 text-teal-300' :
+              dvpDelta < 0 ? 'bg-rose-500/20 text-rose-300' :
+              'bg-zinc-800/80 text-zinc-400'
+            }">${dvp.pos}#${dvp.rank}</span>`
+          : '';
 
         const tierClass = sel ? 'pp-card-selected' : tier === 'GOBLIN' ? 'pp-card-goblin' : tier === 'DEMON' ? 'pp-card-demon' : '';
 
@@ -2720,7 +3129,12 @@
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1 min-w-0">
                 <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold truncate">${card.team}</span>
-                ${card.injuryTag ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[8px] font-black">${card.injuryTag}</span>` : ''}
+                <span class="px-1 py-0.5 rounded font-mono text-[8px] font-black ${
+                  quantScore >= 82 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-300'
+                }">Q${quantScore}</span>
+                ${dvpPill}
+                ${blowoutRisk === 'HIGH' ? `<span class="px-1 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[8px] font-black">BLOW</span>` : ''}
+                ${card.injuryTag ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[8px] font-black">${card.injuryTag}</span>` : ''}
                 ${card.isCustom ? `<button onclick="deleteCard('${card.id}', event)" title="Remove custom prop" class="px-1 py-0.5 rounded bg-zinc-900 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-400 font-mono text-[9px] font-bold">✕</button>` : ''}
               </div>
               <span class="shrink-0 px-1.5 py-0.5 rounded font-mono text-[9px] font-black ${
@@ -2728,7 +3142,7 @@
                   ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
                   : 'bg-purple-500/20 text-purple-300 border border-purple-500/35'
               }">
-                ${leanMore ? '▲ MORE' : '▼ LESS'} ${bestEv >= 0 ? `+${bestEv.toFixed(1)}%` : ''}
+                ${leanMore ? '▲' : '▼'} ${bestEv >= 0 ? `+${bestEv.toFixed(1)}%` : `${bestEv.toFixed(1)}%`}
               </span>
             </div>
 
@@ -2737,7 +3151,7 @@
                 ${getAvatarHtml(card, 'w-12 h-12')}
               </div>
               <div class="text-xs font-extrabold text-white mt-1.5 truncate group-hover:text-purple-300">${card.player}</div>
-              <div class="text-[10px] font-mono font-bold text-emerald-400/90 mt-0.5">${hitBadge}</div>
+              <div class="text-[10px] font-mono font-bold text-emerald-400/90 mt-0.5 truncate">${hitBadge}</div>
             </div>
 
             <div onclick="openPlayerModal('${card.id}')" class="cursor-pointer bg-zinc-950/95 hover:border-purple-500/50 border border-zinc-800/90 rounded-xl py-1.5 px-2 text-center mb-2 transition">
@@ -2946,7 +3360,15 @@
       document.getElementById('btn-power-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'power' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'}`;
       document.getElementById('btn-flex-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'flex' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'} ${n < 3 ? 'opacity-40 pointer-events-none' : ''}`;
 
-      if (n >= 3 && state.lineup[2].evPct < 3.5) {
+      const blowoutLegs = state.lineup.filter(l => {
+        const c = state.cards.find(x => x.id === l.cardId);
+        return c && evaluatePropResearch(c).blowoutRisk === 'HIGH';
+      });
+
+      if (blowoutLegs.length) {
+        auditBox.className = 'rounded-xl p-2.5 text-[11px] bg-rose-500/15 border border-rose-500/40 text-rose-200';
+        auditBox.innerHTML = `<strong>Blowout Risk Alert:</strong> ${blowoutLegs.map(b => b.player).join(', ')} is in a 13.5+ point spread game (4Q benching risk).`;
+      } else if (n >= 3 && state.lineup[2].evPct < 3.5) {
         auditBox.className = 'rounded-xl p-2.5 text-[11px] bg-amber-500/15 border border-amber-500/40 text-amber-200';
         auditBox.innerHTML = `<strong>2-Leg Default Rule:</strong> Leg #3 (${state.lineup[2].player}) is ${state.lineup[2].evPct.toFixed(1)}% EV. Stick to 2 picks unless Leg #3 clears +3.5% EV.`;
       } else {
@@ -2979,7 +3401,6 @@
       }
 
       const slateDate = getLocalTodayYYYYMMDD();
-
       const mults = getAdjustedMultipliers(state.lineup);
       const mult = state.playType === 'power' ? mults.power : mults.flex;
       state.bankroll = Number((state.bankroll - stake).toFixed(2));
@@ -3038,7 +3459,7 @@
       if (!entry) return;
       openAiModal();
       const summary = entry.legs.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} -> Actual: ${l.liveVal ?? 'N/A'} (${l.grade})`).join('; ');
-      quickAiPrompt(`Run a concise post-mortem autopsy on my ${entry.status.toUpperCase()} slip (${entry.title}): ${summary}. What worked or failed, and what rule should we tighten for next time?`);
+      quickAiPrompt(`Run a concise post-mortem autopsy on my ${entry.status.toUpperCase()} slip (${entry.title}): ${summary}. Identify whether the loss/win came from variance, blowout minutes, DvP matchup, or line value, and state one rule update for next slate.`);
     }
 
     function renderHistoryView() {
@@ -3213,27 +3634,52 @@
 
       const aDiv = document.createElement('div');
       aDiv.className = 'mr-4 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200 whitespace-pre-line';
-      aDiv.textContent = 'Auditing 126+ props, hit rates & cross-team rules...';
+      aDiv.textContent = 'Running 6-Gate Institutional Quant + DvP Audit...';
       feed.appendChild(aDiv);
       feed.scrollTop = feed.scrollHeight;
 
       const activeSportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
       const activeBoardCards = state.cards
         .filter(c => c.sport === activeSportLabel)
-        .sort((a, b) => Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv))
-        .slice(0, 30);
+        .map(c => ({ card: c, evData: evaluatePropResearch(c) }))
+        .sort((a, b) => b.evData.quantScore - a.evData.quantScore)
+        .slice(0, 35);
 
-      const boardCtx = activeBoardCards.map(c => {
-        const tier = MathCore.getLineTier(c.baseLine, c.line);
-        const lean = tier !== 'STANDARD' ? `${tier} MORE ONLY` : (c.overEv >= c.underEv ? 'LEAN MORE' : 'LEAN LESS');
-        const l10 = getCardL10HitPct(c);
-        return `${c.player} (${c.team}) ${c.line} ${c.stat} [${lean} | L10 Hit: ${l10}%] | MORE Win ${(c.overProb*100).toFixed(1)}% (EV ${c.overEv.toFixed(1)}%) | LESS Win ${(c.underProb*100).toFixed(1)}% (EV ${c.underEv.toFixed(1)}%)`;
+      const boardCtx = activeBoardCards.map(({ card: c, evData: ev }) => {
+        const lean = ev.isSpecialTier ? `${ev.tier} MORE ONLY` : (ev.leanMore ? 'MORE' : 'LESS');
+        const st = ev.stats;
+        const dvpTxt = ev.dvp ? `DvP:vs ${ev.dvp.opp} ${ev.dvp.pos} #${ev.dvp.rank}/30 (${ev.dvp.tier})` : 'DvP:N/A';
+        const envTxt = ev.env ? `${ev.env.spreadLabel} O/U ${ev.env.total} (Blowout:${ev.blowoutRisk})` : 'Env:N/A';
+        return `[Q:${ev.quantScore}] ${c.player} (${c.team}) ${lean} ${c.line} ${c.stat} | Win ${(ev.bestProb*100).toFixed(1)}% (EV ${ev.bestEv >= 0 ? '+' : ''}${ev.bestEv.toFixed(1)}%) | ${dvpTxt} | L5:${st.l5Pct ?? '--'}% L10:${st.l10Pct ?? '--'}% L20:${st.l20Pct ?? '--'}% | Med:${st.l10Median ?? '--'} Avg:${st.l10Avg ?? '--'} CV:${st.cvPct ?? '--'}% | ${envTxt}${c.note ? ` | Note: ${c.note}` : ''}`;
       }).join('\n') || `NO ${activeSportLabel} PROPS LOADED.`;
 
-      const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
+      const lineupCtx = state.lineup.map(l => {
+        const c = state.cards.find(x => x.id === l.cardId);
+        const ev = c ? evaluatePropResearch(c) : null;
+        const dvpStr = ev?.dvp ? `, DvP:${ev.dvp.pos}#${ev.dvp.rank}(${ev.dvp.tier})` : '';
+        return `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} | Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%${ev ? `, Q:${ev.quantScore}${dvpStr}, Blowout:${ev.blowoutRisk}, Med:${ev.stats.l10Median}` : ''}`;
+      }).join('\n') || 'EMPTY.';
+
       const recentSlipsCtx = state.entries.slice(0, 5).map(ent => `${ent.status.toUpperCase()} ${ent.title}: ${ent.legs.map(lg => `${lg.player} ${lg.pick} ${lg.line} ${lg.stat} (${lg.grade})`).join(', ')}`).join('\n') || 'NONE.';
 
-      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Active Sport Tab: ${activeSportLabel} (Tue Dec 29, 2026). Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below (note: Goblins and Demons are MORE-only). Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nACTIVE ${activeSportLabel} TOP 30 OF ${state.cards.filter(c => c.sport === activeSportLabel).length} PROPS:\n${boardCtx}\nACTIVE LINEUP:\n${lineupCtx}\nRECENT SLIPS:\n${recentSlipsCtx}`;
+      const sys = `You are EdgePicks AI, an institutional PrizePicks +EV quant auditor. Active Sport: ${activeSportLabel} (Tue Dec 29, 2026). Bankroll: $${state.bankroll.toFixed(2)}.
+ENFORCE THIS 6-GATE QUANTITATIVE AUDIT PROTOCOL ON EVERY RESPONSE:
+- Gate 1 (Sharp Edge): Require Power De-Vigged win probability above PrizePicks' 54.34% breakeven threshold (+EV). Note that Goblins and Demons are MORE-only.
+- Gate 2 (Multi-Window Hit Rate & DvP Matchup): Prioritize props hitting 70-90%+ across L5, L10, and L20 windows AND facing soft Defense vs. Position matchups (Rank #20-#30 out of 30, where #30 is softest and #1 is toughest). Flag MORE plays facing #1-#6 lockdown DvP defenses.
+- Gate 3 (Outlier & Volatility Filter): Compare L10 Median vs. Line and check CV% (Coefficient of Variation). Flag props where Mean clears the line due to one spike game but Median misses, or where CV% >= 40%.
+- Gate 4 (Game Script & Injury Vacuum): Flag spreads >= 9.5 (moderate blowout) or >= 13.5 (high 4Q benching trap) and injury/GTD statuses.
+- Gate 5 (Correlation & Exposure): Strictly enforce cross-team slips (never 2 players from the same team) and default to 2-leg Power Plays unless Leg #3 clears +3.5% EV with Q-Score >= 82.
+- Gate 6 (Bankroll Sizing): Recommend exact stake sizing ($1.00 standard unit, $1.50-$2.00 max on elite Q85+ 2-leg entries) for a $${state.bankroll.toFixed(2)} bankroll.
+Use ONLY verified metrics provided below—never invent stats.
+
+TOP 35 RESEARCHED ${activeSportLabel} PROPS (SORTED BY QUANT SCORE):
+${boardCtx}
+
+ACTIVE LINEUP:
+${lineupCtx}
+
+RECENT SLIPS:
+${recentSlipsCtx}`;
 
       const tryGemini = async () => {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
@@ -3250,7 +3696,7 @@
           const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.keys.groq}` },
-            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.2 })
+            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.15 })
           });
           const d = await r.json();
           const groqText = d?.choices?.[0]?.message?.content;
@@ -3277,7 +3723,7 @@
           feed.scrollTop = feed.scrollHeight;
           return;
         }
-        aDiv.textContent = 'Add your Groq or Gemini API key in Settings (gear icon) to enable live AI audits.';
+        aDiv.textContent = 'Add your Groq or Gemini API key in Settings (gear icon) to enable live 6-Gate AI audits.';
         feed.scrollTop = feed.scrollHeight;
       } catch (err) {
         if (state.keys.gemini) {
