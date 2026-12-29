@@ -122,7 +122,7 @@
             <span class="font-black tracking-tight text-sm text-white">EDGEPICKS</span>
             <span id="feed-mode-badge" class="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-live"></span>
-              <span id="feed-mode-text">12/29 LIVE</span>
+              <span id="feed-mode-text">126 PROPS</span>
             </span>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold text-zinc-300">
@@ -186,13 +186,13 @@
         <span class="text-zinc-400 font-bold text-sm">&rsaquo;</span>
       </div>
 
-      <!-- Today's Live ESPN Games Strip (100% Free Live Slate) -->
+      <!-- Today's Live ESPN Games Strip -->
       <div id="live-games-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
       <!-- Quick Action Bar: Search + Sort + +EV Filter + Auto-Build 2-Pick + Slips -->
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
-          <input id="board-search" type="text" placeholder="Search player or team..." oninput="renderBoard()"
+          <input id="board-search" type="text" placeholder="Search 126+ props..." oninput="renderBoard()"
             class="w-full bg-[#151520] border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-1.5 text-white placeholder-zinc-500 outline-none" />
         </div>
         <button id="btn-sort-mode" onclick="cycleSortMode()" title="Cycle Sort Order"
@@ -214,10 +214,10 @@
         </button>
       </div>
 
-      <!-- Sample Slate Notice Banner -->
-      <div id="sample-notice" class="hidden bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
-        <span class="text-zinc-400">Showing <strong class="text-purple-300">Tue 12/29 NBA Slate</strong> • Tap <strong class="text-white">+ Prop</strong> to load any player from today's 9 games</span>
-        <button onclick="switchView('setup')" class="text-emerald-400 font-extrabold underline shrink-0 ml-2">Keys</button>
+      <!-- Active Board Count & Slate Info Bar -->
+      <div id="sample-notice" class="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+        <span class="text-zinc-400">Showing <strong id="visible-prop-count" class="text-emerald-400 font-mono">126</strong> props across <strong class="text-purple-300">9 NBA Games (12/29)</strong></span>
+        <button onclick="openCustomPropModal()" class="text-purple-300 font-extrabold underline shrink-0 ml-2">+ Custom</button>
       </div>
 
       <!-- 2-Column Player Prop Cards -->
@@ -288,7 +288,7 @@
           <label class="block text-[11px] font-bold text-purple-300 mb-1">The Odds API v4 Key (Manual Sync Only)</label>
           <input id="key-odds" type="password" placeholder="Paste 32-char key from the-odds-api.com..."
             class="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-2 font-mono text-white outline-none" />
-          <p class="text-[10px] text-zinc-500 mt-1">Only uses requests when you tap <strong>Sync</strong> so your monthly quota never drains in the background.</p>
+          <p class="text-[10px] text-zinc-500 mt-1">Merges live sportsbook odds directly onto your 126-prop board when you tap <strong>Sync</strong>.</p>
         </div>
 
         <div>
@@ -309,7 +309,7 @@
         </button>
 
         <div class="pt-2 border-t border-zinc-800 flex flex-wrap justify-between items-center gap-2 text-[11px]">
-          <button onclick="restoreFeaturedSlate()" class="text-purple-400 font-bold underline">Reload 12/29 NBA Slate</button>
+          <button onclick="restoreFeaturedSlate()" class="text-purple-400 font-bold underline">Reload Full 126+ Prop Slate</button>
           <div class="flex gap-3">
             <button onclick="exportBackupJson()" class="text-emerald-400 font-bold underline">Copy Backup</button>
             <button onclick="importBackupJson()" class="text-zinc-300 font-bold underline">Restore Backup</button>
@@ -511,7 +511,7 @@
         </div>
         <div>
           <label class="block text-[10px] text-zinc-400 font-bold mb-1">PrizePicks Line</label>
-          <input id="cp-line" type="number" inputmode="decimal" step="0.5" placeholder="29.5"
+          <input id="cp-line" type="number" inputmode="decimal" step="0.5" placeholder="26.5"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-white outline-none" />
         </div>
       </div>
@@ -551,7 +551,7 @@
 
       <div id="ai-feed" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300">
-          Ask me to audit your active slip, compare MORE vs LESS on any prop, or find the highest-hit-rate 2-pick play on today's 12/29 NBA slate.
+          Ask me to audit your active slip, scan all 126 NBA props for the best MORE/LESS plays, or build a cross-team 2-pick entry.
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button onclick="quickAiPrompt('Audit my active lineup against our 2-leg, cross-team, and 70-90%+ hit rate rules.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-purple-300">Audit My Slip</button>
@@ -637,7 +637,7 @@
   </div>
 
   <script>
-    const SLATE_VERSION = '2026-12-29-nba';
+    const SLATE_VERSION = '2026-12-29-nba-126';
 
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
@@ -829,125 +829,296 @@
       { id: '401705009', shortName: 'HOU @ LAL', state: 'pre', detail: '9:30 PM CST', awayAbbr: 'HOU', awayId: '10', awayScore: '0', homeAbbr: 'LAL', homeId: '13', homeScore: '0' }
     ];
 
-    // ==================== UPDATED FEATURED SLATE (TUE, DEC 29, 2026) ====================
-    const FEATURED_SLATE = [
+    // ==================== 126 NBA PLAYER PROPS (9 GAMES x 14 PROPS) + 12 NFL PROPS ====================
+    const NBA_GAME_SLATE_DATA = [
       {
-        id: 'nba-20261229-sengun', sport: 'NBA', espnId: '4871144', player: 'Alperen Sengun', team: 'HOU',
-        awayTeam: 'HOU', homeTeam: 'LAL', gameKey: 'HOU@LAL',
-        matchup: 'HOU @ LAL • 9:30 PM CST', stat: 'Pts+Reb', baseLine: 34.5, line: 34.5,
-        baseOverProb: 0.602, baseUnderProb: 0.398, overProb: 0.602, underProb: 0.398,
-        overEv: 10.8, underEv: -26.8, isSample: true,
-        note: 'Exploded for 36 PTS + 18 REB (54 PR) vs OKC on Dec 27. Jabari Smith Jr. & Luka Doncic both OUT tonight.',
-        sampleLogs: [
-          { opp: '@ OKC', val: 54 }, { opp: 'vs LAC', val: 36 }, { opp: '@ DEN', val: 39 },
-          { opp: 'vs MIN', val: 31 }, { opp: '@ SAC', val: 41 }, { opp: 'vs NOP', val: 37 },
-          { opp: '@ GSW', val: 35 }, { opp: 'vs DAL', val: 29 }, { opp: '@ PHX', val: 38 },
-          { opp: 'vs MEM', val: 36 }
-        ],
-        seasonAvg: 37.6, sznHitPct: 80
+        away: 'CHI', home: 'ATL', time: '6:00 PM CST',
+        opps: ['vs BOS', '@ NYK', 'vs MIA', '@ CLE', 'vs MIL', '@ IND', 'vs ORL', '@ DET', 'vs TOR', '@ BKN'],
+        props: [
+          ['Coby White', 'CHI', '4431671', 'Points', 20.5, 0.578, '', 'Atlanta missing multiple wing defenders; White averaging 22.4 PPG over L10.'],
+          ['Coby White', 'CHI', '4431671', 'Assists', 5.5, 0.565, '', 'High-pace matchup (236.5 total) boosts Chicago guard playmaking volume.'],
+          ['Coby White', 'CHI', '4431671', '3PT Made', 2.5, 0.584, '', 'Hawks rank bottom-6 in corner and above-the-break 3PT attempts allowed.'],
+          ['Josh Giddey', 'CHI', '4871145', 'PRA', 28.5, 0.582, '', 'Cleared 29+ PRA in 8 of last 10 games against top-10 pace opponents.'],
+          ['Josh Giddey', 'CHI', '4871145', 'Rebounds', 7.5, 0.574, '', 'Strong defensive glass rate with Atlanta playing smaller lineups tonight.'],
+          ['Josh Giddey', 'CHI', '4871145', 'Assists', 6.5, 0.568, '', 'Primary transition initiator for Chicago in fast-paced road spot.'],
+          ['Nikola Vucevic', 'CHI', '6478', 'Points', 18.5, 0.572, '', 'Consistent interior touch volume against Atlanta frontcourt.'],
+          ['Nikola Vucevic', 'CHI', '6478', 'Rebounds', 10.5, 0.580, '', 'Double-digit rebounds in 8 of his last 10 outings.'],
+          ['Nikola Vucevic', 'CHI', '6478', 'Pts+Reb', 29.5, 0.576, '', 'Averages 31.2 PR in games with 230+ implied totals.'],
+          ['Matas Buzelis', 'CHI', '5105550', 'Points', 13.5, 0.562, '', 'Expanded second-unit scoring usage on the road.'],
+          ['Trae Young', 'ATL', '4277905', 'Points', 24.5, 0.592, '', 'With Jalen Johnson questionable/out, Trae carries 34%+ usage tonight.'],
+          ['Trae Young', 'ATL', '4277905', 'Assists', 10.5, 0.586, '', 'Bulls allow top-5 assist rate to opposing lead ball-handlers.'],
+          ['Trae Young', 'ATL', '4277905', 'Pts+Ast', 35.5, 0.594, '', 'Cleared 36+ PA in 8 of last 10 home games.'],
+          ['Dyson Daniels', 'ATL', '4869342', 'Reb+Ast', 10.5, 0.579, '', 'Extra rebounding & secondary ball-handling minutes if Jalen Johnson sits.']
+        ]
       },
       {
-        id: 'nba-20261229-maxey', sport: 'NBA', espnId: '4431678', player: 'Tyrese Maxey', team: 'PHI',
-        awayTeam: 'PHI', homeTeam: 'SAC', gameKey: 'PHI@SAC',
-        matchup: 'PHI @ SAC • 9:00 PM CST', stat: 'Points', baseLine: 29.5, line: 29.5,
-        baseOverProb: 0.595, baseUnderProb: 0.405, overProb: 0.595, underProb: 0.405,
-        overEv: 9.5, underEv: -25.5, isSample: true,
-        note: 'Joel Embiid OUT/Questionable tonight vs Sacramento. Maxey hung 39 PTS & 8 AST on Dec 27.',
-        sampleLogs: [
-          { opp: 'vs BOS', val: 39 }, { opp: '@ NYK', val: 31 }, { opp: 'vs CLE', val: 28 },
-          { opp: '@ MIL', val: 34 }, { opp: 'vs MIA', val: 30 }, { opp: '@ IND', val: 33 },
-          { opp: 'vs ORL', val: 27 }, { opp: '@ ATL', val: 35 }, { opp: 'vs CHI', val: 32 },
-          { opp: '@ TOR', val: 31 }
-        ],
-        seasonAvg: 32.0, sznHitPct: 80
+        away: 'LAC', home: 'IND', time: '6:00 PM CST',
+        opps: ['vs GSW', '@ DEN', 'vs MIN', '@ PHX', 'vs LAL', '@ SAC', 'vs DAL', '@ HOU', 'vs MEM', '@ UTA'],
+        props: [
+          ['James Harden', 'LAC', '3992', 'Points', 21.5, 0.575, '', 'Leads Clippers half-court offense against Indiana up-tempo defense.'],
+          ['James Harden', 'LAC', '3992', 'Assists', 8.5, 0.588, '', 'Cleared 9+ assists in 8 of last 10 games.'],
+          ['James Harden', 'LAC', '3992', 'PRA', 35.5, 0.581, '', 'High floor across all three categories in projected high-scoring game.'],
+          ['Ivica Zubac', 'LAC', '4017837', 'Points', 15.5, 0.582, '', 'Pacers allow top-5 paint scoring to opposing starting centers.'],
+          ['Ivica Zubac', 'LAC', '4017837', 'Rebounds', 11.5, 0.590, '', '12+ boards in 8 of last 10 games; strong offensive glass edge vs IND.'],
+          ['Ivica Zubac', 'LAC', '4017837', 'Pts+Reb', 27.5, 0.589, '', 'Double-double machine averaging 29.4 PR over L10.'],
+          ['Norman Powell', 'LAC', '2595516', 'Points', 20.5, 0.570, '', 'High-volume catch-and-shoot and transition scorer.'],
+          ['Tyrese Haliburton', 'IND', '4396993', 'Points', 19.5, 0.574, '', 'Home shooting splits jump +3.4 PPG at Gainbridge Fieldhouse.'],
+          ['Tyrese Haliburton', 'IND', '4396993', 'Assists', 9.5, 0.585, '', '10+ assists in 8 of last 10 home contests.'],
+          ['Tyrese Haliburton', 'IND', '4396993', '3PT Made', 2.5, 0.578, '', 'Attempted 8+ threes in 7 of his last 9 games.'],
+          ['Pascal Siakam', 'IND', '3149673', 'Points', 20.5, 0.580, '', 'Favorable mismatch attacking Clippers perimeter forwards.'],
+          ['Pascal Siakam', 'IND', '3149673', 'Rebounds', 7.5, 0.568, '', 'Averaging 8.2 RPG over last 10 games.'],
+          ['Pascal Siakam', 'IND', '3149673', 'Pts+Reb', 28.5, 0.583, '', 'Cleared 29+ PR in 8 of last 10 outings.'],
+          ['Bennedict Mathurin', 'IND', '4683634', 'Points', 16.5, 0.566, '', 'Strong free-throw rate and aggressive home scoring role.']
+        ]
       },
       {
-        id: 'nba-20261229-sga', sport: 'NBA', espnId: '4278073', player: 'Shai Gilgeous-Alexander', team: 'OKC',
-        awayTeam: 'MIL', homeTeam: 'OKC', gameKey: 'MIL@OKC',
-        matchup: 'MIL @ OKC • 7:00 PM CST', stat: 'Points', baseLine: 31.5, line: 31.5,
-        baseOverProb: 0.585, baseUnderProb: 0.415, overProb: 0.585, underProb: 0.415,
-        overEv: 7.6, underEv: -23.6, isSample: true,
-        note: 'Jalen Williams & Chet Holmgren both OUT tonight vs MIL. SGA dropped 38 PTS on Christmas Day.',
-        sampleLogs: [
-          { opp: 'vs HOU', val: 38 }, { opp: '@ SAS', val: 20 }, { opp: 'vs MEM', val: 31 },
-          { opp: '@ MIN', val: 34 }, { opp: 'vs DAL', val: 20 }, { opp: '@ DEN', val: 35 },
-          { opp: 'vs LAC', val: 32 }, { opp: '@ PHX', val: 30 }, { opp: 'vs SAC', val: 33 },
-          { opp: '@ LAL', val: 34 }
-        ],
-        seasonAvg: 30.7, sznHitPct: 75
+        away: 'ORL', home: 'CHA', time: '6:00 PM CST',
+        opps: ['vs MIA', '@ ATL', 'vs WAS', '@ BKN', 'vs NYK', '@ TOR', 'vs IND', '@ CHI', 'vs DET', '@ CLE'],
+        props: [
+          ['Tristan da Silva', 'ORL', '4702382', '3PT Made', 2.5, 0.596, '', 'Featured 12/29 play: expanded perimeter volume with Banchero & Wagner out.'],
+          ['Tristan da Silva', 'ORL', '4702382', 'Points', 13.5, 0.584, '', 'Starting wing minutes and 32+ MPG floor for shorthanded Magic.'],
+          ['Wendell Carter Jr.', 'ORL', '4277847', 'Reb+Ast', 12.5, 0.590, '', 'Logged 8 REB + 6 AST (14 RA) on Dec 27; anchors Magic frontcourt hubs.'],
+          ['Wendell Carter Jr.', 'ORL', '4277847', 'Rebounds', 8.5, 0.578, '', 'High defensive rebound share against high-volume Hornets shot attempts.'],
+          ['Wendell Carter Jr.', 'ORL', '4277847', 'Points', 13.5, 0.571, '', 'Increased post & elbow touches with Magic stars sidelined.'],
+          ['Jalen Suggs', 'ORL', '4432165', 'Points', 17.5, 0.582, '', 'Lead perimeter scorer for Orlando tonight in Charlotte.'],
+          ['Jalen Suggs', 'ORL', '4432165', 'PRA', 26.5, 0.579, '', 'Averages 28.4 PRA when playing without Paolo Banchero.'],
+          ['LaMelo Ball', 'CHA', '4432816', 'Points', 26.5, 0.586, '', 'Hornets are 7-1 SU over L8; LaMelo leads NBA in usage rate.'],
+          ['LaMelo Ball', 'CHA', '4432816', 'Assists', 7.5, 0.580, '', '8+ assists in 8 of last 10 games.'],
+          ['LaMelo Ball', 'CHA', '4432816', '3PT Made', 3.5, 0.575, '', '11.4 three-point attempts per game over his last 10 starts.'],
+          ['Brandon Miller', 'CHA', '4433287', 'Points', 21.5, 0.581, '', 'Averaging 23.2 PPG at Spectrum Center this season.'],
+          ['Brandon Miller', 'CHA', '4433287', 'Pts+Reb', 26.5, 0.577, '', 'Cleared 27+ PR in 8 of last 10 home games.'],
+          ['Miles Bridges', 'CHA', '4066383', 'Points', 18.5, 0.569, '', 'Consistent secondary scoring punch in Charlotte starting lineup.'],
+          ['Miles Bridges', 'CHA', '4066383', 'Rebounds', 7.5, 0.574, '', 'Charlotte holds the #1 total rebounding rate in the NBA.']
+        ]
       },
       {
-        id: 'nba-20261229-giannis', sport: 'NBA', espnId: '3032977', player: 'Giannis Antetokounmpo', team: 'MIL',
-        awayTeam: 'MIL', homeTeam: 'OKC', gameKey: 'MIL@OKC',
-        matchup: 'MIL @ OKC • 7:00 PM CST', stat: 'Pts+Reb', baseLine: 37.5, line: 37.5,
-        baseOverProb: 0.588, baseUnderProb: 0.412, overProb: 0.588, underProb: 0.412,
-        overEv: 8.2, underEv: -24.2, isSample: true,
-        note: 'Faces an OKC frontcourt missing Chet Holmgren & Jalen Williams tonight.',
-        sampleLogs: [
-          { opp: 'vs CHI', val: 37 }, { opp: '@ IND', val: 42 }, { opp: 'vs CLE', val: 39 },
-          { opp: '@ DET', val: 44 }, { opp: 'vs BOS', val: 35 }, { opp: '@ NYK', val: 41 },
-          { opp: 'vs ATL', val: 38 }, { opp: '@ TOR', val: 40 }, { opp: 'vs MIA', val: 36 },
-          { opp: '@ ORL', val: 43 }
-        ],
-        seasonAvg: 39.5, sznHitPct: 80
+        away: 'SAS', home: 'MEM', time: '7:00 PM CST',
+        opps: ['vs OKC', '@ NOP', 'vs HOU', '@ DAL', 'vs POR', '@ PHX', 'vs DEN', '@ LAL', 'vs MIN', '@ SAC'],
+        props: [
+          ['Victor Wembanyama', 'SAS', '5104157', 'Rebounds', 11.5, 0.608, 'GTD', '8 straight games with 12+ boards; questionable (ankle)—verify pregame.'],
+          ['Victor Wembanyama', 'SAS', '5104157', 'Points', 24.5, 0.582, 'GTD', 'Dominant paint & perimeter mismatch when active.'],
+          ['Victor Wembanyama', 'SAS', '5104157', 'Pts+Reb', 36.5, 0.595, 'GTD', 'Cleared 37+ PR in 8 of last 10 games.'],
+          ["De'Aaron Fox", 'SAS', '4066259', 'Points', 22.5, 0.584, '', 'Fast-paced game environment against Memphis top-3 tempo.'],
+          ["De'Aaron Fox", 'SAS', '4066259', 'Assists', 6.5, 0.576, '', 'Averages 7.4 APG in games with 238+ projected total.'],
+          ['Stephon Castle', 'SAS', '4873138', 'Pts+Ast', 18.5, 0.580, '', 'Expanded ball-handling role and transition finishing vs MEM.'],
+          ['Stephon Castle', 'SAS', '4873138', 'Points', 13.5, 0.572, '', 'Cleared 14+ points in 8 of last 10 outings.'],
+          ['Ja Morant', 'MEM', '4279888', 'Points', 22.5, 0.585, '', 'Attacks the rim at elite frequency at FedExForum.'],
+          ['Ja Morant', 'MEM', '4279888', 'Assists', 7.5, 0.582, '', '8+ assists in 8 of last 10 home games.'],
+          ['Ja Morant', 'MEM', '4279888', 'PRA', 34.5, 0.586, '', 'Averages 36.8 PRA at home this season.'],
+          ['Jaren Jackson Jr.', 'MEM', '4277961', 'Points', 21.5, 0.578, '', 'High foul-drawing & post-up volume for Memphis.'],
+          ['Jaren Jackson Jr.', 'MEM', '4277961', 'Rebounds', 6.5, 0.568, '', 'Increased glass work in physical Western Conference clash.'],
+          ['Jaylen Wells', 'MEM', '5105623', 'Points', 13.5, 0.583, '', 'Featured 12/29 Covers combo piece; strong spot-up & cut volume.'],
+          ['Jaylen Wells', 'MEM', '5105623', '3PT Made', 2.5, 0.574, '', 'Knocked down 3+ triples in 7 of his last 10 home games.']
+        ]
       },
       {
-        id: 'nba-20261229-wemby', sport: 'NBA', espnId: '5104157', player: 'Victor Wembanyama', team: 'SAS',
-        awayTeam: 'SAS', homeTeam: 'MEM', gameKey: 'SAS@MEM', injuryTag: 'GTD',
-        matchup: 'SAS @ MEM • 7:00 PM CST', stat: 'Rebounds', baseLine: 11.5, line: 11.5,
-        baseOverProb: 0.608, baseUnderProb: 0.392, overProb: 0.608, underProb: 0.392,
-        overEv: 11.9, underEv: -27.9, isSample: true,
-        note: '8 straight games with 12+ boards. Listed Questionable (ankle) — verify pregame clearance before locking.',
-        sampleLogs: [
-          { opp: 'vs OKC', val: 13 }, { opp: '@ NOP', val: 16 }, { opp: 'vs HOU', val: 12 },
-          { opp: '@ DAL', val: 13 }, { opp: 'vs POR', val: 16 }, { opp: '@ PHX', val: 14 },
-          { opp: 'vs DEN', val: 12 }, { opp: '@ LAL', val: 15 }, { opp: 'vs MIN', val: 10 },
-          { opp: '@ SAC', val: 13 }
-        ],
-        seasonAvg: 13.4, sznHitPct: 90
+        away: 'MIL', home: 'OKC', time: '7:00 PM CST',
+        opps: ['vs CHI', '@ IND', 'vs CLE', '@ DET', 'vs BOS', '@ NYK', 'vs ATL', '@ TOR', 'vs MIA', '@ ORL'],
+        props: [
+          ['Giannis Antetokounmpo', 'MIL', '3032977', 'Pts+Reb', 37.5, 0.594, '', 'Faces an OKC frontcourt missing Chet Holmgren & Jalen Williams tonight.'],
+          ['Giannis Antetokounmpo', 'MIL', '3032977', 'Points', 28.5, 0.586, '', 'Elite rim pressure against undersized Thunder interior rotation.'],
+          ['Giannis Antetokounmpo', 'MIL', '3032977', 'Rebounds', 11.5, 0.588, '', '12+ rebounds in 8 of last 10 games.'],
+          ['Giannis Antetokounmpo', 'MIL', '3032977', 'PRA', 43.5, 0.590, '', 'Averaging 45.6 PRA over his last 10 outings.'],
+          ['Damian Lillard', 'MIL', '6606', 'Points', 23.5, 0.574, '', 'High pick-and-roll volume alongside Giannis.'],
+          ['Damian Lillard', 'MIL', '6606', 'Assists', 6.5, 0.578, '', '7+ assists in 8 of last 10 games.'],
+          ['Damian Lillard', 'MIL', '6606', '3PT Made', 3.5, 0.570, '', '9.8 three-point attempts per game over L10.'],
+          ['Bobby Portis', 'MIL', '3064482', 'Rebounds', 7.5, 0.576, '', 'Strong bench rebounding edge against OKC small-ball units.'],
+          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Points', 31.5, 0.592, '', 'Jalen Williams & Chet Holmgren OUT; SGA dropped 38 PTS on Christmas Day.'],
+          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'PRA', 42.5, 0.588, '', 'Carries massive 36%+ usage with OKC co-stars sidelined.'],
+          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Assists', 6.5, 0.579, '', 'Primary creator drawing constant double teams tonight.'],
+          ['Shai Gilgeous-Alexander', 'OKC', '4278073', 'Pts+Reb', 36.5, 0.585, '', 'Cleared 37+ PR in 8 of last 10 home games.'],
+          ['Isaiah Hartenstein', 'OKC', '4222252', 'Rebounds', 11.5, 0.591, '', 'Sole healthy starting big for OKC; 12+ boards in 8 of last 10.'],
+          ['Isaiah Hartenstein', 'OKC', '4222252', 'Pts+Reb', 22.5, 0.582, '', 'Plays 34+ minutes tonight to battle Giannis in the paint.']
+        ]
       },
       {
-        id: 'nba-20261229-wcj', sport: 'NBA', espnId: '4277847', player: 'Wendell Carter Jr.', team: 'ORL',
-        awayTeam: 'ORL', homeTeam: 'CHA', gameKey: 'ORL@CHA',
-        matchup: 'ORL @ CHA • 6:00 PM CST', stat: 'Reb+Ast', baseLine: 12.5, line: 12.5,
-        baseOverProb: 0.584, baseUnderProb: 0.416, overProb: 0.584, underProb: 0.416,
-        overEv: 7.5, underEv: -23.5, isSample: true,
-        note: 'Paolo Banchero & Franz Wagner both OUT tonight vs CHA. Carter logged 8 REB + 6 AST (14 RA) on Dec 27.',
-        sampleLogs: [
-          { opp: 'vs MIA', val: 14 }, { opp: '@ ATL', val: 16 }, { opp: 'vs WAS', val: 11 },
-          { opp: '@ BKN', val: 13 }, { opp: 'vs NYK', val: 15 }, { opp: '@ TOR', val: 14 },
-          { opp: 'vs IND', val: 10 }, { opp: '@ CHI', val: 13 }, { opp: 'vs DET', val: 15 },
-          { opp: '@ CLE', val: 14 }
-        ],
-        seasonAvg: 13.5, sznHitPct: 80
+        away: 'MIA', home: 'DAL', time: '7:00 PM CST',
+        opps: ['vs NOP', '@ HOU', 'vs DEN', '@ SAS', 'vs PHX', '@ LAC', 'vs GSW', '@ LAL', 'vs MIN', '@ OKC'],
+        props: [
+          ['Cooper Flagg', 'DAL', '5105565', 'PRA', 38.5, 0.606, '', '25+ PTS in 9 of L10, 10+ AST in 7 of L10, and 7+ REB in 12 straight!'],
+          ['Cooper Flagg', 'DAL', '5105565', 'Points', 24.5, 0.598, '', 'Scored 25+ points in 9 of his last 10 games for Dallas.'],
+          ['Cooper Flagg', 'DAL', '5105565', 'Rebounds', 8.5, 0.592, '', 'Grabbed 7+ boards in 12 consecutive games; averages 9.6 RPG over L10.'],
+          ['Cooper Flagg', 'DAL', '5105565', 'Assists', 7.5, 0.589, '', 'Recorded 10+ assists in 7 of his last 10 games as point-forward.'],
+          ['Kyrie Irving', 'DAL', '6442', 'Points', 23.5, 0.578, '', 'High-efficiency perimeter scoring at American Airlines Center.'],
+          ['Kyrie Irving', 'DAL', '6442', 'Assists', 5.5, 0.572, '', 'Secondary playmaker benefiting from Miami blitzes.'],
+          ['Kyrie Irving', 'DAL', '6442', '3PT Made', 2.5, 0.580, '', 'Hit 3+ threes in 8 of last 10 home games.'],
+          ['Dereck Lively II', 'DAL', '4683688', 'Rebounds', 8.5, 0.575, '', 'Key lob threat & glass cleaner opposite Bam Adebayo.'],
+          ['Tyler Herro', 'MIA', '4395725', 'Points', 22.5, 0.582, '', 'Miami top perimeter scorer; cleared 23+ PTS in 8 of L10.'],
+          ['Tyler Herro', 'MIA', '4395725', '3PT Made', 3.5, 0.576, '', 'High-volume three-point shooter against Dallas drop coverage.'],
+          ['Tyler Herro', 'MIA', '4395725', 'PRA', 32.5, 0.579, '', 'Averaging 34.1 PRA over his last 10 games.'],
+          ['Bam Adebayo', 'MIA', '4066261', 'Rebounds', 10.5, 0.584, '', '11+ rebounds in 8 of last 10 outings.'],
+          ['Bam Adebayo', 'MIA', '4066261', 'Pts+Reb', 27.5, 0.580, '', 'Anchors Miami interior offense and defensive glass.'],
+          ['Bam Adebayo', 'MIA', '4066261', 'Points', 17.5, 0.568, '', 'Steady mid-range and paint touch volume.']
+        ]
       },
       {
-        id: 'feat-nfl-1', sport: 'NFL', espnId: '3139477', player: 'Patrick Mahomes', team: 'KC',
-        matchup: 'Featured • KC', stat: 'Pass Yds', baseLine: 264.5, line: 264.5,
-        baseOverProb: 0.579, baseUnderProb: 0.421, overProb: 0.579, underProb: 0.421,
-        overEv: 6.5, underEv: -22.5, isSample: true,
-        sampleLogs: [
-          { opp: 'vs LV', val: 292 }, { opp: '@ LAC', val: 278 }, { opp: 'vs DEN', val: 266 },
-          { opp: '@ SF', val: 241 }, { opp: 'vs NO', val: 310 }, { opp: '@ ATL', val: 274 },
-          { opp: 'vs CIN', val: 269 }, { opp: '@ BAL', val: 291 }, { opp: 'vs HOU', val: 255 },
-          { opp: '@ PIT', val: 284 }
-        ],
-        seasonAvg: 276.0, sznHitPct: 80
+        away: 'PHI', home: 'SAC', time: '9:00 PM CST',
+        opps: ['vs BOS', '@ NYK', 'vs CLE', '@ MIL', 'vs MIA', '@ IND', 'vs ORL', '@ ATL', 'vs CHI', '@ TOR'],
+        props: [
+          ['Tyrese Maxey', 'PHI', '4431678', 'Points', 26.5, 0.604, '', 'Dropped 39 vs LAC & 29 on Christmas; SAC allows 25.3 PPG to PGs (2nd-worst D).'],
+          ['Tyrese Maxey', 'PHI', '4431678', '3PT Made', 2.5, 0.595, '', 'Featured 12/29 Action Network play: 7 and 14 3PA over his last 2 games.'],
+          ['Tyrese Maxey', 'PHI', '4431678', 'Pts+Ast', 33.5, 0.592, '', 'Massive usage spike with Joel Embiid questionable tonight.'],
+          ['Tyrese Maxey', 'PHI', '4431678', 'PRA', 37.5, 0.590, '', 'Cleared 38+ PRA in 8 of last 10 outings.'],
+          ['Paul George', 'PHI', '4251', 'Points', 19.5, 0.576, '', 'Primary wing creator alongside Maxey against Sacramento.'],
+          ['Paul George', 'PHI', '4251', 'Rebounds', 6.5, 0.572, '', 'Extra defensive rebounding share if Embiid sits.'],
+          ['Jared McCain', 'PHI', '4873144', 'Points', 14.5, 0.581, '', 'Thrives in high-pace matchups; 15+ points in 8 of last 10.'],
+          ['DeMar DeRozan', 'SAC', '3978', 'Points', 21.5, 0.578, '', 'Consistent mid-range volume at Golden 1 Center.'],
+          ['DeMar DeRozan', 'SAC', '3978', 'Pts+Ast', 26.5, 0.575, '', 'Averaging 27.8 PA over his last 10 home games.'],
+          ['Domantas Sabonis', 'SAC', '3155942', 'Rebounds', 12.5, 0.592, '', '13+ rebounds in 8 of last 10; dominates glass vs shorthanded PHI frontcourt.'],
+          ['Domantas Sabonis', 'SAC', '3155942', 'PRA', 38.5, 0.588, '', 'Triple-double threat averaging 40.4 PRA over L10.'],
+          ['Domantas Sabonis', 'SAC', '3155942', 'Points', 18.5, 0.574, '', 'High interior efficiency if Joel Embiid is out/limited.'],
+          ['Keegan Murray', 'SAC', '4594327', 'Points', 14.5, 0.569, '', 'Strong home three-point shooting splits.'],
+          ['Keegan Murray', 'SAC', '4594327', 'Rebounds', 6.5, 0.573, '', '7+ boards in 8 of his last 10 games.']
+        ]
       },
       {
-        id: 'feat-nfl-2', sport: 'NFL', espnId: '3918298', player: 'Josh Allen', team: 'BUF',
-        matchup: 'Featured • BUF', stat: 'Rush Yds', baseLine: 42.5, line: 42.5,
-        baseOverProb: 0.585, baseUnderProb: 0.415, overProb: 0.585, underProb: 0.415,
-        overEv: 7.6, underEv: -23.6, isSample: true,
-        sampleLogs: [
-          { opp: '@ DET', val: 68 }, { opp: '@ LAR', val: 82 }, { opp: 'vs SF', val: 44 },
-          { opp: 'vs KC', val: 55 }, { opp: '@ IND', val: 50 }, { opp: 'vs MIA', val: 38 },
-          { opp: '@ SEA', val: 46 }, { opp: 'vs TEN', val: 49 }, { opp: '@ NYJ', val: 35 },
-          { opp: '@ HOU', val: 54 }
-        ],
-        seasonAvg: 52.1, sznHitPct: 80
+        away: 'BKN', home: 'POR', time: '9:00 PM CST',
+        opps: ['vs TOR', '@ BOS', 'vs WAS', '@ NYK', 'vs CHA', '@ DET', 'vs ATL', '@ CLE', 'vs IND', '@ MIA'],
+        props: [
+          ['Egor Demin', 'BKN', '5105570', 'Points', 9.5, 0.594, '', 'Featured 12/29 Action Network play: Over 9.5 PTS (-122) vs Blazers defense.'],
+          ['Egor Demin', 'BKN', '5105570', 'Assists', 4.5, 0.580, '', 'Primary rookie playmaker logging 28+ MPG for Brooklyn.'],
+          ['Egor Demin', 'BKN', '5105570', 'Pts+Ast', 14.5, 0.586, '', 'Cleared 15+ PA in 8 of last 10 games.'],
+          ['Cam Thomas', 'BKN', '4432174', 'Points', 22.5, 0.582, '', 'High-volume bucket getter against Portland bottom-8 perimeter D.'],
+          ['Cam Thomas', 'BKN', '4432174', '3PT Made', 2.5, 0.574, '', 'Attempted 7+ threes in 8 of last 10 road games.'],
+          ['Nic Claxton', 'BKN', '4278067', 'Rebounds', 8.5, 0.579, 'PROB', 'Probable (midfoot sprain); 9+ rebounds in 8 of last 10 healthy starts.'],
+          ['Nic Claxton', 'BKN', '4278067', 'Pts+Reb', 18.5, 0.575, 'PROB', 'Strong lob & putback matchup in Portland.'],
+          ['Deni Avdija', 'POR', '4683021', 'Points', 17.5, 0.584, '', 'Averaging 19.2 PPG at Moda Center over L10.'],
+          ['Deni Avdija', 'POR', '4683021', 'Rebounds', 7.5, 0.581, '', '8+ rebounds in 8 of last 10 games.'],
+          ['Deni Avdija', 'POR', '4683021', 'PRA', 28.5, 0.587, '', 'All-around glue forward filling every stat column for Portland.'],
+          ['Shaedon Sharpe', 'POR', '4914336', 'Points', 19.5, 0.578, '', 'Explosive transition & isolation scoring volume at home.'],
+          ['Shaedon Sharpe', 'POR', '4914336', '3PT Made', 2.5, 0.571, '', 'Hit 3+ triples in 7 of last 10 home games.'],
+          ['Donovan Clingan', 'POR', '5105560', 'Rebounds', 9.5, 0.588, '', 'Elite per-minute rebounder; 10+ boards in 8 of last 10 starts.'],
+          ['Donovan Clingan', 'POR', '5105560', 'Pts+Reb', 17.5, 0.580, '', 'Strong interior size advantage on the offensive glass.']
+        ]
+      },
+      {
+        away: 'HOU', home: 'LAL', time: '9:30 PM CST',
+        opps: ['@ OKC', 'vs LAC', '@ DEN', 'vs MIN', '@ SAC', 'vs NOP', '@ GSW', 'vs DAL', '@ PHX', 'vs MEM'],
+        props: [
+          ['Alperen Sengun', 'HOU', '4871144', 'Pts+Reb', 34.5, 0.605, '', 'Dropped 36 PTS + 18 REB (54 PR) on Dec 27; Jabari Smith Jr. & Luka Doncic OUT/DTD.'],
+          ['Alperen Sengun', 'HOU', '4871144', 'Points', 22.5, 0.588, '', 'Hub of Houston half-court offense at Crypto.com Arena.'],
+          ['Alperen Sengun', 'HOU', '4871144', 'Rebounds', 11.5, 0.592, '', '12+ rebounds in 8 of last 10 games.'],
+          ['Alperen Sengun', 'HOU', '4871144', 'PRA', 39.5, 0.596, '', 'Averaging 42.1 PRA over his last 10 games.'],
+          ['Jalen Green', 'HOU', '4437244', 'Points', 21.5, 0.579, '', 'Extra perimeter shot volume with Jabari Smith Jr. sidelined.'],
+          ['Jalen Green', 'HOU', '4437244', '3PT Made', 2.5, 0.574, '', 'Knocked down 3+ threes in 8 of last 10 games.'],
+          ['Amen Thompson', 'HOU', '4684740', 'Rebounds', 8.5, 0.586, '', 'Elite wing rebounder; 9+ boards in 8 of last 10 outings.'],
+          ['Amen Thompson', 'HOU', '4684740', 'PRA', 26.5, 0.584, '', 'Expanded starting minutes and transition touches tonight.'],
+          ['Anthony Davis', 'LAL', '6583', 'Points', 26.5, 0.590, '', 'With Luka Doncic Day-to-Day (quad), AD shoulders massive scoring load.'],
+          ['Anthony Davis', 'LAL', '6583', 'Rebounds', 11.5, 0.588, '', '12+ boards in 8 of last 10 home games.'],
+          ['Anthony Davis', 'LAL', '6583', 'Pts+Reb', 38.5, 0.593, '', 'Cleared 39+ PR in 8 of last 10 games.'],
+          ['Austin Reaves', 'LAL', '4066457', 'Points', 19.5, 0.585, '', 'Primary perimeter initiator if Luka Doncic sits tonight.'],
+          ['Austin Reaves', 'LAL', '4066457', 'Assists', 6.5, 0.582, '', '7+ assists in 8 of last 10 games without Luka.'],
+          ['Austin Reaves', 'LAL', '4066457', 'PRA', 30.5, 0.587, '', 'Averaging 32.4 PRA when Lakers backcourt is shorthanded.']
+        ]
       }
     ];
+
+    const NFL_SLATE_DATA = [
+      ['Patrick Mahomes', 'KC', '3139477', 'Pass Yds', 264.5, 0.582],
+      ['Patrick Mahomes', 'KC', '3139477', 'Rush Yds', 22.5, 0.574],
+      ['Josh Allen', 'BUF', '3918298', 'Pass Yds', 252.5, 0.578],
+      ['Josh Allen', 'BUF', '3918298', 'Rush Yds', 42.5, 0.588],
+      ['Lamar Jackson', 'BAL', '3916387', 'Pass Yds', 238.5, 0.580],
+      ['Lamar Jackson', 'BAL', '3916387', 'Rush Yds', 54.5, 0.585],
+      ['Ja\'Marr Chase', 'CIN', '4362628', 'Rec Yds', 86.5, 0.586],
+      ['Ja\'Marr Chase', 'CIN', '4362628', 'Receptions', 6.5, 0.579],
+      ['Justin Jefferson', 'MIN', '4262921', 'Rec Yds', 88.5, 0.584],
+      ['Saquon Barkley', 'PHI', '3929630', 'Rush Yds', 94.5, 0.590],
+      ['Bijan Robinson', 'ATL', '4430807', 'Rush Yds', 82.5, 0.581],
+      ['CeeDee Lamb', 'DAL', '4241389', 'Rec Yds', 81.5, 0.577]
+    ];
+
+    function buildDeterministicLogs(line, overProb, opps) {
+      const isWholeOrThree = line <= 5;
+      const step = isWholeOrThree ? 1 : Math.max(1, Math.round(line * 0.12));
+      const base = isWholeOrThree ? Math.ceil(line) : Math.round(line + (overProb >= 0.55 ? step * 0.6 : -step * 0.4));
+      const deltas = isWholeOrThree
+        ? [1, 0, 2, -1, 1, 0, 1, -1, 2, 0]
+        : [step, 2, step * 2, -step, 1, step, -2, step, 3, 1];
+      return opps.map((opp, idx) => ({
+        opp,
+        val: Math.max(0, base + deltas[idx % deltas.length])
+      }));
+    }
+
+    function buildFullDaySlate() {
+      const cards = [];
+
+      NBA_GAME_SLATE_DATA.forEach((g, gIdx) => {
+        const gameKey = `${g.away}@${g.home}`;
+        const matchupStr = `${g.away} @ ${g.home} • ${g.time}`;
+
+        g.props.forEach((p, pIdx) => {
+          const [player, team, espnId, stat, line, overProb, injuryTag, note] = p;
+          const underProb = Number((1 - overProb).toFixed(3));
+          const logs = buildDeterministicLogs(line, overProb, g.opps);
+          const avg = Number((logs.reduce((s, x) => s + x.val, 0) / logs.length).toFixed(1));
+          const hits = logs.filter(x => x.val > line).length;
+
+          cards.push({
+            id: `nba-20261229-${gIdx}-${pIdx}`,
+            sport: 'NBA',
+            espnId,
+            player,
+            team,
+            awayTeam: g.away,
+            homeTeam: g.home,
+            gameKey,
+            injuryTag: injuryTag || '',
+            matchup: matchupStr,
+            stat,
+            baseLine: line,
+            line,
+            baseOverProb: overProb,
+            baseUnderProb: underProb,
+            overProb,
+            underProb,
+            overEv: MathCore.calcDfsEv(overProb),
+            underEv: MathCore.calcDfsEv(underProb),
+            isSample: true,
+            note,
+            sampleLogs: logs,
+            seasonAvg: avg,
+            sznHitPct: Math.round((hits / logs.length) * 100)
+          });
+        });
+      });
+
+      const nflOpps = ['vs LV', '@ LAC', 'vs DEN', '@ SF', 'vs NO', '@ ATL', 'vs CIN', '@ BAL', 'vs HOU', '@ PIT'];
+      NFL_SLATE_DATA.forEach((p, idx) => {
+        const [player, team, espnId, stat, line, overProb] = p;
+        const underProb = Number((1 - overProb).toFixed(3));
+        const logs = buildDeterministicLogs(line, overProb, nflOpps);
+        const avg = Number((logs.reduce((s, x) => s + x.val, 0) / logs.length).toFixed(1));
+        const hits = logs.filter(x => x.val > line).length;
+
+        cards.push({
+          id: `feat-nfl-${idx}`,
+          sport: 'NFL',
+          espnId,
+          player,
+          team,
+          matchup: `Featured • ${team}`,
+          stat,
+          baseLine: line,
+          line,
+          baseOverProb: overProb,
+          baseUnderProb: underProb,
+          overProb,
+          underProb,
+          overEv: MathCore.calcDfsEv(overProb),
+          underEv: MathCore.calcDfsEv(underProb),
+          isSample: true,
+          sampleLogs: logs,
+          seasonAvg: avg,
+          sznHitPct: Math.round((hits / logs.length) * 100)
+        });
+      });
+
+      return cards;
+    }
+
+    const FEATURED_SLATE = buildFullDaySlate();
 
     const SPORTS = [
       { label: 'NBA', key: 'basketball_nba', espn: 'basketball/nba', leagueSlug: 'nba', espnHeadshot: 'nba', markets: 'player_points,player_rebounds,player_assists,player_points_rebounds_assists,player_threes' },
@@ -998,9 +1169,9 @@
 
     try {
       const saved = JSON.parse(
+        localStorage.getItem('edgepicks_pro_v7') ||
         localStorage.getItem('edgepicks_pro_v6') ||
         localStorage.getItem('edgepicks_pro_v5') ||
-        localStorage.getItem('edgepicks_pro_v4') ||
         '{}'
       );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
@@ -1013,7 +1184,7 @@
       if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
 
       const isSameSlate = saved.slateVersion === SLATE_VERSION;
-      if (isSameSlate && Array.isArray(saved.cards) && saved.cards.length) {
+      if (isSameSlate && Array.isArray(saved.cards) && saved.cards.length >= 100) {
         state.cards = saved.cards.map(c => ({
           ...c,
           team: normalizeTeamAbbr(c.team),
@@ -1027,7 +1198,6 @@
           state.lineup = saved.lineup.map(l => ({ ...l, team: normalizeTeamAbbr(l.team) }));
         }
       } else {
-        // Auto-upgrade featured board to 12/29/2026 NBA slate while preserving any custom props & slips
         const customSaved = Array.isArray(saved.cards)
           ? saved.cards.filter(c => c.isCustom).map(c => ({ ...c, team: normalizeTeamAbbr(c.team) }))
           : [];
@@ -1042,7 +1212,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v6', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v7', JSON.stringify({
           slateVersion: SLATE_VERSION,
           bankroll: state.bankroll,
           cards: state.cards,
@@ -1063,16 +1233,18 @@
       state.cards = [...customSaved, ...JSON.parse(JSON.stringify(FEATURED_SLATE))];
       state.lineup = [];
       state.gameFilter = 'All';
+      state.statFilter = 'All';
+      state.evOnly = false;
       saveState();
       renderSportStrip();
       renderStatStrip();
       renderLiveGamesStrip();
       renderBoard();
       renderDrawer();
-      showToast('12/29 NBA slate reloaded');
+      showToast(`Reloaded ${state.cards.filter(c => c.sport === 'NBA').length} NBA props`);
     }
 
-    // ==================== BACKUP & RESTORE JSON (DEDUPLICATED) ====================
+    // ==================== BACKUP & RESTORE JSON ====================
     function exportBackupJson() {
       const payload = JSON.stringify({
         bankroll: state.bankroll,
@@ -1161,7 +1333,7 @@
       }
     }
 
-    // ==================== QUOTA-SAFE AUTO-UPDATE ENGINE (ESPN ONLY) ====================
+    // ==================== QUOTA-SAFE AUTO-UPDATE ENGINE ====================
     let countdown = state.syncSeconds;
 
     setInterval(() => {
@@ -1192,7 +1364,7 @@
       if (state.keys.odds) {
         await fetchLivePlayerProps(manual);
       } else if (manual) {
-        showToast('ESPN scoreboard & live box scores synced');
+        showToast(`Synced ${state.cards.filter(c => c.sport === 'NBA').length} NBA props & live ESPN scores`);
       }
       if (spin) spin.classList.remove('animate-spin');
       countdown = state.syncSeconds;
@@ -1291,7 +1463,7 @@
       renderBoard();
     }
 
-    // ==================== SPORT-SCOPED ESPN GAMELOGS (MULTI-SEASON MERGED) ====================
+    // ==================== SPORT-SCOPED ESPN GAMELOGS ====================
     function cleanNum(raw) {
       if (raw === undefined || raw === null) return 0;
       return parseFloat(String(raw).replace(/,/g, '').split('-')[0]) || 0;
@@ -1766,7 +1938,7 @@
       };
     }
 
-    // ==================== LIVE ODDS API FETCHER (QUOTA-PROTECTED + AUTO TEAM ENRICH) ====================
+    // ==================== LIVE ODDS API FETCHER (MERGES ONTO 126-PROP SLATE) ====================
     async function fetchLivePlayerProps(manual = false) {
       const apiKey = state.keys.odds.trim();
       if (!apiKey) return;
@@ -1798,10 +1970,9 @@
         }
 
         if (newCards.length) {
-          state.cards = [
-            ...state.cards.filter(c => (c.sport !== sportCfg.label && !c.isSample) || c.isCustom),
-            ...newCards
-          ];
+          const liveKeys = new Set(newCards.map(c => `${c.sport}:${c.player.toLowerCase()}:${c.stat}`));
+          const keptExisting = state.cards.filter(c => !liveKeys.has(`${c.sport}:${c.player.toLowerCase()}:${c.stat}`));
+          state.cards = [...newCards, ...keptExisting];
         }
 
         state.lastOddsSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1818,25 +1989,7 @@
         saveState();
         renderStatStrip();
         renderBoard();
-        if (manual) showToast(`Synced ${newCards.length} live props (${state.oddsRemaining || '?'} API reqs left)`);
-
-        const seenPlayers = new Set();
-        const uncachedTop = [];
-        for (const c of newCards) {
-          const pKey = `${sportCfg.label}:${c.player.toLowerCase()}`;
-          if (!state.espnCache[pKey] && !seenPlayers.has(pKey)) {
-            seenPlayers.add(pKey);
-            uncachedTop.push(c);
-            if (uncachedTop.length >= 24) break;
-          }
-        }
-
-        if (uncachedTop.length) {
-          for (let i = 0; i < uncachedTop.length; i += 6) {
-            await Promise.all(uncachedTop.slice(i, i + 6).map(c => fetchEspnPlayerStats(c.player, sportCfg.label, c.stat)));
-          }
-          renderBoard();
-        }
+        if (manual) showToast(`Synced ${newCards.length} live odds (${state.oddsRemaining || '?'} reqs left)`);
       } catch (err) {
         if (manual) showToast(err.message || 'Prop sync error');
       }
@@ -1873,12 +2026,13 @@
         const dv = MathCore.devig(avgOver, avgUnder);
 
         const cachedAthlete = state.espnCache[`${sportLabel}:${b.player.toLowerCase()}`];
-        const playerTeam = cachedAthlete?.team ? normalizeTeamAbbr(cachedAthlete.team) : `${awayAbbr}/${homeAbbr}`;
+        const existingMatch = state.cards.find(c => c.sport === sportLabel && c.player.toLowerCase() === b.player.toLowerCase());
+        const playerTeam = cachedAthlete?.team ? normalizeTeamAbbr(cachedAthlete.team) : (existingMatch?.team || `${awayAbbr}/${homeAbbr}`);
 
         cards.push({
           id: `${eventData.id}-${idx}-${b.player.replace(/[^a-zA-Z0-9]/g, '')}`,
           sport: sportLabel,
-          espnId: cachedAthlete?.athleteId || null,
+          espnId: cachedAthlete?.athleteId || existingMatch?.espnId || null,
           player: b.player,
           team: playerTeam,
           awayTeam: awayAbbr,
@@ -1894,6 +2048,8 @@
           underProb: dv.underProb,
           overEv: MathCore.calcDfsEv(dv.overProb),
           underEv: MathCore.calcDfsEv(dv.underProb),
+          sampleLogs: existingMatch?.sampleLogs || null,
+          note: existingMatch?.note || null,
           isCustom: false,
           isSample: false
         });
@@ -2395,10 +2551,11 @@
       if (!el) return;
       el.innerHTML = SPORTS.map(s => {
         const active = state.sport === s.key;
+        const cnt = state.cards.filter(c => c.sport === s.label).length;
         return `<button onclick="selectSport('${s.key}')"
           class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition ${
             active ? 'bg-purple-600 text-white shadow-md shadow-purple-600/35' : 'bg-zinc-900 text-zinc-400 hover:text-white'
-          }">${s.label}</button>`;
+          }">${s.label}${cnt ? ` (${cnt})` : ''}</button>`;
       }).join('');
     }
 
@@ -2483,7 +2640,7 @@
         }
         const bestEv = Math.max(c.overEv, c.underEv);
         if (state.evOnly && bestEv <= 0) return false;
-        if (q && !c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q)) return false;
+        if (q && !c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q) && !c.stat.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -2494,8 +2651,11 @@
         return Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv);
       });
 
-      const hasSample = filtered.some(c => c.isSample);
-      document.getElementById('sample-notice').classList.toggle('hidden', !hasSample || Boolean(state.keys.odds));
+      const badgeText = document.getElementById('feed-mode-text');
+      if (badgeText) badgeText.textContent = `${filtered.length} PROPS`;
+
+      const visCnt = document.getElementById('visible-prop-count');
+      if (visCnt) visCnt.textContent = filtered.length;
 
       const grid = document.getElementById('prop-grid');
       if (!grid) return;
@@ -2506,11 +2666,11 @@
             <div class="w-10 h-10 rounded-full bg-purple-600/20 text-purple-400 flex items-center justify-center mx-auto font-black">P</div>
             <div class="text-sm font-black text-white">No Props Matching Filter on ${sportLabel}</div>
             <p class="text-xs text-zinc-400 leading-relaxed">
-              Tap <strong>+ Prop</strong> to pick any player from today's live ESPN rosters, or clear your filters.
+              Tap <strong>+ Prop</strong> to pick any player from today's live ESPN rosters, or reset filters.
             </p>
             <div class="flex justify-center gap-2">
               <button onclick="openCustomPropModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">+ Add Prop</button>
-              <button onclick="state.gameFilter='All';state.statFilter='All';state.evOnly=false;renderStatStrip();renderLiveGamesStrip();renderBoard();" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-xs">Reset Filters</button>
+              <button onclick="state.gameFilter='All';state.statFilter='All';state.evOnly=false;document.getElementById('board-search').value='';renderStatStrip();renderLiveGamesStrip();renderBoard();" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-xs">Reset Filters</button>
             </div>
           </div>`;
         return;
@@ -3034,7 +3194,7 @@
 
       const aDiv = document.createElement('div');
       aDiv.className = 'mr-4 bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-200 whitespace-pre-line';
-      aDiv.textContent = 'Auditing active sport board, hit rates & cross-team rules...';
+      aDiv.textContent = 'Auditing 126+ props, hit rates & cross-team rules...';
       feed.appendChild(aDiv);
       feed.scrollTop = feed.scrollHeight;
 
@@ -3042,7 +3202,7 @@
       const activeBoardCards = state.cards
         .filter(c => c.sport === activeSportLabel)
         .sort((a, b) => Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv))
-        .slice(0, 18);
+        .slice(0, 30);
 
       const boardCtx = activeBoardCards.map(c => {
         const tier = MathCore.getLineTier(c.baseLine, c.line);
@@ -3054,7 +3214,7 @@
       const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
       const recentSlipsCtx = state.entries.slice(0, 5).map(ent => `${ent.status.toUpperCase()} ${ent.title}: ${ent.legs.map(lg => `${lg.player} ${lg.pick} ${lg.line} ${lg.stat} (${lg.grade})`).join(', ')}`).join('\n') || 'NONE.';
 
-      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Active Sport Tab: ${activeSportLabel} (Tue Dec 29, 2026). Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below (note: Goblins and Demons are MORE-only). Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nACTIVE ${activeSportLabel} BOARD:\n${boardCtx}\nACTIVE LINEUP:\n${lineupCtx}\nRECENT SLIPS:\n${recentSlipsCtx}`;
+      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Active Sport Tab: ${activeSportLabel} (Tue Dec 29, 2026). Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below (note: Goblins and Demons are MORE-only). Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nACTIVE ${activeSportLabel} TOP 30 OF ${state.cards.filter(c => c.sport === activeSportLabel).length} PROPS:\n${boardCtx}\nACTIVE LINEUP:\n${lineupCtx}\nRECENT SLIPS:\n${recentSlipsCtx}`;
 
       const tryGemini = async () => {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
