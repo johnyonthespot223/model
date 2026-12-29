@@ -184,7 +184,7 @@
       <!-- Today's Live ESPN Games Strip -->
       <div id="live-games-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-      <!-- Quick Action Bar: Search + Sort + +EV Filter + Auto-Build 2-Pick + Slips -->
+      <!-- Quick Action Bar -->
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
           <input id="board-search" type="text" placeholder="Search player, team, PG/C..." oninput="renderBoard()"
@@ -668,7 +668,7 @@
   </div>
 
   <script>
-    const SLATE_VERSION = '2026-12-29-nba-126-dvp-v5';
+    const SLATE_VERSION = '2026-12-29-nba-126-dvp-v6';
 
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
@@ -743,7 +743,6 @@
     }
 
     // ==================== 2026-27 NBA DEFENSE VS. POSITION (DvP) MATRIX ====================
-    // Scale: 1 = Toughest / Stingiest Defense | 30 = Softest / Most Generous Matchup
     const NBA_DVP_2026 = {
       ATL: { PG: 29, SG: 24, SF: 22, PF: 21, C: 28 },
       BOS: { PG: 1,  SG: 4,  SF: 6,  PF: 8,  C: 1  },
@@ -938,6 +937,12 @@
           vigPct: totalWeight > 0 ? Number((vigSum / totalWeight).toFixed(2)) : 0
         };
       },
+      // Accounts for PrizePicks' 3x 2-Pick Power base (1.732 per-leg implied) AND Goblin (0.85x) / Demon (1.35x) payout multipliers
+      calcTierAwareEv(trueProb, tier = 'STANDARD', isOver = true) {
+        const factor = (isOver && tier === 'GOBLIN') ? 0.85 : (isOver && tier === 'DEMON') ? 1.35 : 1.0;
+        const effectiveLegMultiplier = Math.sqrt(3 * factor); // e.g., 1.732 for Standard, 2.012 for Demon (+35%), 1.597 for Goblin
+        return ((trueProb * effectiveLegMultiplier) - 1) * 100;
+      },
       calcDfsEv(trueProb, impliedPrice = -119) {
         const dec = this.americanToDecimal(impliedPrice);
         return ((trueProb * dec) - 1) * 100;
@@ -967,8 +972,8 @@
         const b = Math.max(0.5, Number(baseLine) || 1);
         const sigma = b <= 5 ? Math.max(1.35, b * 0.48) : b <= 60 ? Math.max(2.6, b * 0.24) : b * 0.22;
         const zDelta = diff / sigma;
-        const shiftedOver = baseOverProb - zDelta * 0.36;
-        const clampedOver = Math.max(0.08, Math.min(0.92, shiftedOver));
+        const shiftedOver = baseOverProb - zDelta * 0.42;
+        const clampedOver = Math.max(0.03, Math.min(0.97, shiftedOver));
         return isOver ? clampedOver : (1 - clampedOver);
       },
       calcMultFactor(legs) {
@@ -1074,18 +1079,21 @@
       const logs = getLogsForCard(card);
       if (customLine !== null && Math.abs(curLine - card.baseLine) > 0.01 && logs.length >= 5) {
         const l10 = logs.slice(0, 10);
-        const empOver = (l10.filter(g => g.val > curLine).length + 0.5) / (l10.length + 1);
-        const empUnder = (l10.filter(g => g.val < curLine).length + 0.5) / (l10.length + 1);
+        const empOver = (l10.filter(g => g.val > curLine).length + 0.4) / (l10.length + 0.8);
+        const empUnder = (l10.filter(g => g.val < curLine).length + 0.4) / (l10.length + 0.8);
         const normEmpOver = empOver / (empOver + empUnder);
-        adjOverProb = Math.max(0.08, Math.min(0.92, adjOverProb * 0.65 + normEmpOver * 0.35));
+        adjOverProb = Math.max(0.03, Math.min(0.97, adjOverProb * 0.55 + normEmpOver * 0.45));
         adjUnderProb = 1 - adjOverProb;
       }
 
-      const overEv = MathCore.calcDfsEv(adjOverProb);
-      const underEv = MathCore.calcDfsEv(adjUnderProb);
+      const overEv = MathCore.calcTierAwareEv(adjOverProb, tier, true);
+      const underEv = MathCore.calcTierAwareEv(adjUnderProb, 'STANDARD', false);
+
+      // Only playable sides count as a recommendation; on Goblin/Demon, Over is the only available side on PP
       const leanMore = isSpecialTier ? true : (overEv >= underEv);
       const bestProb = leanMore ? adjOverProb : adjUnderProb;
       const bestEv = leanMore ? overEv : underEv;
+      const isTrashProp = bestEv < 0 || bestProb < (tier === 'DEMON' ? 0.42 : 0.52);
 
       const stats = computeLogAnalytics(logs, curLine, leanMore);
       const env = getGameEnvironment(card);
@@ -1097,17 +1105,18 @@
       else if (spreadAbs >= 9.5) blowoutRisk = 'MOD';
 
       let score = 48;
-      score += Math.max(-18, Math.min(24, bestEv * 3.6));
+      score += Math.max(-35, Math.min(24, bestEv * 3.2));
       const hit10 = stats.l10Pct ?? card.sznHitPct ?? Math.round(bestProb * 100);
       const hit5 = stats.l5Pct ?? hit10;
       if (hit10 >= 80) score += 13;
       else if (hit10 >= 70) score += 8;
+      else if (hit10 <= 20) score -= 22;
       else if (hit10 < 50) score -= 12;
       if (hit5 >= 80) score += 5;
 
       if (stats.l10Median !== null) {
         const medClears = leanMore ? (stats.l10Median > curLine) : (stats.l10Median < curLine);
-        score += medClears ? 5 : -6;
+        score += medClears ? 5 : -8;
       }
 
       if (stats.cvPct !== null) {
@@ -1134,9 +1143,9 @@
         score += dvpDelta;
       }
 
-      const quantScore = Math.max(15, Math.min(99, Math.round(score)));
+      const quantScore = Math.max(5, Math.min(99, Math.round(score)));
       return {
-        curLine, tier, isSpecialTier, leanMore,
+        curLine, tier, isSpecialTier, leanMore, isTrashProp,
         adjOverProb, adjUnderProb, bestProb, bestEv,
         overEv, underEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore
       };
@@ -1412,8 +1421,8 @@
             baseUnderProb: underProb,
             overProb,
             underProb,
-            overEv: MathCore.calcDfsEv(overProb),
-            underEv: MathCore.calcDfsEv(underProb),
+            overEv: MathCore.calcTierAwareEv(overProb, 'STANDARD', true),
+            underEv: MathCore.calcTierAwareEv(underProb, 'STANDARD', false),
             isSample: true,
             note,
             sampleLogs: logs,
@@ -1445,8 +1454,8 @@
           baseUnderProb: underProb,
           overProb,
           underProb,
-          overEv: MathCore.calcDfsEv(overProb),
-          underEv: MathCore.calcDfsEv(underProb),
+          overEv: MathCore.calcTierAwareEv(overProb, 'STANDARD', true),
+          underEv: MathCore.calcTierAwareEv(underProb, 'STANDARD', false),
           isSample: true,
           sampleLogs: logs,
           seasonAvg: avg,
@@ -1509,9 +1518,9 @@
 
     try {
       const saved = JSON.parse(
+        localStorage.getItem('edgepicks_pro_v12') ||
         localStorage.getItem('edgepicks_pro_v11') ||
         localStorage.getItem('edgepicks_pro_v10') ||
-        localStorage.getItem('edgepicks_pro_v9') ||
         '{}'
       );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
@@ -1553,7 +1562,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v11', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v12', JSON.stringify({
           slateVersion: SLATE_VERSION,
           bankroll: state.bankroll,
           cards: state.cards,
@@ -2439,8 +2448,8 @@
           baseUnderProb: dv.underProb,
           overProb: dv.overProb,
           underProb: dv.underProb,
-          overEv: MathCore.calcDfsEv(dv.overProb),
-          underEv: MathCore.calcDfsEv(dv.underProb),
+          overEv: MathCore.calcTierAwareEv(dv.overProb, 'STANDARD', true),
+          underEv: MathCore.calcTierAwareEv(dv.underProb, 'STANDARD', false),
           sharpBookCount: dv.sharpCount,
           bookCount: b.pairs.length,
           sampleLogs: existingMatch?.sampleLogs || null,
@@ -2624,7 +2633,7 @@
     function renderModalLogsAndAnalytics(card, curLine) {
       const evData = evaluatePropResearch(card, curLine);
       const {
-        tier, isSpecialTier, leanMore,
+        tier, isSpecialTier, leanMore, isTrashProp,
         adjOverProb, adjUnderProb, bestProb, bestEv,
         overEv, underEv, stats, env, blowoutRisk, dvp, dvpDelta, quantScore
       } = evData;
@@ -2644,8 +2653,8 @@
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400';
       }
 
-      // Highlight the winning button so it's unmistakable which side to click
-      if (leanMore) {
+      // Only star-highlight a button if it is actually +EV / non-trash!
+      if (!isTrashProp && leanMore) {
         btnMore.className = 'py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-400/30 ring-2 ring-white/50 active:scale-95';
         btnMore.innerHTML = `★ MORE (<span id="pm-btn-more-line">${curLine}</span>)`;
       } else {
@@ -2657,7 +2666,7 @@
         btnLess.disabled = true;
         btnLess.className = 'py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-600 font-black text-[11px] uppercase tracking-wider cursor-not-allowed';
         btnLess.innerHTML = `MORE ONLY (${tier})<span id="pm-btn-less-line" class="hidden">${curLine}</span>`;
-      } else if (!leanMore) {
+      } else if (!isTrashProp && !leanMore) {
         btnLess.disabled = false;
         btnLess.className = 'py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/35 ring-2 ring-white/50 active:scale-95';
         btnLess.innerHTML = `★ LESS (<span id="pm-btn-less-line">${curLine}</span>)`;
@@ -2786,7 +2795,7 @@
       if (isSpecialTier) {
         underEvTag.textContent = 'LOCKED';
         underEvTag.className = 'font-mono text-[10px] font-black text-zinc-500';
-        underDetail.textContent = `${tier} = MORE Only`;
+        underDetail.textContent = `${(adjUnderProb * 100).toFixed(1)}% Win${underL10Str}`;
       } else {
         underEvTag.textContent = `${underEv >= 0 ? '+' : ''}${underEv.toFixed(1)}%`;
         underEvTag.className = `font-mono text-[10px] font-black ${underEv >= 0 ? 'text-purple-300' : 'text-rose-400'}`;
@@ -2802,19 +2811,29 @@
         }`;
       }
       confTag.textContent = `${l10Pct}% L10 HIT`;
+      confTag.className = `px-1.5 py-0.5 rounded text-[9px] font-mono font-black ${
+        l10Pct >= 70 ? 'bg-emerald-500/20 text-emerald-300' :
+        l10Pct >= 50 ? 'bg-amber-500/20 text-amber-300' :
+        'bg-rose-500/20 text-rose-300'
+      }`;
 
       const evEdgeGap = Math.abs(overEv - underEv).toFixed(1);
 
-      if (bestEv < 0 && !isSpecialTier) {
-        // Both sides are -EV at this adjusted line—warn the user while showing the lesser-evil side
-        const leanerSide = leanMore ? `OVER (MORE) ${curLine}` : `UNDER (LESS) ${curLine}`;
-        recBox.className = 'rounded-2xl p-3 border bg-rose-500/10 border-rose-500/40 space-y-2.5';
+      if (isTrashProp) {
+        // NEVER recommend Over or Under on a -EV / low-hit line!
+        recBox.className = 'rounded-2xl p-3 border bg-rose-500/10 border-rose-500/45 space-y-2.5';
         recTitle.className = 'text-sm font-black text-rose-400 mt-1';
-        recTitle.textContent = `AVOID (-EV LINE) • LEAN ${leanerSide}`;
-        recReason.textContent = `Neither side clears 54.3% breakeven at ${curLine} — adjust line for +EV`;
+        recTitle.textContent = `PASS / TRASH LINE — DO NOT BET`;
+        if (tier === 'DEMON') {
+          recReason.textContent = `Under ${curLine} is the ${(adjUnderProb * 100).toFixed(0)}% side (locked on PP) — lower line toward ${card.baseLine} for +EV`;
+        } else if (tier === 'GOBLIN') {
+          recReason.textContent = `Payout cut (-15%) makes Over ${curLine} -EV — move closer to Standard ${card.baseLine}`;
+        } else {
+          recReason.textContent = `Neither Over nor Under clears breakeven at ${curLine} — adjust slider to find +EV`;
+        }
         recEv.className = 'font-mono text-lg font-black text-rose-400';
-        overPill.className = `rounded-xl p-2 bg-zinc-950/90 border ${leanMore ? 'border-rose-500/50' : 'border-zinc-800 opacity-70'}`;
-        underPill.className = `rounded-xl p-2 bg-zinc-950/90 border ${!leanMore ? 'border-rose-500/50' : 'border-zinc-800 opacity-70'}`;
+        overPill.className = 'rounded-xl p-2 bg-zinc-950/90 border border-rose-500/40 opacity-85';
+        underPill.className = 'rounded-xl p-2 bg-zinc-950/90 border border-zinc-800 opacity-75';
       } else if (leanMore) {
         recBox.className = 'rounded-2xl p-3 border bg-emerald-500/10 border-emerald-500/45 space-y-2.5';
         recTitle.className = 'text-sm font-black text-emerald-400 mt-1';
@@ -2822,7 +2841,7 @@
           ? `BETTER OPTION: OVER (MORE) ${curLine} (${tier})`
           : `BETTER OPTION: OVER (MORE) ${curLine}`;
         recReason.textContent = isSpecialTier
-          ? `${tier} lines are MORE-only • ${(adjOverProb * 100).toFixed(1)}% Win Prob`
+          ? `${tier} payout boost makes ${(adjOverProb * 100).toFixed(1)}% Win Prob +EV`
           : `Beats Under by +${evEdgeGap}% EV • Clears 54.3% breakeven`;
         recEv.className = 'font-mono text-lg font-black text-emerald-400';
         overPill.className = 'rounded-xl p-2 bg-emerald-500/15 border border-emerald-400/70';
@@ -2869,10 +2888,11 @@
             ev: evData.bestEv,
             prob: evData.bestProb,
             quantScore: evData.quantScore,
-            blowoutRisk: evData.blowoutRisk
+            blowoutRisk: evData.blowoutRisk,
+            isTrashProp: evData.isTrashProp
           };
         })
-        .filter(x => x.ev > 0 && x.blowoutRisk !== 'HIGH')
+        .filter(x => !x.isTrashProp && x.ev > 0 && x.blowoutRisk !== 'HIGH')
         .sort((a, b) => b.quantScore - a.quantScore || b.ev - a.ev);
 
       if (candidates.length < 2) {
@@ -3046,8 +3066,8 @@
         baseUnderProb: dv.underProb,
         overProb: dv.overProb,
         underProb: dv.underProb,
-        overEv: MathCore.calcDfsEv(dv.overProb),
-        underEv: MathCore.calcDfsEv(dv.underProb),
+        overEv: MathCore.calcTierAwareEv(dv.overProb, 'STANDARD', true),
+        underEv: MathCore.calcTierAwareEv(dv.underProb, 'STANDARD', false),
         isCustom: true,
         isEmpirical: !hasSharpOdds,
         isSample: false
@@ -3068,14 +3088,14 @@
         const overHits = logs.filter(g => g.val > line).length;
         const underHits = logs.filter(g => g.val < line).length;
         const total = logs.length;
-        const empOver = Math.max(0.20, Math.min(0.80, (overHits + 1) / (total + 2)));
-        const empUnder = Math.max(0.20, Math.min(0.80, (underHits + 1) / (total + 2)));
+        const empOver = Math.max(0.10, Math.min(0.90, (overHits + 1) / (total + 2)));
+        const empUnder = Math.max(0.10, Math.min(0.90, (underHits + 1) / (total + 2)));
         card.baseOverProb = empOver;
         card.baseUnderProb = empUnder;
         card.overProb = empOver;
         card.underProb = empUnder;
-        card.overEv = MathCore.calcDfsEv(empOver);
-        card.underEv = MathCore.calcDfsEv(empUnder);
+        card.overEv = MathCore.calcTierAwareEv(empOver, 'STANDARD', true);
+        card.underEv = MathCore.calcTierAwareEv(empUnder, 'STANDARD', false);
         saveState();
       }
       renderBoard();
@@ -3171,8 +3191,8 @@
             cardTeams.includes(home);
           if (!matchesGame) return false;
         }
-        const bestEv = Math.max(c.overEv, c.underEv);
-        if (state.evOnly && bestEv <= 0) return false;
+        const evData = evaluatePropResearch(c);
+        if (state.evOnly && (evData.isTrashProp || evData.bestEv <= 0)) return false;
         if (q) {
           const posStr = resolvePlayerPos(c).toLowerCase();
           if (!c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q) && !c.stat.toLowerCase().includes(q) && posStr !== q) return false;
@@ -3219,7 +3239,7 @@
       grid.innerHTML = filtered.map(card => {
         const sel = state.lineup.find(l => l.cardId === card.id);
         const evData = evalMap.get(card.id);
-        const { tier, isSpecialTier, leanMore, bestEv, bestProb, stats, blowoutRisk, dvp, dvpDelta, quantScore } = evData;
+        const { tier, isSpecialTier, leanMore, isTrashProp, bestEv, bestProb, stats, blowoutRisk, dvp, dvpDelta, quantScore } = evData;
 
         let hitBadge = `${(bestProb * 100).toFixed(0)}% Win`;
         if (stats.l10Pct !== null) {
@@ -3245,7 +3265,9 @@
               <div class="flex items-center gap-1 min-w-0">
                 <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold truncate">${card.team}</span>
                 <span class="px-1 py-0.5 rounded font-mono text-[8px] font-black ${
-                  quantScore >= 82 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-300'
+                  quantScore >= 82 ? 'bg-emerald-500/20 text-emerald-300' :
+                  quantScore >= 60 ? 'bg-zinc-800 text-zinc-300' :
+                  'bg-rose-500/20 text-rose-300'
                 }">Q${quantScore}</span>
                 ${dvpPill}
                 ${blowoutRisk === 'HIGH' ? `<span class="px-1 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[8px] font-black">BLOW</span>` : ''}
@@ -3253,11 +3275,13 @@
                 ${card.isCustom ? `<button onclick="deleteCard('${card.id}', event)" title="Remove custom prop" class="px-1 py-0.5 rounded bg-zinc-900 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-400 font-mono text-[9px] font-bold">✕</button>` : ''}
               </div>
               <span class="shrink-0 px-1.5 py-0.5 rounded font-mono text-[9px] font-black ${
-                leanMore
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
-                  : 'bg-purple-500/20 text-purple-300 border border-purple-500/35'
+                isTrashProp
+                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/35'
+                  : leanMore
+                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
+                    : 'bg-purple-500/20 text-purple-300 border border-purple-500/35'
               }">
-                ${leanMore ? '▲' : '▼'} ${bestEv >= 0 ? `+${bestEv.toFixed(1)}%` : `${bestEv.toFixed(1)}%`}
+                ${isTrashProp ? 'PASS' : (leanMore ? '▲' : '▼')} ${bestEv >= 0 ? `+${bestEv.toFixed(1)}%` : `${bestEv.toFixed(1)}%`}
               </span>
             </div>
 
@@ -3266,7 +3290,7 @@
                 ${getAvatarHtml(card, 'w-12 h-12')}
               </div>
               <div class="text-xs font-extrabold text-white mt-1.5 truncate group-hover:text-purple-300">${card.player}</div>
-              <div class="text-[10px] font-mono font-bold text-emerald-400/90 mt-0.5 truncate">${hitBadge}</div>
+              <div class="text-[10px] font-mono font-bold ${isTrashProp ? 'text-rose-400' : 'text-emerald-400/90'} mt-0.5 truncate">${hitBadge}</div>
             </div>
 
             <div onclick="openPlayerModal('${card.id}')" class="cursor-pointer bg-zinc-950/95 hover:border-purple-500/50 border border-zinc-800/90 rounded-xl py-1.5 px-2 text-center mb-2 transition">
@@ -3283,7 +3307,7 @@
                 class="py-2 rounded-xl font-black text-[11px] tracking-wide transition active:scale-95 ${
                   sel?.pick === 'MORE'
                     ? 'bg-emerald-400 text-zinc-950 shadow-md shadow-emerald-400/30'
-                    : leanMore
+                    : (!isTrashProp && leanMore)
                       ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
                       : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
                 }">
@@ -3295,7 +3319,7 @@
                     ? 'bg-zinc-950 text-zinc-600 border border-zinc-800/70 cursor-not-allowed text-[9px]'
                     : sel?.pick === 'LESS'
                       ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30 active:scale-95'
-                      : !leanMore
+                      : (!isTrashProp && !leanMore)
                         ? 'bg-purple-600/20 text-purple-300 border border-purple-500/40 active:scale-95'
                         : 'bg-zinc-900 text-zinc-400 border border-zinc-800 active:scale-95'
                 }">
@@ -3475,12 +3499,16 @@
       document.getElementById('btn-power-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'power' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'}`;
       document.getElementById('btn-flex-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'flex' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'} ${n < 3 ? 'opacity-40 pointer-events-none' : ''}`;
 
+      const trashLegs = state.lineup.filter(l => l.evPct < 0);
       const blowoutLegs = state.lineup.filter(l => {
         const c = state.cards.find(x => x.id === l.cardId);
         return c && evaluatePropResearch(c).blowoutRisk === 'HIGH';
       });
 
-      if (blowoutLegs.length) {
+      if (trashLegs.length) {
+        auditBox.className = 'rounded-xl p-2.5 text-[11px] bg-rose-500/15 border border-rose-500/40 text-rose-200';
+        auditBox.innerHTML = `<strong>-EV Leg Warning:</strong> ${trashLegs.map(b => `${b.player} (${b.evPct.toFixed(1)}%)`).join(', ')} is -EV at this line. Tap the leg to adjust or swap.`;
+      } else if (blowoutLegs.length) {
         auditBox.className = 'rounded-xl p-2.5 text-[11px] bg-rose-500/15 border border-rose-500/40 text-rose-200';
         auditBox.innerHTML = `<strong>Blowout Risk Alert:</strong> ${blowoutLegs.map(b => b.player).join(', ')} is in a 13.5+ point spread game (4Q benching risk).`;
       } else if (n >= 3 && state.lineup[2].evPct < 3.5) {
@@ -3753,72 +3781,69 @@
       feed.appendChild(aDiv);
       feed.scrollTop = feed.scrollHeight;
 
-      const activeSportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
-      const activeBoardCards = state.cards
-        .filter(c => c.sport === activeSportLabel)
-        .map(c => ({ card: c, evData: evaluatePropResearch(c) }))
-        .sort((a, b) => b.evData.quantScore - a.evData.quantScore)
-        .slice(0, 35);
+      const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
+      const topBoard = state.cards
+        .filter(c => c.sport === sportLabel)
+        .map(c => ({ c, ev: evaluatePropResearch(c) }))
+        .filter(x => !x.ev.isTrashProp)
+        .sort((a, b) => b.ev.quantScore - a.ev.quantScore)
+        .slice(0, 22)
+        .map(x => {
+          const side = x.ev.leanMore ? 'MORE' : 'LESS';
+          const medStr = x.ev.stats.l10Median !== null ? ` | L10:${x.ev.stats.l10Pct}% Med:${x.ev.stats.l10Median} CV:${x.ev.stats.cvPct}%` : '';
+          const envStr = x.ev.env ? ` | ${x.ev.env.spreadLabel} O/U ${x.ev.env.total}` : '';
+          const dvpStr = x.ev.dvp ? ` | DvP:${x.ev.dvp.opp} ${x.ev.dvp.pos}#${x.ev.dvp.rank}` : '';
+          const noteStr = x.c.note ? ` | Note:${x.c.note}` : '';
+          return `${x.c.player} (${x.c.team}) ${side} ${x.c.line} ${x.c.stat} [Q:${x.ev.quantScore} | +${x.ev.bestEv.toFixed(1)}% EV${medStr}${dvpStr}${envStr}${noteStr}]`;
+        })
+        .join('\n');
 
-      const boardCtx = activeBoardCards.map(({ card: c, evData: ev }) => {
-        const lean = ev.isSpecialTier ? `${ev.tier} MORE ONLY` : (ev.leanMore ? 'MORE' : 'LESS');
-        const st = ev.stats;
-        const dvpTxt = ev.dvp ? `DvP:vs ${ev.dvp.opp} ${ev.dvp.pos} #${ev.dvp.rank}/30 (${ev.dvp.tier})` : 'DvP:N/A';
-        const envTxt = ev.env ? `${ev.env.spreadLabel} O/U ${ev.env.total} (Blowout:${ev.blowoutRisk})` : 'Env:N/A';
-        return `[Q:${ev.quantScore}] ${c.player} (${c.team}) ${lean} ${c.line} ${c.stat} | Win ${(ev.bestProb*100).toFixed(1)}% (EV ${ev.bestEv >= 0 ? '+' : ''}${ev.bestEv.toFixed(1)}%) | ${dvpTxt} | L5:${st.l5Pct ?? '--'}% L10:${st.l10Pct ?? '--'}% L20:${st.l20Pct ?? '--'}% | Med:${st.l10Median ?? '--'} Avg:${st.l10Avg ?? '--'} CV:${st.cvPct ?? '--'}% | ${envTxt}${c.note ? ` | Note: ${c.note}` : ''}`;
-      }).join('\n') || `NO ${activeSportLabel} PROPS LOADED.`;
+      const sysPrompt = `You are EdgePicks Pro's 6-Gate Institutional Quantitative Sports Research Auditor (2026-27 Season).
+Bankroll: $${state.bankroll.toFixed(2)} ($1.00 min entry).
+HARD GATES:
+1. Cross-team parlay enforcement ONLY (zero same-team legs).
+2. Default to 2-leg Power Play (54.34% breakeven per leg). Only add a 3rd leg if its EV exceeds +3.5%.
+3. Flag any prop with EV < 0% or hit rate < 50% as PASS / DO NOT BET.
+4. Check Opponent Defense vs. Position (DvP Rank #1=toughest, #30=softest), L5/L10/L20 hit rates, Median vs. Mean outlier risk, CV% consistency, and Blowout spread risk (>=13.5 pts).
+5. Never invent stats or injuries not in the context below. Tag unverified data [UNVERIFIED].
 
-      const lineupCtx = state.lineup.map(l => {
-        const c = state.cards.find(x => x.id === l.cardId);
-        const ev = c ? evaluatePropResearch(c) : null;
-        const dvpStr = ev?.dvp ? `, DvP:${ev.dvp.pos}#${ev.dvp.rank}(${ev.dvp.tier})` : '';
-        return `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} | Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%${ev ? `, Q:${ev.quantScore}${dvpStr}, Blowout:${ev.blowoutRisk}, Med:${ev.stats.l10Median}` : ''}`;
-      }).join('\n') || 'EMPTY.';
+ACTIVE LINEUP:
+${state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (${l.evPct.toFixed(1)}% EV)`).join('; ') || 'Empty'}
 
-      const recentSlipsCtx = state.entries.slice(0, 5).map(ent => `${ent.status.toUpperCase()} ${ent.title}: ${ent.legs.map(lg => `${lg.player} ${lg.pick} ${lg.line} ${lg.stat} (${lg.grade})`).join(', ')}`).join('\n') || 'NONE.';
-
-      const sys = `You are EdgePicks AI, an institutional PrizePicks +EV quant auditor. Active Sport: ${activeSportLabel} (Tue Dec 29, 2026). Bankroll: $${state.bankroll.toFixed(2)}.
-ENFORCE THIS 6-GATE QUANTITATIVE AUDIT PROTOCOL ON EVERY RESPONSE:
-- Gate 1 (Sharp Edge): Require Power De-Vigged win probability above PrizePicks' 54.34% breakeven threshold (+EV). Note that Goblins and Demons are MORE-only.
-- Gate 2 (Multi-Window Hit Rate & DvP Matchup): Prioritize props hitting 70-90%+ across L5, L10, and L20 windows AND facing soft Defense vs. Position matchups (Rank #20-#30 out of 30, where #30 is softest and #1 is toughest). Flag MORE plays facing #1-#6 lockdown DvP defenses.
-- Gate 3 (Outlier & Volatility Filter): Compare L10 Median vs. Line and check CV% (Coefficient of Variation). Flag props where Mean clears the line due to one spike game but Median misses, or where CV% >= 40%.
-- Gate 4 (Game Script & Injury Vacuum): Flag spreads >= 9.5 (moderate blowout) or >= 13.5 (high 4Q benching trap) and injury/GTD status.
-- Gate 5 (Slip Structure & Cross-Team): Strictly enforce cross-team legs (never two players from the same team). Default to 2-leg Power Play ($1.00 unit on a $5.50 bankroll); only add a 3rd leg if it clears +3.5% EV and Q-Score >= 82.
-- Gate 6 (Anti-Hallucination & Trap Alert): Cite ONLY numbers from the board data below; tag missing data [UNVERIFIED] and list specific trap props to avoid.
-
-TOP QUANT ${activeSportLabel} BOARD (2026-27 DvP + LOGS):
-${boardCtx}
-
-ACTIVE SLIP:
-${lineupCtx}
-
-RECENT SLIPS:
-${recentSlipsCtx}`;
+TOP ${sportLabel} BOARD PROPS:
+${topBoard || 'No props loaded'}`;
 
       try {
         if (state.keys.groq) {
-          const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.keys.groq}` },
-            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.25 })
+            body: JSON.stringify({
+              model: 'openai/gpt-oss-120b',
+              messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: q }],
+              temperature: 0.2
+            })
           });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d.error?.message || 'Groq error');
-          aDiv.textContent = d.choices[0].message.content;
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Groq API Error');
+          aDiv.textContent = data.choices?.[0]?.message?.content || 'No response.';
         } else if (state.keys.gemini) {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: q }] }]
+            })
           });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d.error?.message || 'Gemini error');
-          aDiv.textContent = d.candidates[0].content.parts[0].text;
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Gemini API Error');
+          aDiv.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
         } else {
-          aDiv.textContent = 'Add your free Groq API key (console.groq.com) or Gemini key in Settings (⚙) to run the live 6-Gate DvP Audit.';
+          aDiv.textContent = 'Add your free Groq API key (openai/gpt-oss-120b) or Gemini key in Settings (gear icon) to enable live 6-Gate AI audits.';
         }
       } catch (err) {
-        aDiv.textContent = `AI Error: ${err.message}`;
+        aDiv.textContent = `Error: ${err.message}`;
       }
       feed.scrollTop = feed.scrollHeight;
     }
@@ -3827,17 +3852,17 @@ ${recentSlipsCtx}`;
       const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       t.classList.remove('opacity-0');
-      clearTimeout(window._toastT);
-      window._toastT = setTimeout(() => t.classList.add('opacity-0'), 2600);
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.add('opacity-0'), 2600);
     }
 
     // ==================== BOOT ====================
-    updateNotifBell();
     renderSportStrip();
     renderStatStrip();
     renderLiveGamesStrip();
     renderBoard();
     renderDrawer();
+    updateNotifBell();
     checkLiveGrades(false);
     fetchEspnScoreboardForSport(state.sport);
   </script>
