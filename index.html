@@ -36,7 +36,6 @@
       padding-bottom: calc(9.2rem + var(--sab));
     }
 
-    /* Prevent iOS Safari input auto-zoom */
     input, select, textarea {
       font-size: 16px !important;
     }
@@ -126,7 +125,7 @@
               <span class="text-emerald-400">$<span id="hdr-bankroll">5.50</span></span>
             </button>
             <span class="text-zinc-600">•</span>
-            <span id="auto-timer-label" class="text-[10px] text-purple-300">Sync 60s</span>
+            <span id="auto-timer-label" class="text-[10px] text-purple-300">ESPN 60s</span>
           </div>
         </div>
       </div>
@@ -185,14 +184,14 @@
       <!-- Quick Action Bar: Search + +EV Filter + Auto-Build 2-Pick + Slips -->
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1">
-          <input id="board-search" type="text" placeholder="Search player..." oninput="renderBoard()"
+          <input id="board-search" type="text" placeholder="Search player or team..." oninput="renderBoard()"
             class="w-full bg-[#151520] border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-1.5 text-white placeholder-zinc-500 outline-none" />
         </div>
         <button id="btn-ev-only" onclick="toggleEvOnly()"
           class="px-2.5 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition">
           +EV
         </button>
-        <button onclick="autoBuildOptimalSlip()" title="Auto-Build Best 2-Leg Cross-Team Slip"
+        <button onclick="autoBuildOptimalSlip()" title="Auto-Build Best +EV Cross-Team 2-Pick Slip"
           class="px-2.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/45 text-[11px] font-extrabold text-purple-300 transition active:scale-95">
           ⚡ 2-Pick
         </button>
@@ -203,7 +202,7 @@
         </button>
       </div>
 
-      <!-- Sample Slate Notice Banner (Visible until user syncs live Odds API) -->
+      <!-- Sample Slate Notice Banner -->
       <div id="sample-notice" class="hidden bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
         <span class="text-zinc-400">Showing <strong class="text-purple-300">Featured Slate</strong> • Add Odds API key in Settings for live lines</span>
         <button onclick="switchView('setup')" class="text-emerald-400 font-extrabold underline shrink-0 ml-2">Connect</button>
@@ -249,11 +248,14 @@
       </div>
 
       <div class="pp-card rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-black text-white">Live Data, Auto-Sync & Alerts</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-white">Live Data, Auto-Sync & Alerts</h2>
+          <span id="odds-quota-status" class="text-[10px] font-mono text-emerald-400">Quota-Safe Mode</span>
+        </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[10px] font-bold text-zinc-400 mb-1">Auto-Refresh Rate</label>
+            <label class="block text-[10px] font-bold text-zinc-400 mb-1">ESPN Box-Score Timer</label>
             <select id="cfg-interval" onchange="updateSyncInterval()"
               class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-bold text-white outline-none">
               <option value="60">Every 60 Seconds</option>
@@ -271,9 +273,10 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold text-purple-300 mb-1">The Odds API v4 Key (Live Sportsbook Props)</label>
+          <label class="block text-[11px] font-bold text-purple-300 mb-1">The Odds API v4 Key (Manual Sync Only)</label>
           <input id="key-odds" type="password" placeholder="Paste 32-char key from the-odds-api.com..."
             class="w-full bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-2 font-mono text-white outline-none" />
+          <p class="text-[10px] text-zinc-500 mt-1">Only uses requests when you tap <strong>Sync</strong> so your monthly quota never drains in the background.</p>
         </div>
 
         <div>
@@ -351,7 +354,6 @@
             <button onclick="resetModalLine()" class="text-[11px] text-zinc-400 underline">Reset (<span id="pm-base-label">0</span>)</button>
           </div>
 
-          <!-- Goblin / Base / Demon Quick Chips -->
           <div class="grid grid-cols-3 gap-1.5">
             <button onclick="setPresetLine('goblin')" class="py-1.5 px-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 text-[10px] font-black text-emerald-400">
               🟢 Goblin (<span id="pm-goblin-val">0</span>)
@@ -364,7 +366,6 @@
             </button>
           </div>
 
-          <!-- Fine Stepper + Slider -->
           <div class="flex items-center justify-between gap-2">
             <button onclick="adjustModalLine(-0.5)" class="w-12 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-base font-black text-white active:scale-95">-0.5</button>
             <div class="flex-1 text-center bg-[#14141f] border border-purple-500/40 rounded-xl py-1">
@@ -377,7 +378,6 @@
 
           <input id="pm-line-slider" type="range" step="0.5" oninput="onModalSliderMoved()" class="w-full" />
 
-          <!-- L5 / L10 / L20 / Season Hit Rate Strip -->
           <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
             <div class="bg-[#14141f] rounded-xl p-2 border border-zinc-800/80">
               <div class="text-[9px] text-zinc-400 font-bold">L5 HIT</div>
@@ -466,6 +466,11 @@
             <option>3PT Made</option>
             <option>Pass Yds</option>
             <option>Rush Yds</option>
+            <option>Rec Yds</option>
+            <option>Receptions</option>
+            <option>Hits</option>
+            <option>Total Bases</option>
+            <option>Strikeouts</option>
           </select>
         </div>
         <div>
@@ -556,9 +561,9 @@
             class="p-2.5 rounded-xl border text-left transition bg-zinc-900 border-zinc-800">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-white">Flex Play</span>
-              <span id="flex-mult-label" class="font-mono text-xs font-black text-purple-300">2.25x</span>
+              <span id="flex-mult-label" class="font-mono text-xs font-black text-purple-300">3x</span>
             </div>
-            <div class="text-[10px] text-zinc-400 mt-0.5">Win even if 1 misses (3+)</div>
+            <div id="flex-sub-label" class="text-[10px] text-zinc-400 mt-0.5">Win even if 1-2 miss (3+)</div>
           </button>
         </div>
 
@@ -610,7 +615,17 @@
       } catch (e) {}
     })();
 
-    // ==================== QUANT MATH ENGINE ====================
+    // ==================== QUANT MATH ENGINE & 2026 PRIZEPICKS PAYOUT TABLES ====================
+    const PP_PAYOUTS = {
+      power: { 2: 3, 3: 6, 4: 10, 5: 20, 6: 37.5 },
+      flex: {
+        3: { 3: 3, 2: 1 },
+        4: { 4: 6, 3: 1.5 },
+        5: { 5: 10, 4: 2, 3: 0.4 },
+        6: { 6: 25, 5: 2, 4: 0.4 }
+      }
+    };
+
     const MathCore = {
       americanToImplied(odds) {
         const o = Number(odds);
@@ -635,223 +650,173 @@
         const dec = this.americanToDecimal(impliedPrice);
         return ((trueProb * dec) - 1) * 100;
       },
-      shiftProbability(baseProb, baseLine, newLine, isOver) {
+      shiftProbability(baseOverProb, baseLine, newLine, isOver) {
         const diff = newLine - baseLine;
         const stepImpact = 0.042;
-        const shifted = isOver ? (baseProb - diff * stepImpact) : (baseProb + diff * stepImpact);
-        return Math.max(0.08, Math.min(0.92, shifted));
+        const shiftedOver = baseOverProb - diff * stepImpact;
+        const clampedOver = Math.max(0.08, Math.min(0.92, shiftedOver));
+        return isOver ? clampedOver : (1 - clampedOver);
       },
       getLineTier(baseLine, currentLine) {
         const diff = currentLine - baseLine;
         if (diff <= -1.5) return 'GOBLIN';
         if (diff >= 1.5) return 'DEMON';
         return 'STANDARD';
+      },
+      calcMultFactor(legs) {
+        let factor = 1.0;
+        legs.forEach(l => {
+          const tier = this.getLineTier(l.baseLine ?? l.line, l.line);
+          if (tier === 'GOBLIN') factor *= 0.85;
+          if (tier === 'DEMON') factor *= 1.35;
+        });
+        return factor;
       }
     };
 
-    // ==================== FEATURED SLATE (IMMEDIATE OUT-OF-THE-BOX EXPERIENCE) ====================
+    // ==================== TEAM NAME TO ABBREVIATION MAP ====================
+    const TEAM_ABBR_MAP = {
+      'atlanta hawks': 'ATL', 'boston celtics': 'BOS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
+      'chicago bulls': 'CHI', 'cleveland cavaliers': 'CLE', 'dallas mavericks': 'DAL', 'denver nuggets': 'DEN',
+      'detroit pistons': 'DET', 'golden state warriors': 'GSW', 'houston rockets': 'HOU', 'indiana pacers': 'IND',
+      'los angeles clippers': 'LAC', 'la clippers': 'LAC', 'los angeles lakers': 'LAL', 'la lakers': 'LAL',
+      'memphis grizzlies': 'MEM', 'miami heat': 'MIA', 'milwaukee bucks': 'MIL', 'minnesota timberwolves': 'MIN',
+      'new orleans pelicans': 'NOP', 'new york knicks': 'NYK', 'oklahoma city thunder': 'OKC', 'orlando magic': 'ORL',
+      'philadelphia 76ers': 'PHI', 'phoenix suns': 'PHX', 'portland trail blazers': 'POR', 'sacramento kings': 'SAC',
+      'san antonio spurs': 'SAS', 'toronto raptors': 'TOR', 'utah jazz': 'UTA', 'washington wizards': 'WAS',
+      'arizona cardinals': 'ARI', 'atlanta falcons': 'ATL', 'baltimore ravens': 'BAL', 'buffalo bills': 'BUF',
+      'carolina panthers': 'CAR', 'chicago bears': 'CHI', 'cincinnati bengals': 'CIN', 'cleveland browns': 'CLE',
+      'dallas cowboys': 'DAL', 'denver broncos': 'DEN', 'detroit lions': 'DET', 'green bay packers': 'GB',
+      'houston texans': 'HOU', 'indianapolis colts': 'IND', 'jacksonville jaguars': 'JAX', 'kansas city chiefs': 'KC',
+      'las vegas raiders': 'LV', 'los angeles chargers': 'LAC', 'los angeles rams': 'LAR', 'miami dolphins': 'MIA',
+      'minnesota vikings': 'MIN', 'new england patriots': 'NE', 'new orleans saints': 'NO', 'new york giants': 'NYG',
+      'new york jets': 'NYJ', 'philadelphia eagles': 'PHI', 'pittsburgh steelers': 'PIT', 'san francisco 49ers': 'SF',
+      'seattle seahawks': 'SEA', 'tampa bay buccaneers': 'TB', 'tennessee titans': 'TEN', 'washington commanders': 'WAS'
+    };
+
+    function abbreviateTeam(name) {
+      if (!name) return 'TM';
+      const clean = name.trim().toLowerCase();
+      if (TEAM_ABBR_MAP[clean]) return TEAM_ABBR_MAP[clean];
+      const parts = name.trim().split(' ');
+      return parts[parts.length - 1].slice(0, 3).toUpperCase();
+    }
+
+    // ==================== FEATURED SLATE ====================
     const FEATURED_SLATE = [
       {
-        id: 'feat-1',
-        sport: 'NBA',
-        espnId: '3945274',
-        player: 'Luka Doncic',
-        team: 'DAL',
-        matchup: 'DAL @ PHX • Tonight',
-        stat: 'Points',
-        baseLine: 28.5,
-        line: 28.5,
-        overProb: 0.594,
-        underProb: 0.406,
-        overEv: 9.3,
-        underEv: -25.3,
-        isSample: true,
+        id: 'feat-1', sport: 'NBA', espnId: '3945274', player: 'Luka Doncic', team: 'DAL',
+        matchup: 'DAL @ PHX • Tonight', stat: 'Points', baseLine: 28.5, line: 28.5,
+        baseOverProb: 0.594, baseUnderProb: 0.406, overProb: 0.594, underProb: 0.406,
+        overEv: 9.3, underEv: -25.3, isSample: true,
         sampleLogs: [
           { opp: 'vs LAC', val: 34 }, { opp: '@ MIN', val: 31 }, { opp: 'vs DEN', val: 29 },
           { opp: '@ OKC', val: 26 }, { opp: 'vs LAL', val: 35 }, { opp: '@ GSW', val: 32 },
           { opp: 'vs HOU', val: 30 }, { opp: '@ SAC', val: 27 }, { opp: 'vs SAS', val: 33 },
           { opp: '@ MEM', val: 31 }
         ],
-        seasonAvg: 30.8,
-        sznHitPct: 82
+        seasonAvg: 30.8, sznHitPct: 82
       },
       {
-        id: 'feat-2',
-        sport: 'NBA',
-        espnId: '4278073',
-        player: 'Shai Gilgeous-Alexander',
-        team: 'OKC',
-        matchup: 'OKC vs DEN • Tonight',
-        stat: 'Points',
-        baseLine: 31.5,
-        line: 31.5,
-        overProb: 0.582,
-        underProb: 0.418,
-        overEv: 7.1,
-        underEv: -23.1,
-        isSample: true,
+        id: 'feat-2', sport: 'NBA', espnId: '4278073', player: 'Shai Gilgeous-Alexander', team: 'OKC',
+        matchup: 'OKC vs DEN • Tonight', stat: 'Points', baseLine: 31.5, line: 31.5,
+        baseOverProb: 0.582, baseUnderProb: 0.418, overProb: 0.582, underProb: 0.418,
+        overEv: 7.1, underEv: -23.1, isSample: true,
         sampleLogs: [
           { opp: 'vs BOS', val: 33 }, { opp: '@ CLE', val: 35 }, { opp: 'vs NYK', val: 32 },
           { opp: '@ MIL', val: 30 }, { opp: 'vs DAL', val: 34 }, { opp: '@ HOU', val: 32 },
           { opp: 'vs NOP', val: 29 }, { opp: '@ PHX', val: 36 }, { opp: 'vs SAC', val: 33 },
           { opp: '@ LAL', val: 34 }
         ],
-        seasonAvg: 32.6,
-        sznHitPct: 80
+        seasonAvg: 32.6, sznHitPct: 80
       },
       {
-        id: 'feat-3',
-        sport: 'NBA',
-        espnId: '3112335',
-        player: 'Nikola Jokic',
-        team: 'DEN',
-        matchup: 'DEN @ OKC • Tonight',
-        stat: 'PRA',
-        baseLine: 48.5,
-        line: 48.5,
-        overProb: 0.588,
-        underProb: 0.412,
-        overEv: 8.2,
-        underEv: -24.2,
-        isSample: true,
+        id: 'feat-3', sport: 'NBA', espnId: '3112335', player: 'Nikola Jokic', team: 'DEN',
+        matchup: 'DEN @ OKC • Tonight', stat: 'PRA', baseLine: 48.5, line: 48.5,
+        baseOverProb: 0.588, baseUnderProb: 0.412, overProb: 0.588, underProb: 0.412,
+        overEv: 8.2, underEv: -24.2, isSample: true,
         sampleLogs: [
           { opp: 'vs LAL', val: 54 }, { opp: '@ PHX', val: 51 }, { opp: 'vs MIN', val: 49 },
           { opp: '@ DAL', val: 46 }, { opp: 'vs GSW', val: 55 }, { opp: '@ LAC', val: 52 },
           { opp: 'vs POR', val: 50 }, { opp: '@ UTA', val: 47 }, { opp: 'vs SAS', val: 53 },
           { opp: '@ HOU', val: 51 }
         ],
-        seasonAvg: 50.8,
-        sznHitPct: 85
+        seasonAvg: 50.8, sznHitPct: 85
       },
       {
-        id: 'feat-4',
-        sport: 'NBA',
-        espnId: '4432166',
-        player: 'Anthony Edwards',
-        team: 'MIN',
-        matchup: 'MIN vs BOS • Tonight',
-        stat: '3PT Made',
-        baseLine: 3.5,
-        line: 3.5,
-        overProb: 0.576,
-        underProb: 0.424,
-        overEv: 6.0,
-        underEv: -21.9,
-        isSample: true,
+        id: 'feat-4', sport: 'NBA', espnId: '4432166', player: 'Anthony Edwards', team: 'MIN',
+        matchup: 'MIN vs BOS • Tonight', stat: '3PT Made', baseLine: 3.5, line: 3.5,
+        baseOverProb: 0.576, baseUnderProb: 0.424, overProb: 0.576, underProb: 0.424,
+        overEv: 6.0, underEv: -21.9, isSample: true,
         sampleLogs: [
           { opp: '@ DEN', val: 4 }, { opp: 'vs DAL', val: 5 }, { opp: '@ GSW', val: 4 },
           { opp: 'vs MEM', val: 2 }, { opp: '@ LAL', val: 4 }, { opp: 'vs PHX', val: 5 },
           { opp: '@ SAC', val: 4 }, { opp: 'vs OKC', val: 3 }, { opp: '@ HOU', val: 4 },
           { opp: 'vs NOP', val: 6 }
         ],
-        seasonAvg: 4.1,
-        sznHitPct: 78
+        seasonAvg: 4.1, sznHitPct: 78
       },
       {
-        id: 'feat-5',
-        sport: 'NBA',
-        espnId: '3136193',
-        player: 'Devin Booker',
-        team: 'PHX',
-        matchup: 'PHX vs DAL • Tonight',
-        stat: 'Assists',
-        baseLine: 6.5,
-        line: 6.5,
-        overProb: 0.569,
-        underProb: 0.431,
-        overEv: 4.7,
-        underEv: -20.7,
-        isSample: true,
+        id: 'feat-5', sport: 'NBA', espnId: '3136193', player: 'Devin Booker', team: 'PHX',
+        matchup: 'PHX vs DAL • Tonight', stat: 'Assists', baseLine: 6.5, line: 6.5,
+        baseOverProb: 0.569, baseUnderProb: 0.431, overProb: 0.569, underProb: 0.431,
+        overEv: 4.7, underEv: -20.7, isSample: true,
         sampleLogs: [
           { opp: '@ LAL', val: 8 }, { opp: 'vs DEN', val: 7 }, { opp: '@ GSW', val: 9 },
           { opp: 'vs SAC', val: 5 }, { opp: '@ LAC', val: 7 }, { opp: 'vs OKC', val: 8 },
           { opp: '@ HOU', val: 6 }, { opp: 'vs MEM', val: 7 }, { opp: '@ MIN', val: 8 },
           { opp: 'vs NOP', val: 7 }
         ],
-        seasonAvg: 7.2,
-        sznHitPct: 76
+        seasonAvg: 7.2, sznHitPct: 76
       },
       {
-        id: 'feat-6',
-        sport: 'NBA',
-        espnId: '4065648',
-        player: 'Jayson Tatum',
-        team: 'BOS',
-        matchup: 'BOS @ MIN • Tonight',
-        stat: 'Rebounds',
-        baseLine: 8.5,
-        line: 8.5,
-        overProb: 0.422,
-        underProb: 0.578,
-        overEv: -22.3,
-        underEv: 6.4,
-        isSample: true,
+        id: 'feat-6', sport: 'NBA', espnId: '4065648', player: 'Jayson Tatum', team: 'BOS',
+        matchup: 'BOS @ MIN • Tonight', stat: 'Rebounds', baseLine: 8.5, line: 8.5,
+        baseOverProb: 0.422, baseUnderProb: 0.578, overProb: 0.422, underProb: 0.578,
+        overEv: -22.3, underEv: 6.4, isSample: true,
         sampleLogs: [
           { opp: 'vs NYK', val: 7 }, { opp: '@ MIL', val: 8 }, { opp: 'vs PHI', val: 6 },
           { opp: '@ CLE', val: 9 }, { opp: 'vs MIA', val: 7 }, { opp: '@ IND', val: 8 },
           { opp: 'vs ORL', val: 7 }, { opp: '@ ATL', val: 10 }, { opp: 'vs CHI', val: 6 },
           { opp: '@ TOR', val: 8 }
         ],
-        seasonAvg: 7.6,
-        sznHitPct: 80
+        seasonAvg: 7.6, sznHitPct: 80
       },
       {
-        id: 'feat-nfl-1',
-        sport: 'NFL',
-        espnId: '3139477',
-        player: 'Patrick Mahomes',
-        team: 'KC',
-        matchup: 'KC @ BUF • Sun',
-        stat: 'Pass Yds',
-        baseLine: 264.5,
-        line: 264.5,
-        overProb: 0.579,
-        underProb: 0.421,
-        overEv: 6.5,
-        underEv: -22.5,
-        isSample: true,
+        id: 'feat-nfl-1', sport: 'NFL', espnId: '3139477', player: 'Patrick Mahomes', team: 'KC',
+        matchup: 'KC @ BUF • Sun', stat: 'Pass Yds', baseLine: 264.5, line: 264.5,
+        baseOverProb: 0.579, baseUnderProb: 0.421, overProb: 0.579, underProb: 0.421,
+        overEv: 6.5, underEv: -22.5, isSample: true,
         sampleLogs: [
           { opp: 'vs LV', val: 292 }, { opp: '@ LAC', val: 278 }, { opp: 'vs DEN', val: 266 },
           { opp: '@ SF', val: 241 }, { opp: 'vs NO', val: 310 }, { opp: '@ ATL', val: 274 },
           { opp: 'vs CIN', val: 269 }, { opp: '@ BAL', val: 291 }, { opp: 'vs HOU', val: 255 },
           { opp: '@ PIT', val: 284 }
         ],
-        seasonAvg: 276.0,
-        sznHitPct: 80
+        seasonAvg: 276.0, sznHitPct: 80
       },
       {
-        id: 'feat-nfl-2',
-        sport: 'NFL',
-        espnId: '3918298',
-        player: 'Josh Allen',
-        team: 'BUF',
-        matchup: 'BUF vs KC • Sun',
-        stat: 'Rush Yds',
-        baseLine: 42.5,
-        line: 42.5,
-        overProb: 0.585,
-        underProb: 0.415,
-        overEv: 7.6,
-        underEv: -23.6,
-        isSample: true,
+        id: 'feat-nfl-2', sport: 'NFL', espnId: '3918298', player: 'Josh Allen', team: 'BUF',
+        matchup: 'BUF vs KC • Sun', stat: 'Rush Yds', baseLine: 42.5, line: 42.5,
+        baseOverProb: 0.585, baseUnderProb: 0.415, overProb: 0.585, underProb: 0.415,
+        overEv: 7.6, underEv: -23.6, isSample: true,
         sampleLogs: [
           { opp: '@ DET', val: 68 }, { opp: '@ LAR', val: 82 }, { opp: 'vs SF', val: 44 },
           { opp: 'vs KC', val: 55 }, { opp: '@ IND', val: 50 }, { opp: 'vs MIA', val: 38 },
           { opp: '@ SEA', val: 46 }, { opp: 'vs TEN', val: 49 }, { opp: '@ NYJ', val: 35 },
           { opp: '@ HOU', val: 54 }
         ],
-        seasonAvg: 52.1,
-        sznHitPct: 80
+        seasonAvg: 52.1, sznHitPct: 80
       }
     ];
 
     const SPORTS = [
-      { label: 'NBA', key: 'basketball_nba', espn: 'basketball/nba', espnHeadshot: 'nba', markets: 'player_points,player_rebounds,player_assists,player_points_rebounds_assists,player_threes' },
-      { label: 'NFL', key: 'americanfootball_nfl', espn: 'football/nfl', espnHeadshot: 'nfl', markets: 'player_pass_yds,player_rush_yds,player_reception_yds,player_receptions' },
-      { label: 'CBB', key: 'basketball_ncaab', espn: 'basketball/mens-college-basketball', espnHeadshot: 'mens-college-basketball', markets: 'player_points,player_rebounds,player_assists' },
-      { label: 'CFB', key: 'americanfootball_ncaaf', espn: 'football/college-football', espnHeadshot: 'college-football', markets: 'player_pass_yds,player_rush_yds' },
-      { label: 'WNBA', key: 'basketball_wnba', espn: 'basketball/wnba', espnHeadshot: 'wnba', markets: 'player_points,player_rebounds,player_assists' },
-      { label: 'MLB', key: 'baseball_mlb', espn: 'baseball/mlb', espnHeadshot: 'mlb', markets: 'batter_hits,batter_total_bases,pitcher_strikeouts' }
+      { label: 'NBA', key: 'basketball_nba', espn: 'basketball/nba', leagueSlug: 'nba', espnHeadshot: 'nba', markets: 'player_points,player_rebounds,player_assists,player_points_rebounds_assists,player_threes' },
+      { label: 'NFL', key: 'americanfootball_nfl', espn: 'football/nfl', leagueSlug: 'nfl', espnHeadshot: 'nfl', markets: 'player_pass_yds,player_rush_yds,player_reception_yds,player_receptions' },
+      { label: 'CBB', key: 'basketball_ncaab', espn: 'basketball/mens-college-basketball', leagueSlug: 'mens-college-basketball', espnHeadshot: 'mens-college-basketball', markets: 'player_points,player_rebounds,player_assists' },
+      { label: 'CFB', key: 'americanfootball_ncaaf', espn: 'football/college-football', leagueSlug: 'college-football', espnHeadshot: 'college-football', markets: 'player_pass_yds,player_rush_yds' },
+      { label: 'WNBA', key: 'basketball_wnba', espn: 'basketball/wnba', leagueSlug: 'wnba', espnHeadshot: 'wnba', markets: 'player_points,player_rebounds,player_assists' },
+      { label: 'MLB', key: 'baseball_mlb', espn: 'baseball/mlb', leagueSlug: 'mlb', espnHeadshot: 'mlb', markets: 'batter_hits,batter_total_bases,pitcher_strikeouts' }
     ];
 
     const STAT_LABELS = {
@@ -882,18 +847,26 @@
       syncSeconds: 60,
       notifiedIds: [],
       espnCache: {},
+      lastOddsSync: null,
       keys: { odds: '', groq: '', gemini: '' }
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem('edgepicks_pro_v3') || '{}');
+      const saved = JSON.parse(localStorage.getItem('edgepicks_pro_v4') || localStorage.getItem('edgepicks_pro_v3') || '{}');
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
-      if (Array.isArray(saved.cards) && saved.cards.length) state.cards = saved.cards;
+      if (Array.isArray(saved.cards) && saved.cards.length) {
+        state.cards = saved.cards.map(c => ({
+          ...c,
+          baseOverProb: typeof c.baseOverProb === 'number' ? c.baseOverProb : c.overProb,
+          baseUnderProb: typeof c.baseUnderProb === 'number' ? c.baseUnderProb : c.underProb
+        }));
+      }
       if (Array.isArray(saved.lineup)) state.lineup = saved.lineup;
       if (Array.isArray(saved.entries)) state.entries = saved.entries;
       if (typeof saved.syncSeconds === 'number') state.syncSeconds = saved.syncSeconds;
       if (Array.isArray(saved.notifiedIds)) state.notifiedIds = saved.notifiedIds;
       if (saved.espnCache) state.espnCache = saved.espnCache;
+      if (saved.lastOddsSync) state.lastOddsSync = saved.lastOddsSync;
       if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
     } catch (e) {}
 
@@ -903,7 +876,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v3', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v4', JSON.stringify({
           bankroll: state.bankroll,
           cards: state.cards,
           lineup: state.lineup,
@@ -911,6 +884,7 @@
           syncSeconds: state.syncSeconds,
           notifiedIds: state.notifiedIds.slice(-100),
           espnCache: state.espnCache,
+          lastOddsSync: state.lastOddsSync,
           keys: state.keys
         }));
       } catch (e) {}
@@ -930,7 +904,8 @@
     // ==================== PLAYER HEADSHOT HELPER ====================
     function getAvatarHtml(card, sizeClass = 'w-12 h-12') {
       const initials = card.player.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      const espnInfo = state.espnCache[card.player.toLowerCase()];
+      const cacheKey = `${card.sport}:${card.player.toLowerCase()}`;
+      const espnInfo = state.espnCache[cacheKey] || state.espnCache[card.player.toLowerCase()];
       const athleteId = card.espnId || espnInfo?.athleteId;
       const sportCfg = SPORTS.find(s => s.label === card.sport) || SPORTS[0];
 
@@ -972,29 +947,25 @@
       }
     }
 
-    // ==================== CONTINUOUS AUTO-UPDATE ENGINE ====================
+    // ==================== QUOTA-SAFE AUTO-UPDATE ENGINE (ESPN ONLY) ====================
     let countdown = state.syncSeconds;
-    let oddsSyncCounter = 0;
 
     setInterval(() => {
       countdown--;
       if (countdown <= 0) {
         countdown = state.syncSeconds;
-        oddsSyncCounter++;
+        // Free ESPN live box-score grading only — never drains Odds API quota in background
         checkLiveGrades(false);
-        if (state.keys.odds && oddsSyncCounter % 5 === 0) {
-          fetchLivePlayerProps(false);
-        }
       }
       const el = document.getElementById('auto-timer-label');
-      if (el) el.textContent = `Sync ${countdown}s`;
+      if (el) el.textContent = `ESPN ${countdown}s`;
     }, 1000);
 
     function updateSyncInterval() {
       state.syncSeconds = parseInt(document.getElementById('cfg-interval').value, 10) || 60;
       countdown = state.syncSeconds;
       saveState();
-      showToast(`Auto-sync set to every ${state.syncSeconds}s`);
+      showToast(`ESPN auto-check set to every ${state.syncSeconds}s`);
     }
 
     async function runFullLiveSync(manual = false) {
@@ -1004,56 +975,98 @@
       if (state.keys.odds) {
         await fetchLivePlayerProps(manual);
       } else if (manual) {
-        showToast('Live ESPN scores checked (Add Odds API key for live props)');
+        showToast('ESPN scores checked (Add Odds API key in Settings for live props)');
       }
       if (spin) spin.classList.remove('animate-spin');
       countdown = state.syncSeconds;
     }
 
-    // ==================== ESPN LIVE GAMELOGS & BOX SCORE ENGINE ====================
+    // ==================== SPORT-SCOPED ESPN GAMELOGS & STAT MAPPING ====================
+    function extractGamelogStatValue(stats, names, labels, statType) {
+      const getByNames = (candidates) => {
+        for (const key of candidates) {
+          const idx = names.indexOf(key);
+          if (idx >= 0 && stats[idx] !== undefined) {
+            return parseFloat(String(stats[idx]).split('-')[0]) || 0;
+          }
+        }
+        return null;
+      };
+
+      const getByLabel = (lbl) => {
+        const idx = labels.indexOf(lbl);
+        if (idx >= 0 && stats[idx] !== undefined) {
+          return parseFloat(String(stats[idx]).split('-')[0]) || 0;
+        }
+        return 0;
+      };
+
+      if (statType === 'PRA') {
+        const p = getByNames(['points']) ?? getByLabel('PTS');
+        const r = getByNames(['rebounds', 'totalRebounds']) ?? getByLabel('REB');
+        const a = getByNames(['assists']) ?? getByLabel('AST');
+        return p + r + a;
+      }
+
+      const nameMap = {
+        'Points': ['points'],
+        'Rebounds': ['rebounds', 'totalRebounds'],
+        'Assists': ['assists'],
+        '3PT Made': ['threePointFieldGoalsMade'],
+        'Pass Yds': ['passingYards'],
+        'Rush Yds': ['rushingYards'],
+        'Rec Yds': ['receivingYards'],
+        'Receptions': ['receptions'],
+        'Hits': ['hits'],
+        'Total Bases': ['totalBases'],
+        'Strikeouts': ['strikeouts']
+      };
+
+      const fallbackLabelMap = {
+        'Points': 'PTS', 'Rebounds': 'REB', 'Assists': 'AST', '3PT Made': '3PT',
+        'Pass Yds': 'YDS', 'Rush Yds': 'YDS', 'Rec Yds': 'YDS', 'Receptions': 'REC',
+        'Hits': 'H', 'Total Bases': 'TB', 'Strikeouts': 'SO'
+      };
+
+      const byName = getByNames(nameMap[statType] || []);
+      if (byName !== null) return byName;
+      return getByLabel(fallbackLabelMap[statType] || 'PTS');
+    }
+
     async function fetchEspnPlayerStats(playerName, sportLabel, statType) {
       const sportCfg = SPORTS.find(s => s.label === sportLabel) || SPORTS[0];
       try {
-        const searchUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(playerName)}&limit=3&type=player`;
+        const searchUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(playerName)}&limit=8&type=player`;
         const sRes = await fetch(searchUrl);
         if (!sRes.ok) return null;
         const sData = await sRes.json();
-        const athlete = (sData.items || [])[0];
+        const items = sData.items || [];
+
+        // Match exact sport/league so shared names (e.g. Josh Allen) don't collide across leagues
+        const athlete = items.find(it =>
+          it.league?.toLowerCase() === sportCfg.leagueSlug.toLowerCase() ||
+          it.sport?.toLowerCase() === sportCfg.espn.split('/')[0].toLowerCase()
+        ) || items[0];
+
         if (!athlete || !athlete.id) return null;
+
+        const resolvedTeam = athlete.team?.abbreviation?.toUpperCase() || null;
 
         const logUrl = `https://site.web.api.espn.com/apis/common/v3/sports/${sportCfg.espn}/athletes/${athlete.id}/gamelog`;
         const lRes = await fetch(logUrl);
         if (!lRes.ok) return null;
         const lData = await lRes.json();
 
+        const names = lData.names || [];
         const labels = lData.labels || [];
         const seasonTypes = lData.seasonTypes || [];
         const regSeason = seasonTypes[0] || {};
         const events = (regSeason.categories || [])[0]?.events || [];
         const totals = (regSeason.categories || [])[0]?.totals || [];
 
-        const statIdxMap = {
-          'Points': labels.indexOf('PTS'),
-          'Rebounds': labels.indexOf('REB'),
-          'Assists': labels.indexOf('AST'),
-          '3PT Made': labels.indexOf('3PT'),
-          'Pass Yds': labels.indexOf('YDS'),
-          'Rush Yds': labels.indexOf('YDS')
-        };
-
         const last20 = events.slice(0, 20).map(ev => {
           const stats = ev.stats || [];
-          let val = 0;
-          if (statType === 'PRA') {
-            const p = parseFloat(stats[labels.indexOf('PTS')]) || 0;
-            const r = parseFloat(stats[labels.indexOf('REB')]) || 0;
-            const a = parseFloat(stats[labels.indexOf('AST')]) || 0;
-            val = p + r + a;
-          } else {
-            const idx = statIdxMap[statType];
-            const raw = idx >= 0 ? stats[idx] : '0';
-            val = parseFloat(String(raw).split('-')[0]) || 0;
-          }
+          const val = extractGamelogStatValue(stats, names, labels, statType);
           return {
             opp: ev.atVs ? `${ev.atVs}${ev.opponent?.abbreviation || ''}` : 'OPP',
             val
@@ -1065,16 +1078,34 @@
           : null;
 
         const seasonSummary = [];
-        ['PTS', 'REB', 'AST', 'MIN'].forEach(code => {
+        ['PTS', 'REB', 'AST', 'MIN', 'YDS', 'TD', 'REC', 'AVG', 'HR', 'SO'].forEach(code => {
           const i = labels.indexOf(code);
-          if (i >= 0 && totals[i]) seasonSummary.push({ label: code, val: totals[i] });
+          if (i >= 0 && totals[i] && seasonSummary.length < 4) {
+            seasonSummary.push({ label: code, val: totals[i] });
+          }
         });
 
-        const parsed = { athleteId: athlete.id, avgVal, seasonSummary, last20, updatedAt: Date.now() };
+        const parsed = {
+          athleteId: athlete.id,
+          team: resolvedTeam,
+          avgVal,
+          seasonSummary,
+          last20,
+          updatedAt: Date.now()
+        };
+
+        const cacheKey = `${sportLabel}:${playerName.toLowerCase()}`;
+        state.espnCache[cacheKey] = parsed;
         state.espnCache[playerName.toLowerCase()] = parsed;
 
-        const card = state.cards.find(c => c.player.toLowerCase() === playerName.toLowerCase());
-        if (card) card.espnId = athlete.id;
+        state.cards.forEach(c => {
+          if (c.sport === sportLabel && c.player.toLowerCase() === playerName.toLowerCase()) {
+            c.espnId = athlete.id;
+            if (resolvedTeam && (c.team.includes('@') || c.team === 'TM')) {
+              c.team = resolvedTeam;
+            }
+          }
+        });
 
         saveState();
         return parsed;
@@ -1083,95 +1114,162 @@
       }
     }
 
+    // ==================== LIVE BOX-SCORE GRADING & PUSH REVERTS ====================
+    function settleEntryWithPushes(entry) {
+      const legs = entry.legs || [];
+      const hits = legs.filter(l => l.grade === 'HIT').length;
+      const misses = legs.filter(l => l.grade === 'MISS').length;
+      const pushes = legs.filter(l => l.grade === 'PUSH').length;
+      const pending = legs.filter(l => l.grade === 'PENDING').length;
+
+      // Early Power Play bust even if other games are still pending
+      if (entry.playType === 'power' && misses > 0) {
+        return { settled: true, status: 'lost', payout: 0, note: 'Missed leg' };
+      }
+
+      if (pending > 0) {
+        return { settled: false };
+      }
+
+      const activeCount = hits + misses;
+      const factor = entry.multFactor || 1.0;
+
+      // All legs pushed -> full stake refund
+      if (activeCount === 0) {
+        return { settled: true, status: 'won', payout: entry.stake, note: 'All-Push Refund (1x)' };
+      }
+
+      // 1 active leg left after push(es) on a 2-pick entry -> PrizePicks 1.5x if HIT, Loss if MISS
+      if (activeCount === 1) {
+        if (hits === 1) {
+          const payout = Number((entry.stake * 1.5 * factor).toFixed(2));
+          return { settled: true, status: 'won', payout, note: 'Push Revert 1-Hit (1.5x)' };
+        }
+        return { settled: true, status: 'lost', payout: 0, note: 'Push Revert Loss' };
+      }
+
+      // 2+ active legs remain: determine effective play type & multiplier
+      // Note: 3-Pick Flex with 1 push reverts to 2-Pick Power (3x for 2/2)
+      const effectivePlayType = (entry.playType === 'flex' && activeCount === 2) ? 'power' : entry.playType;
+
+      if (effectivePlayType === 'power') {
+        if (misses === 0 && hits === activeCount) {
+          const baseMult = PP_PAYOUTS.power[activeCount] || 3;
+          const finalMult = Number((baseMult * factor).toFixed(2));
+          const payout = Number((entry.stake * finalMult).toFixed(2));
+          const note = pushes > 0 ? `Reverted ${activeCount}-Power (${finalMult}x)` : `Power Hit (${finalMult}x)`;
+          return { settled: true, status: 'won', payout, note };
+        }
+        return { settled: true, status: 'lost', payout: 0, note: 'Missed leg' };
+      }
+
+      // Flex Play (3, 4, 5, or 6 active legs)
+      const flexTable = PP_PAYOUTS.flex[activeCount] || {};
+      const baseMult = flexTable[hits] || 0;
+      if (baseMult > 0) {
+        const finalMult = Number((baseMult * factor).toFixed(2));
+        const payout = Number((entry.stake * finalMult).toFixed(2));
+        const note = pushes > 0
+          ? `Reverted ${hits}/${activeCount} Flex (${finalMult}x)`
+          : `${hits}/${activeCount} Flex (${finalMult}x)`;
+        return { settled: true, status: 'won', payout, note };
+      }
+
+      return { settled: true, status: 'lost', payout: 0, note: `${hits}/${activeCount} Flex Missed` };
+    }
+
     async function checkLiveGrades(manual = false) {
       const pendingEntries = state.entries.filter(e => e.status === 'pending');
       updateLiveSlipBanner();
       if (!pendingEntries.length) return;
 
+      // Per-cycle request cache so multiple entries sharing a sport/game fetch ESPN once
+      const sbCache = {};
+      const sumCache = {};
       let stateChanged = false;
 
       for (const entry of pendingEntries) {
-        let allLegsFinal = true;
-        let entryLost = false;
-        let entryWon = true;
-
         for (const leg of entry.legs) {
-          if (leg.grade === 'HIT') continue;
-          if (leg.grade === 'MISS') { entryLost = true; entryWon = false; continue; }
+          if (leg.grade !== 'PENDING') continue;
 
           const sportCfg = SPORTS.find(s => s.label === leg.sport) || SPORTS[0];
           try {
-            const sbRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard`);
-            if (!sbRes.ok) { allLegsFinal = false; continue; }
-            const sbData = await sbRes.json();
+            if (!sbCache[sportCfg.espn]) {
+              const sbRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard`);
+              sbCache[sportCfg.espn] = sbRes.ok ? await sbRes.json() : null;
+            }
+            const sbData = sbCache[sportCfg.espn];
+            if (!sbData) continue;
 
-            const matchingEvent = (sbData.events || []).find(ev =>
-              ev.shortName?.toUpperCase().includes(leg.team.toUpperCase()) ||
-              ev.name?.toUpperCase().includes(leg.team.toUpperCase())
-            );
+            // Match by player's team abbreviation or matchup tokens
+            const teamTokens = leg.team.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+            const matchingEvent = (sbData.events || []).find(ev => {
+              const comps = ev.competitions?.[0]?.competitors || [];
+              const abbrs = comps.map(c => c.team?.abbreviation?.toUpperCase());
+              return teamTokens.some(tok => abbrs.includes(tok)) ||
+                teamTokens.some(tok => ev.shortName?.toUpperCase().includes(tok));
+            });
 
-            if (!matchingEvent) { allLegsFinal = false; continue; }
+            if (!matchingEvent) continue;
 
             const statusState = matchingEvent.status?.type?.state;
             leg.gameClock = matchingEvent.status?.type?.shortDetail || statusState;
 
             if (statusState === 'in' || statusState === 'post') {
-              const sumRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/summary?event=${matchingEvent.id}`);
-              if (sumRes.ok) {
-                const sumData = await sumRes.json();
+              const sumKey = `${sportCfg.espn}:${matchingEvent.id}`;
+              if (!(sumKey in sumCache)) {
+                const sumRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/summary?event=${matchingEvent.id}`);
+                sumCache[sumKey] = sumRes.ok ? await sumRes.json() : null;
+              }
+              const sumData = sumCache[sumKey];
+
+              if (sumData) {
                 const liveVal = extractPlayerStatFromBoxscore(sumData, leg.player, leg.stat);
                 if (liveVal !== null) {
                   leg.liveVal = liveVal;
                   stateChanged = true;
 
-                  if (leg.pick === 'MORE' && liveVal > leg.line) {
-                    leg.grade = 'HIT';
+                  if (statusState === 'in') {
+                    // In-game deterministic outcomes (works for both .5 and whole-number lines)
+                    if (leg.pick === 'MORE' && liveVal > leg.line) {
+                      leg.grade = 'HIT';
+                    } else if (leg.pick === 'LESS' && liveVal > leg.line) {
+                      leg.grade = 'MISS';
+                    }
                   } else if (statusState === 'post') {
-                    const hit = leg.pick === 'MORE' ? (liveVal > leg.line) : (liveVal < leg.line);
-                    leg.grade = hit ? 'HIT' : 'MISS';
+                    // Final game grading including exact Push / Tie detection
+                    if (liveVal === leg.line) {
+                      leg.grade = 'PUSH';
+                    } else if (leg.pick === 'MORE') {
+                      leg.grade = liveVal > leg.line ? 'HIT' : 'MISS';
+                    } else {
+                      leg.grade = liveVal < leg.line ? 'HIT' : 'MISS';
+                    }
                   }
                 }
               }
             }
-
-            if (leg.grade === 'MISS') {
-              entryLost = true;
-              entryWon = false;
-            } else if (leg.grade !== 'HIT') {
-              allLegsFinal = false;
-              entryWon = false;
-            }
-          } catch (e) {
-            allLegsFinal = false;
-          }
+          } catch (e) {}
         }
 
-        if (entryLost && entry.playType === 'power') {
-          entry.status = 'lost';
+        const outcome = settleEntryWithPushes(entry);
+        if (outcome.settled) {
+          entry.status = outcome.status;
+          entry.payout = outcome.payout;
+          entry.resultNote = outcome.note;
           stateChanged = true;
-          sendAlert('Slip Missed', `${entry.title} did not hit.`);
-        } else if (entryWon && allLegsFinal) {
-          entry.status = 'won';
-          state.bankroll = Number((state.bankroll + entry.payout).toFixed(2));
-          stateChanged = true;
-          sendAlert('SLIP HIT!', `${entry.title} cashed +$${(entry.payout - entry.stake).toFixed(2)}!`);
-        } else if (allLegsFinal && entry.playType === 'flex') {
-          const hits = entry.legs.filter(l => l.grade === 'HIT').length;
-          if (hits === entry.legs.length) {
-            entry.status = 'won';
-            state.bankroll = Number((state.bankroll + entry.payout).toFixed(2));
-            sendAlert('FLEX SLIP CASHED!', `${entry.title} won $${entry.payout.toFixed(2)}!`);
-          } else if (hits === entry.legs.length - 1) {
-            const partial = Number((entry.stake * 1.25).toFixed(2));
-            entry.status = 'won';
-            entry.payout = partial;
-            state.bankroll = Number((state.bankroll + partial).toFixed(2));
-            sendAlert('Flex 1-Miss Cash', `${entry.title} returned $${partial.toFixed(2)}.`);
+
+          if (outcome.status === 'won') {
+            state.bankroll = Number((state.bankroll + outcome.payout).toFixed(2));
+            const netWin = outcome.payout - entry.stake;
+            if (netWin > 0) {
+              sendAlert('SLIP HIT!', `${entry.title} cashed +$${netWin.toFixed(2)} (${outcome.note})`);
+            } else {
+              sendAlert('Slip Settled', `${entry.title} returned $${outcome.payout.toFixed(2)} (${outcome.note})`);
+            }
           } else {
-            entry.status = 'lost';
-            sendAlert('Flex Slip Missed', `${entry.title} missed.`);
+            sendAlert('Slip Missed', `${entry.title} did not hit.`);
           }
-          stateChanged = true;
         }
       }
 
@@ -1187,9 +1285,24 @@
       const playersGroups = summaryData?.boxscore?.players || [];
       const target = playerName.toLowerCase();
 
+      const groupKeywordMap = {
+        'Pass Yds': 'passing',
+        'Rush Yds': 'rushing',
+        'Rec Yds': 'receiving',
+        'Receptions': 'receiving',
+        'Hits': 'batting',
+        'Total Bases': 'batting',
+        'Strikeouts': 'pitching'
+      };
+
       for (const teamGroup of playersGroups) {
         for (const statBlock of (teamGroup.statistics || [])) {
+          const blockName = (statBlock.name || '').toLowerCase();
+          const expectedGroup = groupKeywordMap[statType];
+          if (expectedGroup && blockName && !blockName.includes(expectedGroup)) continue;
+
           const names = statBlock.names || [];
+          const keys = statBlock.keys || [];
           const athleteRow = (statBlock.athletes || []).find(a =>
             a.athlete?.displayName?.toLowerCase().includes(target)
           );
@@ -1202,9 +1315,32 @@
             const a = parseFloat(stats[names.indexOf('AST')]) || 0;
             return p + r + a;
           }
+
+          const keyMap = {
+            'Points': ['points'],
+            'Rebounds': ['rebounds', 'totalRebounds'],
+            'Assists': ['assists'],
+            '3PT Made': ['threePointFieldGoalsMade'],
+            'Pass Yds': ['passingYards'],
+            'Rush Yds': ['rushingYards'],
+            'Rec Yds': ['receivingYards'],
+            'Receptions': ['receptions'],
+            'Hits': ['hits'],
+            'Total Bases': ['totalBases'],
+            'Strikeouts': ['strikeouts']
+          };
+
+          for (const k of (keyMap[statType] || [])) {
+            const kIdx = keys.indexOf(k);
+            if (kIdx >= 0 && stats[kIdx] !== undefined) {
+              return parseFloat(String(stats[kIdx]).split('-')[0]) || 0;
+            }
+          }
+
           const codeMap = {
-            'Points': 'PTS', 'Rebounds': 'REB', 'Assists': 'AST',
-            '3PT Made': '3PT', 'Pass Yds': 'YDS', 'Rush Yds': 'YDS', 'Receptions': 'REC'
+            'Points': 'PTS', 'Rebounds': 'REB', 'Assists': 'AST', '3PT Made': '3PT',
+            'Pass Yds': 'YDS', 'Rush Yds': 'YDS', 'Rec Yds': 'YDS', 'Receptions': 'REC',
+            'Hits': 'H', 'Total Bases': 'TB', 'Strikeouts': 'SO'
           };
           const idx = names.indexOf(codeMap[statType] || 'PTS');
           if (idx >= 0 && stats[idx] !== undefined) {
@@ -1215,7 +1351,7 @@
       return null;
     }
 
-    // ==================== LIVE ODDS API FETCHER ====================
+    // ==================== LIVE ODDS API FETCHER (MANUAL SYNC + FULL SLATE) ====================
     async function fetchLivePlayerProps(manual = false) {
       const apiKey = state.keys.odds.trim();
       if (!apiKey) return;
@@ -1224,26 +1360,32 @@
         const evRes = await fetch(`https://api.the-odds-api.com/v4/sports/${state.sport}/events?apiKey=${encodeURIComponent(apiKey)}`);
         if (!evRes.ok) throw new Error(`Events Error ${evRes.status}`);
         const events = await evRes.json();
-        const upcoming = events.slice(0, 4);
+        const slateGames = events.slice(0, 12);
 
         const sportCfg = SPORTS.find(s => s.key === state.sport);
         const newCards = [];
 
-        for (const game of upcoming) {
-          const propUrl = `https://api.the-odds-api.com/v4/sports/${state.sport}/events/${game.id}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${sportCfg.markets}&oddsFormat=american`;
-          const pRes = await fetch(propUrl);
-          if (!pRes.ok) continue;
-          const pData = await pRes.json();
-          newCards.push(...parseEventPlayerProps(pData, sportCfg.label));
+        // Fetch slate games in parallel batches of 4 for speed without rate-limiting
+        for (let i = 0; i < slateGames.length; i += 4) {
+          const batch = slateGames.slice(i, i + 4);
+          const batchResults = await Promise.all(batch.map(async (game) => {
+            const propUrl = `https://api.the-odds-api.com/v4/sports/${state.sport}/events/${game.id}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${sportCfg.markets}&oddsFormat=american`;
+            const pRes = await fetch(propUrl);
+            if (!pRes.ok) return [];
+            const pData = await pRes.json();
+            return parseEventPlayerProps(pData, sportCfg.label);
+          }));
+          batchResults.forEach(list => newCards.push(...list));
         }
 
         if (newCards.length) {
-          // Replace sample cards for this sport with live market cards
           state.cards = [
             ...state.cards.filter(c => (c.sport !== sportCfg.label && !c.isSample) || c.isCustom),
             ...newCards
           ];
         }
+
+        state.lastOddsSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
         newCards.forEach(c => {
           const bestEv = Math.max(c.overEv, c.underEv);
@@ -1257,7 +1399,7 @@
         saveState();
         renderStatStrip();
         renderBoard();
-        if (manual) showToast(`Synced ${newCards.length} live props`);
+        if (manual) showToast(`Synced ${newCards.length} live props across ${slateGames.length} games`);
       } catch (err) {
         if (manual) showToast(err.message || 'Prop sync error');
       }
@@ -1265,7 +1407,9 @@
 
     function parseEventPlayerProps(eventData, sportLabel) {
       if (!eventData.bookmakers || !eventData.bookmakers.length) return [];
-      const matchupShort = `${abbreviateTeam(eventData.away_team)} @ ${abbreviateTeam(eventData.home_team)}`;
+      const awayAbbr = abbreviateTeam(eventData.away_team);
+      const homeAbbr = abbreviateTeam(eventData.home_team);
+      const matchupShort = `${awayAbbr} @ ${homeAbbr}`;
       const gameTime = new Date(eventData.commence_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const propBuckets = {};
 
@@ -1291,15 +1435,21 @@
         const avgUnder = b.unders.reduce((a, c) => a + c, 0) / b.unders.length;
         const dv = MathCore.devig(avgOver, avgUnder);
 
+        const cachedAthlete = state.espnCache[`${sportLabel}:${b.player.toLowerCase()}`];
+        const playerTeam = cachedAthlete?.team || awayAbbr;
+
         cards.push({
           id: `${eventData.id}-${idx}-${b.player.replace(/\s+/g, '')}`,
           sport: sportLabel,
+          espnId: cachedAthlete?.athleteId || null,
           player: b.player,
-          team: matchupShort,
+          team: playerTeam,
           matchup: `${matchupShort} • ${gameTime}`,
           stat: b.stat,
           baseLine: b.line,
           line: b.line,
+          baseOverProb: dv.overProb,
+          baseUnderProb: dv.underProb,
           overProb: dv.overProb,
           underProb: dv.underProb,
           overEv: MathCore.calcDfsEv(dv.overProb),
@@ -1312,17 +1462,11 @@
       return cards.sort((a, b) => Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv));
     }
 
-    function abbreviateTeam(name) {
-      if (!name) return 'TM';
-      const parts = name.trim().split(' ');
-      return parts[parts.length - 1].slice(0, 3).toUpperCase();
-    }
-
     // ==================== PLAYER DEEP-DIVE MODAL & LINE CHANGER ====================
     let activeModalCardId = null;
 
     function getLogsForCard(card) {
-      const cached = state.espnCache[card.player.toLowerCase()];
+      const cached = state.espnCache[`${card.sport}:${card.player.toLowerCase()}`] || state.espnCache[card.player.toLowerCase()];
       if (cached?.last20?.length) return cached.last20;
       if (card.sampleLogs?.length) return card.sampleLogs;
       return [];
@@ -1361,12 +1505,13 @@
       document.getElementById('player-modal').classList.remove('hidden');
       renderModalLogsAndAnalytics(card, card.line);
 
-      // Fetch real ESPN logs if not cached yet
-      if (!state.espnCache[card.player.toLowerCase()]) {
+      const cacheKey = `${card.sport}:${card.player.toLowerCase()}`;
+      if (!state.espnCache[cacheKey]) {
         document.getElementById('pm-espn-status').textContent = 'Syncing ESPN...';
         const fresh = await fetchEspnPlayerStats(card.player, card.sport, card.stat);
         if (fresh && activeModalCardId === cardId) {
           document.getElementById('pm-avatar-wrap').innerHTML = getAvatarHtml(card, 'w-12 h-12');
+          document.getElementById('pm-team').textContent = card.team;
           renderModalLogsAndAnalytics(card, parseFloat(document.getElementById('pm-line-input').value));
           renderBoard();
         } else if (activeModalCardId === cardId) {
@@ -1438,7 +1583,9 @@
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400';
       }
 
-      const adjOverProb = MathCore.shiftProbability(card.overProb, card.baseLine, curLine, true);
+      // Always shift from immutable baseOverProb so probabilities never compound/drift
+      const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
+      const adjOverProb = MathCore.shiftProbability(baseOver, card.baseLine, curLine, true);
       const adjUnderProb = 1 - adjOverProb;
       const overEv = MathCore.calcDfsEv(adjOverProb);
       const underEv = MathCore.calcDfsEv(adjUnderProb);
@@ -1447,7 +1594,6 @@
       const bestProb = recommendMore ? adjOverProb : adjUnderProb;
       const bestEv = recommendMore ? overEv : underEv;
 
-      // Hit rates across L5, L10, L20
       const logs = getLogsForCard(card);
       const checkHit = (val) => recommendMore ? (val > curLine) : (val < curLine);
 
@@ -1467,13 +1613,11 @@
         const avg = (l10.reduce((s, g) => s + g.val, 0) / l10.length).toFixed(1);
         document.getElementById('pm-season-avg').textContent = avg;
 
-        // Render Outlier-Style Vertical Bar Chart with Horizontal Target Line
         const maxVal = Math.max(curLine * 1.35, ...l10.map(g => g.val), 1);
         const lineBottomPct = Math.min(92, Math.max(8, (curLine / maxVal) * 100));
 
         document.getElementById('pm-chart-container').innerHTML = `
           <div class="relative h-32 bg-[#0d0d14] border border-zinc-800/90 rounded-xl px-2 pt-3 pb-1 flex items-end justify-between gap-1.5">
-            <!-- Horizontal Target Line -->
             <div class="absolute inset-x-0 border-t-2 border-dashed border-amber-400/85 z-10 pointer-events-none flex justify-end pr-1.5" style="bottom: calc(${lineBottomPct}% + 18px);">
               <span class="bg-amber-400 text-zinc-950 font-mono font-black text-[9px] px-1 rounded -mt-3">${curLine}</span>
             </div>
@@ -1496,7 +1640,7 @@
         document.getElementById('pm-chart-container').innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-3">No individual game bars available for this prop.</div>`;
       }
 
-      const cached = state.espnCache[card.player.toLowerCase()];
+      const cached = state.espnCache[`${card.sport}:${card.player.toLowerCase()}`] || state.espnCache[card.player.toLowerCase()];
       if (cached?.seasonSummary?.length) {
         document.getElementById('pm-espn-status').textContent = 'ESPN Verified';
         document.getElementById('pm-season-grid').innerHTML = cached.seasonSummary.map(s => `
@@ -1537,8 +1681,10 @@
       if (!card) return;
       const newLine = parseFloat(document.getElementById('pm-line-input').value) || card.line;
 
+      // Always compute from immutable baseOverProb so resetting restores exact odds
+      const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
       card.line = newLine;
-      card.overProb = MathCore.shiftProbability(card.overProb, card.baseLine, newLine, true);
+      card.overProb = MathCore.shiftProbability(baseOver, card.baseLine, newLine, true);
       card.underProb = 1 - card.overProb;
       card.overEv = MathCore.calcDfsEv(card.overProb);
       card.underEv = MathCore.calcDfsEv(card.underProb);
@@ -1547,7 +1693,7 @@
       togglePick(card.id, direction, true);
     }
 
-    // ==================== AUTO-BUILD OPTIMAL 2-PICK SLIP ====================
+    // ==================== AUTO-BUILD OPTIMAL +EV 2-PICK SLIP ====================
     function autoBuildOptimalSlip() {
       const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
       const candidates = state.cards
@@ -1561,17 +1707,18 @@
             prob: leanMore ? c.overProb : c.underProb
           };
         })
+        .filter(x => x.ev > 0)
         .sort((a, b) => b.ev - a.ev);
 
       if (candidates.length < 2) {
-        showToast('Need at least 2 props on this sport board');
+        showToast('Fewer than 2 +EV props on this sport board right now');
         return;
       }
 
       const leg1 = candidates[0];
       const leg2 = candidates.find(x => x.card.team.toLowerCase() !== leg1.card.team.toLowerCase());
       if (!leg2) {
-        showToast('Need props from 2 different teams');
+        showToast('Need +EV props from 2 different teams');
         return;
       }
 
@@ -1596,9 +1743,20 @@
       showToast(`Built top cross-team 2-Pick (+${((leg1.ev + leg2.ev)/2).toFixed(1)}% avg EV)`);
     }
 
-    // ==================== CUSTOM PROP CREATOR ====================
+    // ==================== CUSTOM PROP CREATOR & DELETE ====================
     function openCustomPropModal() { document.getElementById('custom-prop-modal').classList.remove('hidden'); }
     function closeCustomPropModal() { document.getElementById('custom-prop-modal').classList.add('hidden'); }
+
+    function deleteCard(cardId, event) {
+      if (event) event.stopPropagation();
+      state.cards = state.cards.filter(c => c.id !== cardId);
+      state.lineup = state.lineup.filter(l => l.cardId !== cardId);
+      saveState();
+      renderStatStrip();
+      renderBoard();
+      renderDrawer();
+      showToast('Prop removed');
+    }
 
     async function createCustomBoardCard() {
       const player = document.getElementById('cp-player').value.trim();
@@ -1624,6 +1782,8 @@
         stat,
         baseLine: line,
         line,
+        baseOverProb: dv.overProb,
+        baseUnderProb: dv.underProb,
         overProb: dv.overProb,
         underProb: dv.underProb,
         overEv: MathCore.calcDfsEv(dv.overProb),
@@ -1755,9 +1915,11 @@
 
         return `
           <div class="pp-card ${tierClass} rounded-2xl p-3 flex flex-col justify-between relative overflow-hidden">
-            <!-- Top Row: Team + AI MORE/LESS Edge Pill -->
             <div class="flex items-center justify-between gap-1">
-              <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold">${card.team}</span>
+              <div class="flex items-center gap-1">
+                <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold">${card.team}</span>
+                ${card.isCustom ? `<button onclick="deleteCard('${card.id}', event)" title="Remove custom prop" class="px-1 py-0.5 rounded bg-zinc-900 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-400 font-mono text-[9px] font-bold">✕</button>` : ''}
+              </div>
               <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-black ${
                 leanMore
                   ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
@@ -1767,7 +1929,6 @@
               </span>
             </div>
 
-            <!-- Tappable Player Headshot + Name -->
             <div onclick="openPlayerModal('${card.id}')" class="my-2 text-center cursor-pointer group">
               <div class="w-12 h-12 rounded-full bg-zinc-900 border border-purple-500/35 group-hover:border-purple-400 overflow-hidden flex items-center justify-center mx-auto transition">
                 ${getAvatarHtml(card, 'w-12 h-12')}
@@ -1776,7 +1937,6 @@
               <div class="text-[10px] font-mono font-bold text-emerald-400/90 mt-0.5">${hitBadge}</div>
             </div>
 
-            <!-- Line Box (Tappable for Line Changer & Chart) -->
             <div onclick="openPlayerModal('${card.id}')" class="cursor-pointer bg-zinc-950/95 hover:border-purple-500/50 border border-zinc-800/90 rounded-xl py-1.5 px-2 text-center mb-2 transition">
               <div class="font-mono text-base font-black text-white leading-tight flex items-center justify-center gap-1">
                 ${tier === 'GOBLIN' ? '<span class="text-xs">🟢</span>' : tier === 'DEMON' ? '<span class="text-xs">🔴</span>' : ''}
@@ -1786,7 +1946,6 @@
               <div class="text-[10px] font-bold text-zinc-400">${card.stat}</div>
             </div>
 
-            <!-- MORE / LESS Buttons -->
             <div class="grid grid-cols-2 gap-1.5">
               <button onclick="togglePick('${card.id}', 'MORE')"
                 class="py-2 rounded-xl font-black text-[11px] tracking-wide transition active:scale-95 ${
@@ -1813,7 +1972,7 @@
       }).join('');
     }
 
-    // ==================== LINEUP DRAWER & DYNAMIC PAYOUTS ====================
+    // ==================== LINEUP DRAWER & 2026 PRIZEPICKS PAYOUTS ====================
     function togglePick(cardId, direction, forceUpdate = false) {
       const existingIdx = state.lineup.findIndex(l => l.cardId === cardId);
       const card = state.cards.find(c => c.id === cardId);
@@ -1879,20 +2038,14 @@
 
     function getAdjustedMultipliers(lineup) {
       const count = lineup.length;
-      const basePower = { 2: 3, 3: 5, 4: 10, 5: 20, 6: 37.5 }[count] || 0;
-      const baseFlex = { 3: 2.25, 4: 5, 5: 10, 6: 25 }[count] || 0;
-
-      // Adjust multiplier for Goblin / Demon alt lines
-      let factor = 1.0;
-      lineup.forEach(l => {
-        const tier = MathCore.getLineTier(l.baseLine ?? l.line, l.line);
-        if (tier === 'GOBLIN') factor *= 0.85;
-        if (tier === 'DEMON') factor *= 1.35;
-      });
+      const basePower = PP_PAYOUTS.power[count] || 0;
+      const baseFlex = PP_PAYOUTS.flex[count]?.[count] || 0;
+      const factor = MathCore.calcMultFactor(lineup);
 
       return {
         power: Number((basePower * factor).toFixed(2)),
-        flex: baseFlex ? Number((baseFlex * factor).toFixed(2)) : 0
+        flex: baseFlex ? Number((baseFlex * factor).toFixed(2)) : 0,
+        factor
       };
     }
 
@@ -1919,7 +2072,6 @@
       const mults = getAdjustedMultipliers(state.lineup);
       const activeMult = state.playType === 'power' ? mults.power : mults.flex;
 
-      // True joint win probability & Slip EV
       const jointProb = state.lineup.reduce((acc, l) => acc * l.trueProb, 1);
       const slipEv = ((jointProb * activeMult) - 1) * 100;
 
@@ -1936,6 +2088,15 @@
 
       document.getElementById('power-mult-label').textContent = `${mults.power}x`;
       document.getElementById('flex-mult-label').textContent = mults.flex ? `${mults.flex}x` : '3+ Picks';
+
+      const flexSub = document.getElementById('flex-sub-label');
+      if (flexSub) {
+        if (n === 3) flexSub.textContent = `2/3 pays ${(1 * mults.factor).toFixed(2)}x`;
+        else if (n === 4) flexSub.textContent = `3/4 pays ${(1.5 * mults.factor).toFixed(2)}x`;
+        else if (n === 5) flexSub.textContent = `4/5: ${(2 * mults.factor).toFixed(1)}x • 3/5: ${(0.4 * mults.factor).toFixed(2)}x`;
+        else if (n === 6) flexSub.textContent = `5/6: ${(2 * mults.factor).toFixed(1)}x • 4/6: ${(0.4 * mults.factor).toFixed(2)}x`;
+        else flexSub.textContent = 'Win even if 1-2 miss (3+)';
+      }
 
       document.getElementById('btn-power-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'power' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'}`;
       document.getElementById('btn-flex-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'flex' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'} ${n < 3 ? 'opacity-40 pointer-events-none' : ''}`;
@@ -1997,6 +2158,7 @@
       state.entries.unshift({
         id: Date.now(),
         playType: state.playType,
+        multFactor: mults.factor,
         title: `${state.lineup.length}-Pick ${state.playType === 'power' ? 'Power' : 'Flex'} (${mult}x)`,
         legs: state.lineup.map(l => ({
           sport: l.sport,
@@ -2061,7 +2223,10 @@
       list.innerHTML = state.entries.map(e => `
         <div class="pp-card rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-purple-300">${e.title}</span>
+            <div>
+              <span class="text-xs font-black text-purple-300">${e.title}</span>
+              ${e.resultNote ? `<div class="text-[10px] font-mono text-zinc-400">${e.resultNote}</div>` : ''}
+            </div>
             <span class="px-2 py-0.5 rounded font-mono text-[10px] font-black uppercase ${
               e.status === 'won' ? 'bg-emerald-500/20 text-emerald-400' :
               e.status === 'lost' ? 'bg-rose-500/20 text-rose-400' :
@@ -2079,13 +2244,14 @@
                     <span class="font-bold text-white">${leg.player} <span class="text-purple-300">${leg.pick} ${leg.line} ${leg.stat}</span></span>
                     <span class="font-mono text-[10px] font-black ${
                       leg.grade === 'HIT' ? 'text-emerald-400' :
-                      leg.grade === 'MISS' ? 'text-rose-400' : 'text-zinc-400'
+                      leg.grade === 'MISS' ? 'text-rose-400' :
+                      leg.grade === 'PUSH' ? 'text-amber-300' : 'text-zinc-400'
                     }">
                       ${leg.liveVal !== null ? `${leg.liveVal} / ${leg.line}` : leg.gameClock} (${leg.grade})
                     </span>
                   </div>
                   <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                    <div class="h-full ${leg.grade === 'MISS' ? 'bg-rose-500' : 'bg-emerald-400'} transition-all" style="width: ${pct}%"></div>
+                    <div class="h-full ${leg.grade === 'MISS' ? 'bg-rose-500' : leg.grade === 'PUSH' ? 'bg-amber-400' : 'bg-emerald-400'} transition-all" style="width: ${pct}%"></div>
                   </div>
                 </div>`;
             }).join('')}
@@ -2151,6 +2317,10 @@
         document.getElementById('key-odds').value = state.keys.odds || '';
         document.getElementById('key-groq').value = state.keys.groq || '';
         document.getElementById('key-gemini').value = state.keys.gemini || '';
+        const qLabel = document.getElementById('odds-quota-status');
+        if (qLabel) {
+          qLabel.textContent = state.lastOddsSync ? `Last Odds Sync: ${state.lastOddsSync}` : 'Quota-Safe Mode';
+        }
       }
     }
 
@@ -2186,7 +2356,7 @@
       feed.appendChild(aDiv);
       feed.scrollTop = feed.scrollHeight;
 
-      const boardCtx = state.cards.slice(0, 12).map(c => {
+      const boardCtx = state.cards.slice(0, 15).map(c => {
         const lean = c.overEv >= c.underEv ? 'LEAN MORE' : 'LEAN LESS';
         return `${c.player} (${c.team}) ${c.line} ${c.stat} [${lean}] | MORE Win ${(c.overProb*100).toFixed(1)}% (EV ${c.overEv.toFixed(1)}%) | LESS Win ${(c.underProb*100).toFixed(1)}% (EV ${c.underEv.toFixed(1)}%)`;
       }).join('\n') || 'NO PROPS LOADED.';
