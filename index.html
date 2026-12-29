@@ -637,7 +637,7 @@
   </div>
 
   <script>
-    const SLATE_VERSION = '2026-12-29-nba-126';
+    const SLATE_VERSION = '2026-12-29-nba-126-v2';
 
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
@@ -1020,8 +1020,8 @@
       ['Josh Allen', 'BUF', '3918298', 'Rush Yds', 42.5, 0.588],
       ['Lamar Jackson', 'BAL', '3916387', 'Pass Yds', 238.5, 0.580],
       ['Lamar Jackson', 'BAL', '3916387', 'Rush Yds', 54.5, 0.585],
-      ['Ja\'Marr Chase', 'CIN', '4362628', 'Rec Yds', 86.5, 0.586],
-      ['Ja\'Marr Chase', 'CIN', '4362628', 'Receptions', 6.5, 0.579],
+      ["Ja'Marr Chase", 'CIN', '4362628', 'Rec Yds', 86.5, 0.586],
+      ["Ja'Marr Chase", 'CIN', '4362628', 'Receptions', 6.5, 0.579],
       ['Justin Jefferson', 'MIN', '4262921', 'Rec Yds', 88.5, 0.584],
       ['Saquon Barkley', 'PHI', '3929630', 'Rush Yds', 94.5, 0.590],
       ['Bijan Robinson', 'ATL', '4430807', 'Rush Yds', 82.5, 0.581],
@@ -1169,9 +1169,9 @@
 
     try {
       const saved = JSON.parse(
+        localStorage.getItem('edgepicks_pro_v8') ||
         localStorage.getItem('edgepicks_pro_v7') ||
         localStorage.getItem('edgepicks_pro_v6') ||
-        localStorage.getItem('edgepicks_pro_v5') ||
         '{}'
       );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
@@ -1212,7 +1212,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v7', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v8', JSON.stringify({
           slateVersion: SLATE_VERSION,
           bankroll: state.bankroll,
           cards: state.cards,
@@ -2073,50 +2073,60 @@
       if (!card) return;
       activeModalCardId = cardId;
 
-      document.getElementById('pm-avatar-wrap').innerHTML = getAvatarHtml(card, 'w-12 h-12');
-      document.getElementById('pm-name').textContent = card.player;
-      document.getElementById('pm-team').textContent = card.team;
-      document.getElementById('pm-matchup').textContent = `${card.matchup} • ${card.stat}`;
+      try {
+        document.getElementById('pm-avatar-wrap').innerHTML = getAvatarHtml(card, 'w-12 h-12');
+        document.getElementById('pm-name').textContent = card.player;
+        document.getElementById('pm-team').textContent = card.team;
+        document.getElementById('pm-matchup').textContent = `${card.matchup} • ${card.stat}`;
 
-      const noteBox = document.getElementById('pm-slate-note');
-      if (noteBox) {
-        if (card.note) {
-          noteBox.textContent = card.note;
-          noteBox.classList.remove('hidden');
-        } else {
-          noteBox.classList.add('hidden');
+        const noteBox = document.getElementById('pm-slate-note');
+        if (noteBox) {
+          if (card.note) {
+            noteBox.textContent = card.note;
+            noteBox.classList.remove('hidden');
+          } else {
+            noteBox.classList.add('hidden');
+          }
         }
+
+        const step = MathCore.getDynamicStep(card.baseLine);
+        const goblinVal = Math.max(0.5, Number((card.baseLine - step * 2).toFixed(1)));
+        const demonVal = Number((card.baseLine + step * 2).toFixed(1));
+
+        document.getElementById('pm-base-label').textContent = card.baseLine;
+        document.getElementById('pm-goblin-val').textContent = goblinVal;
+        document.getElementById('pm-std-val').textContent = card.baseLine;
+        document.getElementById('pm-demon-val').textContent = demonVal;
+
+        const btnDown = document.getElementById('pm-step-down');
+        const btnUp = document.getElementById('pm-step-up');
+        btnDown.textContent = `-${step}`;
+        btnDown.onclick = () => adjustModalLine(-step);
+        btnUp.textContent = `+${step}`;
+        btnUp.onclick = () => adjustModalLine(step);
+
+        const slider = document.getElementById('pm-line-slider');
+        const baseMin = Math.max(0.5, Number((card.baseLine - step * 6).toFixed(1)));
+        const baseMax = Number((card.baseLine + step * 6).toFixed(1));
+        slider.min = Math.min(baseMin, Math.max(0.5, card.line));
+        slider.max = Math.max(baseMax, card.line);
+        slider.step = '0.5';
+        slider.value = card.line;
+
+        document.getElementById('pm-line-input').value = card.line;
+        document.getElementById('pm-stat-label').textContent = card.stat;
+
+        const moreLineEl = document.getElementById('pm-btn-more-line');
+        const lessLineEl = document.getElementById('pm-btn-less-line');
+        if (moreLineEl) moreLineEl.textContent = card.line;
+        if (lessLineEl) lessLineEl.textContent = card.line;
+
+        renderModalLogsAndAnalytics(card, card.line);
+      } catch (err) {
+        console.error('Modal render error:', err);
       }
 
-      const step = MathCore.getDynamicStep(card.baseLine);
-      const goblinVal = Math.max(0.5, Number((card.baseLine - step * 2).toFixed(1)));
-      const demonVal = Number((card.baseLine + step * 2).toFixed(1));
-
-      document.getElementById('pm-base-label').textContent = card.baseLine;
-      document.getElementById('pm-goblin-val').textContent = goblinVal;
-      document.getElementById('pm-std-val').textContent = card.baseLine;
-      document.getElementById('pm-demon-val').textContent = demonVal;
-
-      const btnDown = document.getElementById('pm-step-down');
-      const btnUp = document.getElementById('pm-step-up');
-      btnDown.textContent = `-${step}`;
-      btnDown.onclick = () => adjustModalLine(-step);
-      btnUp.textContent = `+${step}`;
-      btnUp.onclick = () => adjustModalLine(step);
-
-      const slider = document.getElementById('pm-line-slider');
-      slider.min = Math.max(0.5, Number((card.baseLine - step * 5).toFixed(1)));
-      slider.max = Number((card.baseLine + step * 5).toFixed(1));
-      slider.step = step;
-      slider.value = card.line;
-
-      document.getElementById('pm-line-input').value = card.line;
-      document.getElementById('pm-stat-label').textContent = card.stat;
-      document.getElementById('pm-btn-more-line').textContent = card.line;
-      document.getElementById('pm-btn-less-line').textContent = card.line;
-
       document.getElementById('player-modal').classList.remove('hidden');
-      renderModalLogsAndAnalytics(card, card.line);
 
       const cacheKey = `${card.sport}:${card.player.toLowerCase()}`;
       if (!state.espnCache[cacheKey]) {
@@ -2125,7 +2135,7 @@
         if (fresh && activeModalCardId === cardId) {
           document.getElementById('pm-avatar-wrap').innerHTML = getAvatarHtml(card, 'w-12 h-12');
           document.getElementById('pm-team').textContent = card.team;
-          renderModalLogsAndAnalytics(card, parseFloat(document.getElementById('pm-line-input').value));
+          renderModalLogsAndAnalytics(card, parseFloat(document.getElementById('pm-line-input').value) || card.line);
           renderBoard();
         } else if (activeModalCardId === cardId) {
           document.getElementById('pm-espn-status').textContent = card.isSample ? 'Verified Game Log' : 'Market Model';
@@ -2146,7 +2156,6 @@
       if (mode === 'goblin') val = Math.max(0.5, Number((card.baseLine - step * 2).toFixed(1)));
       if (mode === 'demon') val = Number((card.baseLine + step * 2).toFixed(1));
       document.getElementById('pm-line-input').value = val;
-      document.getElementById('pm-line-slider').value = val;
       onModalLineTyped();
     }
 
@@ -2154,7 +2163,6 @@
       const inp = document.getElementById('pm-line-input');
       const next = Math.max(0.5, Number(((parseFloat(inp.value) || 0) + delta).toFixed(1)));
       inp.value = next;
-      document.getElementById('pm-line-slider').value = next;
       onModalLineTyped();
     }
 
@@ -2162,12 +2170,12 @@
       const card = state.cards.find(c => c.id === activeModalCardId);
       if (!card) return;
       document.getElementById('pm-line-input').value = card.baseLine;
-      document.getElementById('pm-line-slider').value = card.baseLine;
       onModalLineTyped();
     }
 
     function onModalSliderMoved() {
       const val = parseFloat(document.getElementById('pm-line-slider').value);
+      if (isNaN(val) || val <= 0) return;
       document.getElementById('pm-line-input').value = val;
       onModalLineTyped();
     }
@@ -2177,8 +2185,19 @@
       if (!card) return;
       const val = parseFloat(document.getElementById('pm-line-input').value);
       if (isNaN(val) || val <= 0) return;
-      document.getElementById('pm-btn-more-line').textContent = val;
-      document.getElementById('pm-btn-less-line').textContent = val;
+
+      const slider = document.getElementById('pm-line-slider');
+      if (slider) {
+        if (val < parseFloat(slider.min)) slider.min = Math.max(0.5, val);
+        if (val > parseFloat(slider.max)) slider.max = val;
+        slider.value = val;
+      }
+
+      const moreLineEl = document.getElementById('pm-btn-more-line');
+      const lessLineEl = document.getElementById('pm-btn-less-line');
+      if (moreLineEl) moreLineEl.textContent = val;
+      if (lessLineEl) lessLineEl.textContent = val;
+
       renderModalLogsAndAnalytics(card, val);
     }
 
@@ -2202,7 +2221,7 @@
       if (isSpecialTier) {
         btnLess.disabled = true;
         btnLess.className = 'py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-600 font-black text-[11px] uppercase tracking-wider cursor-not-allowed';
-        btnLess.innerHTML = `MORE ONLY (${tier})`;
+        btnLess.innerHTML = `MORE ONLY (${tier})<span id="pm-btn-less-line" class="hidden">${curLine}</span>`;
       } else {
         btnLess.disabled = false;
         btnLess.className = 'py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-purple-600/25 active:scale-95';
