@@ -27,13 +27,18 @@
       box-sizing: border-box;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background-color: #09090d;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
       overscroll-behavior-y: none;
       padding-top: var(--sat);
-      padding-bottom: calc(9.2rem + var(--sab));
+      padding-bottom: calc(9.5rem + var(--sab));
     }
 
     input, select, textarea {
@@ -45,7 +50,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .pp-header {
-      background: rgba(9, 9, 13, 0.92);
+      background: rgba(9, 9, 13, 0.94);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
@@ -58,7 +63,7 @@
 
     .pp-card-selected {
       border-color: #a855f7;
-      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 10px 26px rgba(168, 85, 247, 0.22);
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.55), 0 10px 26px rgba(168, 85, 247, 0.24);
     }
 
     .pp-card-goblin {
@@ -70,11 +75,11 @@
     }
 
     .pp-drawer {
-      background: rgba(17, 17, 26, 0.97);
+      background: rgba(17, 17, 26, 0.98);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid #2d2d44;
-      padding-bottom: calc(0.7rem + var(--sab));
+      padding-bottom: calc(0.75rem + var(--sab));
     }
 
     @keyframes pulseLive {
@@ -117,10 +122,10 @@
             <span class="font-black tracking-tight text-sm text-white">EDGEPICKS</span>
             <span id="feed-mode-badge" class="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-live"></span>
-              <span id="feed-mode-text">LIVE ENGINE</span>
+              <span id="feed-mode-text">LIVE</span>
             </span>
           </div>
-          <div class="flex items-center gap-2 text-[11px] font-mono font-bold text-zinc-300">
+          <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold text-zinc-300">
             <button onclick="editBankroll()" class="hover:text-white flex items-center gap-1">
               <span class="text-emerald-400">$<span id="hdr-bankroll">5.50</span></span>
             </button>
@@ -181,22 +186,29 @@
         <span class="text-zinc-400 font-bold text-sm">&rsaquo;</span>
       </div>
 
-      <!-- Quick Action Bar: Search + +EV Filter + Auto-Build 2-Pick + Slips -->
+      <!-- Today's Live ESPN Games Strip (100% Free Live Slate) -->
+      <div id="live-games-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+      <!-- Quick Action Bar: Search + Sort + +EV Filter + Auto-Build 2-Pick + Slips -->
       <div class="flex items-center gap-1.5">
-        <div class="relative flex-1">
+        <div class="relative flex-1 min-w-0">
           <input id="board-search" type="text" placeholder="Search player or team..." oninput="renderBoard()"
             class="w-full bg-[#151520] border border-zinc-800 focus:border-purple-500 rounded-xl px-3 py-1.5 text-white placeholder-zinc-500 outline-none" />
         </div>
+        <button id="btn-sort-mode" onclick="cycleSortMode()" title="Cycle Sort Order"
+          class="shrink-0 px-2 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-300 transition">
+          Edge ↓
+        </button>
         <button id="btn-ev-only" onclick="toggleEvOnly()"
-          class="px-2.5 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition">
+          class="shrink-0 px-2 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition">
           +EV
         </button>
         <button onclick="autoBuildOptimalSlip()" title="Auto-Build Best +EV Cross-Team 2-Pick Slip"
-          class="px-2.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/45 text-[11px] font-extrabold text-purple-300 transition active:scale-95">
+          class="shrink-0 px-2.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/45 text-[11px] font-extrabold text-purple-300 transition active:scale-95">
           ⚡ 2-Pick
         </button>
         <button onclick="switchView('history')"
-          class="relative px-2.5 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-200 transition">
+          class="shrink-0 relative px-2.5 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-200 transition">
           <span>Slips</span>
           <span id="pending-slips-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
         </button>
@@ -204,8 +216,8 @@
 
       <!-- Sample Slate Notice Banner -->
       <div id="sample-notice" class="hidden bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
-        <span class="text-zinc-400">Showing <strong class="text-purple-300">Featured Slate</strong> • Add Odds API key in Settings for live lines</span>
-        <button onclick="switchView('setup')" class="text-emerald-400 font-extrabold underline shrink-0 ml-2">Connect</button>
+        <span class="text-zinc-400">Showing <strong class="text-purple-300">Featured Slate</strong> • Tap <strong class="text-white">+ Prop</strong> to load today's ESPN rosters or add Odds API key</span>
+        <button onclick="switchView('setup')" class="text-emerald-400 font-extrabold underline shrink-0 ml-2">Keys</button>
       </div>
 
       <!-- 2-Column Player Prop Cards -->
@@ -296,9 +308,12 @@
           Save & Sync Live Board
         </button>
 
-        <div class="pt-2 border-t border-zinc-800 flex justify-between items-center text-[11px]">
-          <span class="text-zinc-400">Board Data Controls</span>
+        <div class="pt-2 border-t border-zinc-800 flex flex-wrap justify-between items-center gap-2 text-[11px]">
           <button onclick="restoreFeaturedSlate()" class="text-purple-400 font-bold underline">Reload Featured Slate</button>
+          <div class="flex gap-3">
+            <button onclick="exportBackupJson()" class="text-emerald-400 font-bold underline">Copy Backup</button>
+            <button onclick="importBackupJson()" class="text-zinc-300 font-bold underline">Restore Backup</button>
+          </div>
         </div>
       </div>
 
@@ -312,9 +327,8 @@
   </main>
 
   <!-- ==================== PLAYER ANALYTICS & LINE CHANGER MODAL ==================== -->
-  <div id="player-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+  <div id="player-modal" onclick="if(event.target===this) closePlayerModal()" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
     <div class="bg-[#12121c] border-t sm:border border-purple-500/40 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- Header -->
       <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div id="pm-avatar-wrap" class="w-12 h-12 rounded-full bg-zinc-900 border border-purple-500/40 overflow-hidden flex items-center justify-center shrink-0"></div>
@@ -335,7 +349,7 @@
         <div id="pm-rec-box" class="rounded-2xl p-3 border flex items-center justify-between">
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-wider font-extrabold text-zinc-400">AI Verdict</span>
+              <span class="text-[10px] uppercase tracking-wider font-extrabold text-zinc-400">Quant Verdict</span>
               <span id="pm-conf-tag" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-black bg-emerald-500/20 text-emerald-300">80% HIT RATE</span>
             </div>
             <div id="pm-rec-title" class="text-sm font-black text-emerald-400 mt-0.5">BETTER PLAY: MORE</div>
@@ -369,7 +383,7 @@
           <div class="flex items-center justify-between gap-2">
             <button onclick="adjustModalLine(-0.5)" class="w-12 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-base font-black text-white active:scale-95">-0.5</button>
             <div class="flex-1 text-center bg-[#14141f] border border-purple-500/40 rounded-xl py-1">
-              <input id="pm-line-input" type="number" step="0.5" oninput="onModalLineTyped()"
+              <input id="pm-line-input" type="number" inputmode="decimal" step="0.5" oninput="onModalLineTyped()"
                 class="w-full bg-transparent text-center font-mono text-xl font-black text-white outline-none" />
               <div id="pm-stat-label" class="text-[10px] font-bold text-zinc-400 uppercase">Points</div>
             </div>
@@ -392,7 +406,7 @@
               <div id="pm-szn-hit" class="font-mono text-xs font-black text-purple-300 mt-0.5">--</div>
             </div>
             <div class="bg-[#14141f] rounded-xl p-2 border border-zinc-800/80">
-              <div class="text-[9px] text-zinc-400 font-bold">AVG</div>
+              <div class="text-[9px] text-zinc-400 font-bold">L10 AVG</div>
               <div id="pm-season-avg" class="font-mono text-xs font-black text-white mt-0.5">--</div>
             </div>
           </div>
@@ -423,12 +437,28 @@
     </div>
   </div>
 
-  <!-- ==================== ADD CUSTOM PROP MODAL ==================== -->
-  <div id="custom-prop-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-[#14141e] border-t sm:border border-zinc-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 space-y-3">
+  <!-- ==================== ADD CUSTOM PROP MODAL (WITH LIVE ESPN ROSTER PICKER) ==================== -->
+  <div id="custom-prop-modal" onclick="if(event.target===this) closeCustomPropModal()" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-[#14141e] border-t sm:border border-zinc-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-white">Add PrizePicks Prop (Auto-Fetches ESPN Stats)</h3>
+        <h3 class="text-sm font-black text-white">Add PrizePicks Prop (Live ESPN Roster & Logs)</h3>
         <button onclick="closeCustomPropModal()" class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- 1-Tap Live Game & Roster Quick-Fill -->
+      <div id="cp-roster-picker-box" class="bg-zinc-950 border border-purple-500/30 rounded-xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase font-extrabold text-purple-300">Quick-Fill From Today's Live Games</span>
+          <span id="cp-roster-status" class="text-[10px] font-mono text-zinc-500">ESPN Live</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="cp-game-select" onchange="onCustomGameSelected()" class="w-full bg-[#14141e] border border-zinc-800 rounded-lg px-2 py-1.5 text-white outline-none">
+            <option value="">1. Pick Today's Game...</option>
+          </select>
+          <select id="cp-roster-select" onchange="onCustomRosterSelected()" class="w-full bg-[#14141e] border border-zinc-800 rounded-lg px-2 py-1.5 text-white outline-none">
+            <option value="">2. Pick Player...</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
@@ -447,7 +477,7 @@
       <div class="grid grid-cols-3 gap-2">
         <div>
           <label class="block text-[10px] text-zinc-400 font-bold mb-1">Sport</label>
-          <select id="cp-sport" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-white outline-none">
+          <select id="cp-sport" onchange="populateCustomGameDropdown()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-white outline-none">
             <option>NBA</option>
             <option>NFL</option>
             <option>CBB</option>
@@ -463,6 +493,9 @@
             <option>Rebounds</option>
             <option>Assists</option>
             <option>PRA</option>
+            <option>Pts+Reb</option>
+            <option>Pts+Ast</option>
+            <option>Reb+Ast</option>
             <option>3PT Made</option>
             <option>Pass Yds</option>
             <option>Rush Yds</option>
@@ -475,22 +508,24 @@
         </div>
         <div>
           <label class="block text-[10px] text-zinc-400 font-bold mb-1">PrizePicks Line</label>
-          <input id="cp-line" type="number" step="0.5" placeholder="28.5"
+          <input id="cp-line" type="number" inputmode="decimal" step="0.5" placeholder="28.5"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-white outline-none" />
         </div>
       </div>
 
       <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
-        <div class="text-[10px] uppercase font-extrabold text-purple-400">Sharp Book Two-Way Odds (Optional)</div>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase font-extrabold text-purple-400">Sharp Book Odds (Leave Blank = Auto ESPN Hit-Rate Model)</span>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[10px] text-zinc-400 mb-1">Sharp MORE (Over)</label>
-            <input id="cp-over-odds" type="number" inputmode="text" value="-128"
+            <input id="cp-over-odds" type="text" inputmode="text" placeholder="Auto (e.g. -128)"
               class="w-full bg-[#14141e] border border-zinc-800 rounded-lg px-2.5 py-1.5 font-mono text-white outline-none" />
           </div>
           <div>
             <label class="block text-[10px] text-zinc-400 mb-1">Sharp LESS (Under)</label>
-            <input id="cp-under-odds" type="number" inputmode="text" value="-102"
+            <input id="cp-under-odds" type="text" inputmode="text" placeholder="Auto (e.g. -102)"
               class="w-full bg-[#14141e] border border-zinc-800 rounded-lg px-2.5 py-1.5 font-mono text-white outline-none" />
           </div>
         </div>
@@ -498,13 +533,13 @@
 
       <button onclick="createCustomBoardCard()"
         class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider">
-        Add Card & Fetch Season Stats
+        Add Card & Sync Game Logs
       </button>
     </div>
   </div>
 
   <!-- ==================== AI AUDITOR MODAL ==================== -->
-  <div id="ai-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+  <div id="ai-modal" onclick="if(event.target===this) closeAiModal()" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
     <div class="bg-[#14141e] border-t sm:border border-purple-500/30 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
         <h3 class="text-sm font-black text-white">✦ EdgePicks AI Quant Auditor</h3>
@@ -514,6 +549,10 @@
       <div id="ai-feed" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300">
           Ask me to audit your active slip, compare MORE vs LESS on any prop, or find the highest-hit-rate 2-pick play on your board.
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="quickAiPrompt('Audit my active lineup against our 2-leg, cross-team, and 70-90%+ hit rate rules.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-purple-300">Audit My Slip</button>
+          <button onclick="quickAiPrompt('Build the safest 2-leg cross-team PrizePicks entry from the current board with exact win probabilities and hit rates.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-emerald-300">Best 2-Pick Play</button>
         </div>
       </div>
 
@@ -547,42 +586,44 @@
         <div id="drawer-audit-box" class="hidden rounded-xl p-2.5 text-[11px] font-medium"></div>
         <div id="drawer-picks-list" class="space-y-2"></div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-power-play" onclick="setPlayType('power')"
-            class="p-2.5 rounded-xl border text-left transition bg-purple-600/20 border-purple-500">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-white">Power Play</span>
-              <span id="power-mult-label" class="font-mono text-xs font-black text-emerald-400">3x</span>
-            </div>
-            <div class="text-[10px] text-zinc-400 mt-0.5">All picks must hit</div>
-          </button>
+        <div id="drawer-controls" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-power-play" onclick="setPlayType('power')"
+              class="p-2.5 rounded-xl border text-left transition bg-purple-600/20 border-purple-500">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-white">Power Play</span>
+                <span id="power-mult-label" class="font-mono text-xs font-black text-emerald-400">3x</span>
+              </div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">All picks must hit</div>
+            </button>
 
-          <button id="btn-flex-play" onclick="setPlayType('flex')"
-            class="p-2.5 rounded-xl border text-left transition bg-zinc-900 border-zinc-800">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-white">Flex Play</span>
-              <span id="flex-mult-label" class="font-mono text-xs font-black text-purple-300">3x</span>
+            <button id="btn-flex-play" onclick="setPlayType('flex')"
+              class="p-2.5 rounded-xl border text-left transition bg-zinc-900 border-zinc-800">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-white">Flex Play</span>
+                <span id="flex-mult-label" class="font-mono text-xs font-black text-purple-300">3x</span>
+              </div>
+              <div id="flex-sub-label" class="text-[10px] text-zinc-400 mt-0.5">Win even if 1-2 miss (3+)</div>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+              <span class="text-[11px] text-zinc-400 font-bold">Entry $</span>
+              <input id="entry-amount" type="number" inputmode="decimal" value="1.00" min="1" step="0.5" oninput="updateDrawerPayout()"
+                class="w-20 bg-transparent text-right font-mono font-black text-white outline-none" />
             </div>
-            <div id="flex-sub-label" class="text-[10px] text-zinc-400 mt-0.5">Win even if 1-2 miss (3+)</div>
+            <div class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-[11px] text-zinc-400 font-bold">To Win</span>
+              <span id="entry-payout" class="font-mono text-sm font-black text-emerald-400">$3.00</span>
+            </div>
+          </div>
+
+          <button onclick="placePrizePicksEntry()"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-400 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg active:scale-[0.99] transition">
+            Lock Entry & Auto-Track
           </button>
         </div>
-
-        <div class="flex items-center gap-2">
-          <div class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
-            <span class="text-[11px] text-zinc-400 font-bold">Entry $</span>
-            <input id="entry-amount" type="number" value="1.00" min="1" step="0.5" oninput="updateDrawerPayout()"
-              class="w-20 bg-transparent text-right font-mono font-black text-white outline-none" />
-          </div>
-          <div class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between">
-            <span class="text-[11px] text-zinc-400 font-bold">To Win</span>
-            <span id="entry-payout" class="font-mono text-sm font-black text-emerald-400">$3.00</span>
-          </div>
-        </div>
-
-        <button onclick="placePrizePicksEntry()"
-          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-400 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg active:scale-[0.99] transition">
-          Lock Entry & Auto-Track
-        </button>
       </div>
     </div>
   </div>
@@ -671,6 +712,36 @@
           if (tier === 'DEMON') factor *= 1.35;
         });
         return factor;
+      },
+      // Exact Poisson-Binomial expected value across all Power & Flex payout tiers
+      calcExactSlipEv(legs, playType, factor) {
+        const n = legs.length;
+        if (n < 2) return 0;
+        // dp[k] = probability of hitting exactly k legs
+        let dp = new Array(n + 1).fill(0);
+        dp[0] = 1;
+        for (let i = 0; i < n; i++) {
+          const p = legs[i].trueProb;
+          const next = new Array(n + 1).fill(0);
+          for (let k = 0; k <= i; k++) {
+            next[k] += dp[k] * (1 - p);
+            next[k + 1] += dp[k] * p;
+          }
+          dp = next;
+        }
+
+        let expectedReturn = 0;
+        if (playType === 'power') {
+          const mult = (PP_PAYOUTS.power[n] || 0) * factor;
+          expectedReturn = dp[n] * mult;
+        } else {
+          const table = PP_PAYOUTS.flex[n] || {};
+          Object.entries(table).forEach(([hitsStr, baseMult]) => {
+            const h = parseInt(hitsStr, 10);
+            expectedReturn += (dp[h] || 0) * (baseMult * factor);
+          });
+        }
+        return (expectedReturn - 1) * 100;
       }
     };
 
@@ -706,7 +777,7 @@
     const FEATURED_SLATE = [
       {
         id: 'feat-1', sport: 'NBA', espnId: '3945274', player: 'Luka Doncic', team: 'DAL',
-        matchup: 'DAL @ PHX • Tonight', stat: 'Points', baseLine: 28.5, line: 28.5,
+        matchup: 'Featured • DAL', stat: 'Points', baseLine: 28.5, line: 28.5,
         baseOverProb: 0.594, baseUnderProb: 0.406, overProb: 0.594, underProb: 0.406,
         overEv: 9.3, underEv: -25.3, isSample: true,
         sampleLogs: [
@@ -719,7 +790,7 @@
       },
       {
         id: 'feat-2', sport: 'NBA', espnId: '4278073', player: 'Shai Gilgeous-Alexander', team: 'OKC',
-        matchup: 'OKC vs DEN • Tonight', stat: 'Points', baseLine: 31.5, line: 31.5,
+        matchup: 'Featured • OKC', stat: 'Points', baseLine: 31.5, line: 31.5,
         baseOverProb: 0.582, baseUnderProb: 0.418, overProb: 0.582, underProb: 0.418,
         overEv: 7.1, underEv: -23.1, isSample: true,
         sampleLogs: [
@@ -732,7 +803,7 @@
       },
       {
         id: 'feat-3', sport: 'NBA', espnId: '3112335', player: 'Nikola Jokic', team: 'DEN',
-        matchup: 'DEN @ OKC • Tonight', stat: 'PRA', baseLine: 48.5, line: 48.5,
+        matchup: 'Featured • DEN', stat: 'PRA', baseLine: 48.5, line: 48.5,
         baseOverProb: 0.588, baseUnderProb: 0.412, overProb: 0.588, underProb: 0.412,
         overEv: 8.2, underEv: -24.2, isSample: true,
         sampleLogs: [
@@ -745,7 +816,7 @@
       },
       {
         id: 'feat-4', sport: 'NBA', espnId: '4432166', player: 'Anthony Edwards', team: 'MIN',
-        matchup: 'MIN vs BOS • Tonight', stat: '3PT Made', baseLine: 3.5, line: 3.5,
+        matchup: 'Featured • MIN', stat: '3PT Made', baseLine: 3.5, line: 3.5,
         baseOverProb: 0.576, baseUnderProb: 0.424, overProb: 0.576, underProb: 0.424,
         overEv: 6.0, underEv: -21.9, isSample: true,
         sampleLogs: [
@@ -758,7 +829,7 @@
       },
       {
         id: 'feat-5', sport: 'NBA', espnId: '3136193', player: 'Devin Booker', team: 'PHX',
-        matchup: 'PHX vs DAL • Tonight', stat: 'Assists', baseLine: 6.5, line: 6.5,
+        matchup: 'Featured • PHX', stat: 'Assists', baseLine: 6.5, line: 6.5,
         baseOverProb: 0.569, baseUnderProb: 0.431, overProb: 0.569, underProb: 0.431,
         overEv: 4.7, underEv: -20.7, isSample: true,
         sampleLogs: [
@@ -771,7 +842,7 @@
       },
       {
         id: 'feat-6', sport: 'NBA', espnId: '4065648', player: 'Jayson Tatum', team: 'BOS',
-        matchup: 'BOS @ MIN • Tonight', stat: 'Rebounds', baseLine: 8.5, line: 8.5,
+        matchup: 'Featured • BOS', stat: 'Rebounds', baseLine: 8.5, line: 8.5,
         baseOverProb: 0.422, baseUnderProb: 0.578, overProb: 0.422, underProb: 0.578,
         overEv: -22.3, underEv: 6.4, isSample: true,
         sampleLogs: [
@@ -784,7 +855,7 @@
       },
       {
         id: 'feat-nfl-1', sport: 'NFL', espnId: '3139477', player: 'Patrick Mahomes', team: 'KC',
-        matchup: 'KC @ BUF • Sun', stat: 'Pass Yds', baseLine: 264.5, line: 264.5,
+        matchup: 'Featured • KC', stat: 'Pass Yds', baseLine: 264.5, line: 264.5,
         baseOverProb: 0.579, baseUnderProb: 0.421, overProb: 0.579, underProb: 0.421,
         overEv: 6.5, underEv: -22.5, isSample: true,
         sampleLogs: [
@@ -797,7 +868,7 @@
       },
       {
         id: 'feat-nfl-2', sport: 'NFL', espnId: '3918298', player: 'Josh Allen', team: 'BUF',
-        matchup: 'BUF vs KC • Sun', stat: 'Rush Yds', baseLine: 42.5, line: 42.5,
+        matchup: 'Featured • BUF', stat: 'Rush Yds', baseLine: 42.5, line: 42.5,
         baseOverProb: 0.585, baseUnderProb: 0.415, overProb: 0.585, underProb: 0.415,
         overEv: 7.6, underEv: -23.6, isSample: true,
         sampleLogs: [
@@ -837,6 +908,8 @@
     let state = {
       sport: 'basketball_nba',
       statFilter: 'All',
+      gameFilter: 'All',
+      sortMode: 'edge', // 'edge' | 'hit'
       evOnly: false,
       cards: [],
       lineup: [],
@@ -847,12 +920,15 @@
       syncSeconds: 60,
       notifiedIds: [],
       espnCache: {},
+      liveGames: {},
+      rosterCache: {},
       lastOddsSync: null,
+      oddsRemaining: null,
       keys: { odds: '', groq: '', gemini: '' }
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem('edgepicks_pro_v4') || localStorage.getItem('edgepicks_pro_v3') || '{}');
+      const saved = JSON.parse(localStorage.getItem('edgepicks_pro_v5') || localStorage.getItem('edgepicks_pro_v4') || '{}');
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
       if (Array.isArray(saved.cards) && saved.cards.length) {
         state.cards = saved.cards.map(c => ({
@@ -867,6 +943,7 @@
       if (Array.isArray(saved.notifiedIds)) state.notifiedIds = saved.notifiedIds;
       if (saved.espnCache) state.espnCache = saved.espnCache;
       if (saved.lastOddsSync) state.lastOddsSync = saved.lastOddsSync;
+      if (saved.oddsRemaining) state.oddsRemaining = saved.oddsRemaining;
       if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
     } catch (e) {}
 
@@ -876,7 +953,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_pro_v4', JSON.stringify({
+        localStorage.setItem('edgepicks_pro_v5', JSON.stringify({
           bankroll: state.bankroll,
           cards: state.cards,
           lineup: state.lineup,
@@ -885,6 +962,7 @@
           notifiedIds: state.notifiedIds.slice(-100),
           espnCache: state.espnCache,
           lastOddsSync: state.lastOddsSync,
+          oddsRemaining: state.oddsRemaining,
           keys: state.keys
         }));
       } catch (e) {}
@@ -893,12 +971,48 @@
     function restoreFeaturedSlate() {
       state.cards = JSON.parse(JSON.stringify(FEATURED_SLATE));
       state.lineup = [];
+      state.gameFilter = 'All';
       saveState();
       renderSportStrip();
       renderStatStrip();
       renderBoard();
       renderDrawer();
       showToast('Featured slate restored');
+    }
+
+    // ==================== BACKUP & RESTORE JSON ====================
+    function exportBackupJson() {
+      const payload = JSON.stringify({
+        bankroll: state.bankroll,
+        entries: state.entries,
+        cards: state.cards.filter(c => c.isCustom),
+        keys: state.keys
+      });
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(payload).then(() => showToast('Backup copied to clipboard!')).catch(() => prompt('Copy backup JSON:', payload));
+      } else {
+        prompt('Copy backup JSON:', payload);
+      }
+    }
+
+    function importBackupJson() {
+      const raw = prompt('Paste EdgePicks backup JSON:');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (typeof data.bankroll === 'number') state.bankroll = data.bankroll;
+        if (Array.isArray(data.entries)) state.entries = data.entries;
+        if (Array.isArray(data.cards)) {
+          state.cards = [...data.cards, ...state.cards];
+        }
+        if (data.keys) state.keys = { ...state.keys, ...data.keys };
+        saveState();
+        renderBoard();
+        renderHistoryView();
+        showToast('Backup restored!');
+      } catch (e) {
+        showToast('Invalid JSON backup');
+      }
     }
 
     // ==================== PLAYER HEADSHOT HELPER ====================
@@ -954,8 +1068,8 @@
       countdown--;
       if (countdown <= 0) {
         countdown = state.syncSeconds;
-        // Free ESPN live box-score grading only — never drains Odds API quota in background
         checkLiveGrades(false);
+        fetchEspnScoreboardForSport(state.sport);
       }
       const el = document.getElementById('auto-timer-label');
       if (el) el.textContent = `ESPN ${countdown}s`;
@@ -971,14 +1085,94 @@
     async function runFullLiveSync(manual = false) {
       const spin = document.getElementById('sync-spin');
       if (spin) spin.classList.add('animate-spin');
-      await checkLiveGrades(manual);
+      await Promise.all([
+        checkLiveGrades(manual),
+        fetchEspnScoreboardForSport(state.sport)
+      ]);
       if (state.keys.odds) {
         await fetchLivePlayerProps(manual);
       } else if (manual) {
-        showToast('ESPN scores checked (Add Odds API key in Settings for live props)');
+        showToast('ESPN scoreboard & live box scores synced');
       }
       if (spin) spin.classList.remove('animate-spin');
       countdown = state.syncSeconds;
+    }
+
+    // ==================== FREE LIVE ESPN SCOREBOARD & ROSTER ENGINE ====================
+    async function fetchEspnScoreboardForSport(sportKey) {
+      const sportCfg = SPORTS.find(s => s.key === sportKey) || SPORTS[0];
+      try {
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const games = (data.events || []).map(ev => {
+          const comp = ev.competitions?.[0] || {};
+          const competitors = comp.competitors || [];
+          const home = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
+          const away = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
+          return {
+            id: ev.id,
+            shortName: ev.shortName || `${away.team?.abbreviation || 'AWY'} @ ${home.team?.abbreviation || 'HME'}`,
+            state: ev.status?.type?.state || 'pre',
+            detail: ev.status?.type?.shortDetail || 'Scheduled',
+            awayAbbr: (away.team?.abbreviation || 'AWY').toUpperCase(),
+            awayId: away.team?.id || null,
+            awayScore: away.score || '0',
+            homeAbbr: (home.team?.abbreviation || 'HME').toUpperCase(),
+            homeId: home.team?.id || null,
+            homeScore: home.score || '0'
+          };
+        });
+        state.liveGames[sportCfg.label] = games;
+        renderLiveGamesStrip();
+        return games;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderLiveGamesStrip() {
+      const strip = document.getElementById('live-games-strip');
+      if (!strip) return;
+      const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
+      const games = state.liveGames[sportLabel] || [];
+
+      if (!games.length) {
+        strip.innerHTML = '';
+        return;
+      }
+
+      const allChip = `<button onclick="selectGameFilter('All')"
+        class="shrink-0 px-2.5 py-1.5 rounded-xl border text-[10px] font-black transition ${
+          state.gameFilter === 'All'
+            ? 'bg-purple-600/25 border-purple-500 text-purple-200'
+            : 'bg-[#151520] border-zinc-800 text-zinc-400'
+        }">All Games (${games.length})</button>`;
+
+      const gameChips = games.map(g => {
+        const key = `${g.awayAbbr}@${g.homeAbbr}`;
+        const active = state.gameFilter === key;
+        const isLive = g.state === 'in';
+        const scoreTxt = (g.state === 'in' || g.state === 'post') ? `${g.awayScore}-${g.homeScore}` : g.detail.replace(/ - .*/, '');
+        return `<button onclick="selectGameFilter('${key}')"
+          class="shrink-0 px-2.5 py-1.5 rounded-xl border text-[10px] font-mono transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300 font-black'
+              : 'bg-[#151520] border-zinc-800 text-zinc-300'
+          }">
+          ${isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-live"></span>' : ''}
+          <span>${g.awayAbbr}@${g.homeAbbr}</span>
+          <span class="text-zinc-500">${scoreTxt}</span>
+        </button>`;
+      }).join('');
+
+      strip.innerHTML = allChip + gameChips;
+    }
+
+    function selectGameFilter(key) {
+      state.gameFilter = state.gameFilter === key ? 'All' : key;
+      renderLiveGamesStrip();
+      renderBoard();
     }
 
     // ==================== SPORT-SCOPED ESPN GAMELOGS & STAT MAPPING ====================
@@ -1001,12 +1195,14 @@
         return 0;
       };
 
-      if (statType === 'PRA') {
-        const p = getByNames(['points']) ?? getByLabel('PTS');
-        const r = getByNames(['rebounds', 'totalRebounds']) ?? getByLabel('REB');
-        const a = getByNames(['assists']) ?? getByLabel('AST');
-        return p + r + a;
-      }
+      const pts = () => getByNames(['points']) ?? getByLabel('PTS');
+      const reb = () => getByNames(['rebounds', 'totalRebounds']) ?? getByLabel('REB');
+      const ast = () => getByNames(['assists']) ?? getByLabel('AST');
+
+      if (statType === 'PRA') return pts() + reb() + ast();
+      if (statType === 'Pts+Reb') return pts() + reb();
+      if (statType === 'Pts+Ast') return pts() + ast();
+      if (statType === 'Reb+Ast') return reb() + ast();
 
       const nameMap = {
         'Points': ['points'],
@@ -1042,7 +1238,6 @@
         const sData = await sRes.json();
         const items = sData.items || [];
 
-        // Match exact sport/league so shared names (e.g. Josh Allen) don't collide across leagues
         const athlete = items.find(it =>
           it.league?.toLowerCase() === sportCfg.leagueSlug.toLowerCase() ||
           it.sport?.toLowerCase() === sportCfg.espn.split('/')[0].toLowerCase()
@@ -1101,9 +1296,7 @@
         state.cards.forEach(c => {
           if (c.sport === sportLabel && c.player.toLowerCase() === playerName.toLowerCase()) {
             c.espnId = athlete.id;
-            if (resolvedTeam && (c.team.includes('@') || c.team === 'TM')) {
-              c.team = resolvedTeam;
-            }
+            if (resolvedTeam) c.team = resolvedTeam;
           }
         });
 
@@ -1114,15 +1307,14 @@
       }
     }
 
-    // ==================== LIVE BOX-SCORE GRADING & PUSH REVERTS ====================
+    // ==================== LIVE BOX-SCORE GRADING, DNP VOIDS & PUSH REVERTS ====================
     function settleEntryWithPushes(entry) {
       const legs = entry.legs || [];
       const hits = legs.filter(l => l.grade === 'HIT').length;
       const misses = legs.filter(l => l.grade === 'MISS').length;
-      const pushes = legs.filter(l => l.grade === 'PUSH').length;
+      const pushes = legs.filter(l => l.grade === 'PUSH' || l.grade === 'DNP').length;
       const pending = legs.filter(l => l.grade === 'PENDING').length;
 
-      // Early Power Play bust even if other games are still pending
       if (entry.playType === 'power' && misses > 0) {
         return { settled: true, status: 'lost', payout: 0, note: 'Missed leg' };
       }
@@ -1131,31 +1323,29 @@
         return { settled: false };
       }
 
-      const activeCount = hits + misses;
-      const factor = entry.multFactor || 1.0;
+      const activeLegs = legs.filter(l => l.grade === 'HIT' || l.grade === 'MISS');
+      const activeCount = activeLegs.length;
+      // Calculate multiplier factor ONLY from non-pushed active legs
+      const activeFactor = MathCore.calcMultFactor(activeLegs);
 
-      // All legs pushed -> full stake refund
       if (activeCount === 0) {
-        return { settled: true, status: 'won', payout: entry.stake, note: 'All-Push Refund (1x)' };
+        return { settled: true, status: 'won', payout: entry.stake, note: 'All-Push/DNP Refund (1x)' };
       }
 
-      // 1 active leg left after push(es) on a 2-pick entry -> PrizePicks 1.5x if HIT, Loss if MISS
       if (activeCount === 1) {
         if (hits === 1) {
-          const payout = Number((entry.stake * 1.5 * factor).toFixed(2));
-          return { settled: true, status: 'won', payout, note: 'Push Revert 1-Hit (1.5x)' };
+          const payout = Number((entry.stake * 1.5 * activeFactor).toFixed(2));
+          return { settled: true, status: 'won', payout, note: 'Push/DNP Revert 1-Hit (1.5x)' };
         }
-        return { settled: true, status: 'lost', payout: 0, note: 'Push Revert Loss' };
+        return { settled: true, status: 'lost', payout: 0, note: 'Push/DNP Revert Loss' };
       }
 
-      // 2+ active legs remain: determine effective play type & multiplier
-      // Note: 3-Pick Flex with 1 push reverts to 2-Pick Power (3x for 2/2)
       const effectivePlayType = (entry.playType === 'flex' && activeCount === 2) ? 'power' : entry.playType;
 
       if (effectivePlayType === 'power') {
         if (misses === 0 && hits === activeCount) {
           const baseMult = PP_PAYOUTS.power[activeCount] || 3;
-          const finalMult = Number((baseMult * factor).toFixed(2));
+          const finalMult = Number((baseMult * activeFactor).toFixed(2));
           const payout = Number((entry.stake * finalMult).toFixed(2));
           const note = pushes > 0 ? `Reverted ${activeCount}-Power (${finalMult}x)` : `Power Hit (${finalMult}x)`;
           return { settled: true, status: 'won', payout, note };
@@ -1163,11 +1353,10 @@
         return { settled: true, status: 'lost', payout: 0, note: 'Missed leg' };
       }
 
-      // Flex Play (3, 4, 5, or 6 active legs)
       const flexTable = PP_PAYOUTS.flex[activeCount] || {};
       const baseMult = flexTable[hits] || 0;
       if (baseMult > 0) {
-        const finalMult = Number((baseMult * factor).toFixed(2));
+        const finalMult = Number((baseMult * activeFactor).toFixed(2));
         const payout = Number((entry.stake * finalMult).toFixed(2));
         const note = pushes > 0
           ? `Reverted ${hits}/${activeCount} Flex (${finalMult}x)`
@@ -1183,7 +1372,6 @@
       updateLiveSlipBanner();
       if (!pendingEntries.length) return;
 
-      // Per-cycle request cache so multiple entries sharing a sport/game fetch ESPN once
       const sbCache = {};
       const sumCache = {};
       let stateChanged = false;
@@ -1201,8 +1389,7 @@
             const sbData = sbCache[sportCfg.espn];
             if (!sbData) continue;
 
-            // Match by player's team abbreviation or matchup tokens
-            const teamTokens = leg.team.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+            const teamTokens = [leg.team, leg.awayTeam, leg.homeTeam].filter(Boolean).map(t => t.toUpperCase());
             const matchingEvent = (sbData.events || []).find(ev => {
               const comps = ev.competitions?.[0]?.competitors || [];
               const abbrs = comps.map(c => c.team?.abbreviation?.toUpperCase());
@@ -1224,28 +1411,35 @@
               const sumData = sumCache[sumKey];
 
               if (sumData) {
-                const liveVal = extractPlayerStatFromBoxscore(sumData, leg.player, leg.stat);
-                if (liveVal !== null) {
-                  leg.liveVal = liveVal;
+                const boxRes = extractPlayerStatFromBoxscore(sumData, leg.player, leg.stat);
+                if (boxRes.dnp && statusState === 'post') {
+                  leg.grade = 'DNP';
+                  leg.gameClock = 'DNP / Void';
+                  stateChanged = true;
+                } else if (boxRes.value !== null) {
+                  leg.liveVal = boxRes.value;
                   stateChanged = true;
 
                   if (statusState === 'in') {
-                    // In-game deterministic outcomes (works for both .5 and whole-number lines)
-                    if (leg.pick === 'MORE' && liveVal > leg.line) {
+                    if (leg.pick === 'MORE' && boxRes.value > leg.line) {
                       leg.grade = 'HIT';
-                    } else if (leg.pick === 'LESS' && liveVal > leg.line) {
+                    } else if (leg.pick === 'LESS' && boxRes.value > leg.line) {
                       leg.grade = 'MISS';
                     }
                   } else if (statusState === 'post') {
-                    // Final game grading including exact Push / Tie detection
-                    if (liveVal === leg.line) {
+                    if (boxRes.value === leg.line) {
                       leg.grade = 'PUSH';
                     } else if (leg.pick === 'MORE') {
-                      leg.grade = liveVal > leg.line ? 'HIT' : 'MISS';
+                      leg.grade = boxRes.value > leg.line ? 'HIT' : 'MISS';
                     } else {
-                      leg.grade = liveVal < leg.line ? 'HIT' : 'MISS';
+                      leg.grade = boxRes.value < leg.line ? 'HIT' : 'MISS';
                     }
                   }
+                } else if (statusState === 'post') {
+                  // Player completely absent from final game boxscore -> DNP void
+                  leg.grade = 'DNP';
+                  leg.gameClock = 'DNP / Void';
+                  stateChanged = true;
                 }
               }
             }
@@ -1307,14 +1501,17 @@
             a.athlete?.displayName?.toLowerCase().includes(target)
           );
           if (!athleteRow) continue;
-          const stats = athleteRow.stats || [];
+          if (athleteRow.didNotPlay) return { value: null, dnp: true };
 
-          if (statType === 'PRA') {
-            const p = parseFloat(stats[names.indexOf('PTS')]) || 0;
-            const r = parseFloat(stats[names.indexOf('REB')]) || 0;
-            const a = parseFloat(stats[names.indexOf('AST')]) || 0;
-            return p + r + a;
-          }
+          const stats = athleteRow.stats || [];
+          const pts = () => parseFloat(stats[names.indexOf('PTS')]) || 0;
+          const reb = () => parseFloat(stats[names.indexOf('REB')]) || 0;
+          const ast = () => parseFloat(stats[names.indexOf('AST')]) || 0;
+
+          if (statType === 'PRA') return { value: pts() + reb() + ast(), dnp: false };
+          if (statType === 'Pts+Reb') return { value: pts() + reb(), dnp: false };
+          if (statType === 'Pts+Ast') return { value: pts() + ast(), dnp: false };
+          if (statType === 'Reb+Ast') return { value: reb() + ast(), dnp: false };
 
           const keyMap = {
             'Points': ['points'],
@@ -1333,7 +1530,7 @@
           for (const k of (keyMap[statType] || [])) {
             const kIdx = keys.indexOf(k);
             if (kIdx >= 0 && stats[kIdx] !== undefined) {
-              return parseFloat(String(stats[kIdx]).split('-')[0]) || 0;
+              return { value: parseFloat(String(stats[kIdx]).split('-')[0]) || 0, dnp: false };
             }
           }
 
@@ -1344,14 +1541,14 @@
           };
           const idx = names.indexOf(codeMap[statType] || 'PTS');
           if (idx >= 0 && stats[idx] !== undefined) {
-            return parseFloat(String(stats[idx]).split('-')[0]) || 0;
+            return { value: parseFloat(String(stats[idx]).split('-')[0]) || 0, dnp: false };
           }
         }
       }
-      return null;
+      return { value: null, dnp: false };
     }
 
-    // ==================== LIVE ODDS API FETCHER (MANUAL SYNC + FULL SLATE) ====================
+    // ==================== LIVE ODDS API FETCHER (QUOTA-PROTECTED + AUTO TEAM/HEADSHOT ENRICH) ====================
     async function fetchLivePlayerProps(manual = false) {
       const apiKey = state.keys.odds.trim();
       if (!apiKey) return;
@@ -1359,19 +1556,23 @@
       try {
         const evRes = await fetch(`https://api.the-odds-api.com/v4/sports/${state.sport}/events?apiKey=${encodeURIComponent(apiKey)}`);
         if (!evRes.ok) throw new Error(`Events Error ${evRes.status}`);
+        const remHdr = evRes.headers.get('x-requests-remaining');
+        if (remHdr) state.oddsRemaining = remHdr;
+
         const events = await evRes.json();
         const slateGames = events.slice(0, 12);
 
         const sportCfg = SPORTS.find(s => s.key === state.sport);
         const newCards = [];
 
-        // Fetch slate games in parallel batches of 4 for speed without rate-limiting
         for (let i = 0; i < slateGames.length; i += 4) {
           const batch = slateGames.slice(i, i + 4);
           const batchResults = await Promise.all(batch.map(async (game) => {
             const propUrl = `https://api.the-odds-api.com/v4/sports/${state.sport}/events/${game.id}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${sportCfg.markets}&oddsFormat=american`;
             const pRes = await fetch(propUrl);
             if (!pRes.ok) return [];
+            const r = pRes.headers.get('x-requests-remaining');
+            if (r) state.oddsRemaining = r;
             const pData = await pRes.json();
             return parseEventPlayerProps(pData, sportCfg.label);
           }));
@@ -1399,7 +1600,15 @@
         saveState();
         renderStatStrip();
         renderBoard();
-        if (manual) showToast(`Synced ${newCards.length} live props across ${slateGames.length} games`);
+        if (manual) showToast(`Synced ${newCards.length} live props (${state.oddsRemaining || '?'} API reqs left)`);
+
+        // Background enrich top 10 props with real ESPN team abbreviations, headshots & L10 logs
+        const uncachedTop = newCards.filter(c => !state.espnCache[`${sportCfg.label}:${c.player.toLowerCase()}`]).slice(0, 10);
+        if (uncachedTop.length) {
+          Promise.all(uncachedTop.map(c => fetchEspnPlayerStats(c.player, sportCfg.label, c.stat))).then(() => {
+            renderBoard();
+          });
+        }
       } catch (err) {
         if (manual) showToast(err.message || 'Prop sync error');
       }
@@ -1436,14 +1645,17 @@
         const dv = MathCore.devig(avgOver, avgUnder);
 
         const cachedAthlete = state.espnCache[`${sportLabel}:${b.player.toLowerCase()}`];
-        const playerTeam = cachedAthlete?.team || awayAbbr;
+        const playerTeam = cachedAthlete?.team || `${awayAbbr}/${homeAbbr}`;
 
         cards.push({
-          id: `${eventData.id}-${idx}-${b.player.replace(/\s+/g, '')}`,
+          id: `${eventData.id}-${idx}-${b.player.replace(/[^a-zA-Z0-9]/g, '')}`,
           sport: sportLabel,
           espnId: cachedAthlete?.athleteId || null,
           player: b.player,
           team: playerTeam,
+          awayTeam: awayAbbr,
+          homeTeam: homeAbbr,
+          gameKey: `${awayAbbr}@${homeAbbr}`,
           matchup: `${matchupShort} • ${gameTime}`,
           stat: b.stat,
           baseLine: b.line,
@@ -1583,7 +1795,6 @@
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400';
       }
 
-      // Always shift from immutable baseOverProb so probabilities never compound/drift
       const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
       const adjOverProb = MathCore.shiftProbability(baseOver, card.baseLine, curLine, true);
       const adjUnderProb = 1 - adjOverProb;
@@ -1673,7 +1884,8 @@
       }
 
       recEv.textContent = `${bestEv >= 0 ? '+' : ''}${bestEv.toFixed(1)}%`;
-      document.getElementById('pm-rec-reason').textContent = `No-Vig Win Prob: ${(bestProb * 100).toFixed(1)}% • ${tier} Line`;
+      const sourceTag = card.isEmpirical ? 'ESPN Empirical' : 'No-Vig Sharp';
+      document.getElementById('pm-rec-reason').textContent = `${sourceTag}: ${(bestProb * 100).toFixed(1)}% Win (BE: 54.3%)`;
     }
 
     function lockModalPick(direction) {
@@ -1681,7 +1893,6 @@
       if (!card) return;
       const newLine = parseFloat(document.getElementById('pm-line-input').value) || card.line;
 
-      // Always compute from immutable baseOverProb so resetting restores exact odds
       const baseOver = typeof card.baseOverProb === 'number' ? card.baseOverProb : card.overProb;
       card.line = newLine;
       card.overProb = MathCore.shiftProbability(baseOver, card.baseLine, newLine, true);
@@ -1716,7 +1927,7 @@
       }
 
       const leg1 = candidates[0];
-      const leg2 = candidates.find(x => x.card.team.toLowerCase() !== leg1.card.team.toLowerCase());
+      const leg2 = candidates.find(x => !areSameTeamConflict(leg1.card, x.card));
       if (!leg2) {
         showToast('Need +EV props from 2 different teams');
         return;
@@ -1727,6 +1938,8 @@
         sport: item.card.sport,
         player: item.card.player,
         team: item.card.team,
+        awayTeam: item.card.awayTeam || null,
+        homeTeam: item.card.homeTeam || null,
         stat: item.card.stat,
         line: item.card.line,
         baseLine: item.card.baseLine,
@@ -1743,9 +1956,98 @@
       showToast(`Built top cross-team 2-Pick (+${((leg1.ev + leg2.ev)/2).toFixed(1)}% avg EV)`);
     }
 
-    // ==================== CUSTOM PROP CREATOR & DELETE ====================
-    function openCustomPropModal() { document.getElementById('custom-prop-modal').classList.remove('hidden'); }
+    function areSameTeamConflict(itemA, itemB) {
+      if (itemA.player.toLowerCase() === itemB.player.toLowerCase()) return true;
+      const tA = (itemA.team || '').toUpperCase();
+      const tB = (itemB.team || '').toUpperCase();
+      if (!tA.includes('/') && !tB.includes('/')) {
+        return tA === tB;
+      }
+      // If one card still has unresolved "AWY/HME" matchup tag, block only if it matches the exact same unresolved pair
+      return tA === tB;
+    }
+
+    // ==================== CUSTOM PROP CREATOR & LIVE ESPN ROSTER PICKER ====================
+    async function openCustomPropModal() {
+      document.getElementById('custom-prop-modal').classList.remove('hidden');
+      const sportLabel = SPORTS.find(s => s.key === state.sport)?.label || 'NBA';
+      document.getElementById('cp-sport').value = sportLabel;
+      await populateCustomGameDropdown();
+    }
     function closeCustomPropModal() { document.getElementById('custom-prop-modal').classList.add('hidden'); }
+
+    async function populateCustomGameDropdown() {
+      const sportLabel = document.getElementById('cp-sport').value;
+      const sportCfg = SPORTS.find(s => s.label === sportLabel) || SPORTS[0];
+      const gameSel = document.getElementById('cp-game-select');
+      const rosSel = document.getElementById('cp-roster-select');
+      gameSel.innerHTML = `<option value="">Loading ${sportLabel} games...</option>`;
+      rosSel.innerHTML = `<option value="">2. Pick Player...</option>`;
+
+      let games = state.liveGames[sportLabel];
+      if (!games || !games.length) {
+        games = await fetchEspnScoreboardForSport(sportCfg.key);
+      }
+
+      if (!games || !games.length) {
+        gameSel.innerHTML = `<option value="">No live ${sportLabel} games today</option>`;
+        return;
+      }
+
+      gameSel.innerHTML = `<option value="">1. Pick Today's Game (${games.length})...</option>` +
+        games.map(g => `<option value="${g.awayId}|${g.awayAbbr}|${g.homeId}|${g.homeAbbr}">${g.awayAbbr} @ ${g.homeAbbr} (${g.detail.replace(/ - .*/, '')})</option>`).join('');
+    }
+
+    async function onCustomGameSelected() {
+      const val = document.getElementById('cp-game-select').value;
+      const rosSel = document.getElementById('cp-roster-select');
+      if (!val) {
+        rosSel.innerHTML = `<option value="">2. Pick Player...</option>`;
+        return;
+      }
+      const [awayId, awayAbbr, homeId, homeAbbr] = val.split('|');
+      const sportLabel = document.getElementById('cp-sport').value;
+      const sportCfg = SPORTS.find(s => s.label === sportLabel) || SPORTS[0];
+
+      rosSel.innerHTML = `<option value="">Loading rosters...</option>`;
+      try {
+        const fetchTeam = async (tId, tAbbr) => {
+          if (!tId) return [];
+          const cacheKey = `${sportLabel}:${tId}`;
+          if (state.rosterCache[cacheKey]) return state.rosterCache[cacheKey];
+          const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/teams/${tId}/roster`);
+          if (!res.ok) return [];
+          const data = await res.json();
+          const list = [];
+          (data.athletes || []).forEach(group => {
+            const items = group.items || (group.fullName ? [group] : []);
+            items.forEach(p => {
+              if (p.fullName) list.push({ id: p.id, name: p.fullName, team: tAbbr, pos: p.position?.abbreviation || '' });
+            });
+          });
+          state.rosterCache[cacheKey] = list;
+          return list;
+        };
+
+        const [awayPlayers, homePlayers] = await Promise.all([
+          fetchTeam(awayId, awayAbbr),
+          fetchTeam(homeId, homeAbbr)
+        ]);
+        const allPlayers = [...awayPlayers, ...homePlayers];
+        rosSel.innerHTML = `<option value="">2. Pick Player (${allPlayers.length})...</option>` +
+          allPlayers.map(p => `<option value="${p.name}|${p.team}|${p.id}">${p.team} • ${p.name} (${p.pos})</option>`).join('');
+      } catch (e) {
+        rosSel.innerHTML = `<option value="">Enter name manually below</option>`;
+      }
+    }
+
+    function onCustomRosterSelected() {
+      const val = document.getElementById('cp-roster-select').value;
+      if (!val) return;
+      const [name, team] = val.split('|');
+      document.getElementById('cp-player').value = name;
+      document.getElementById('cp-team').value = team;
+    }
 
     function deleteCard(cardId, event) {
       if (event) event.stopPropagation();
@@ -1764,15 +2066,17 @@
       const sport = document.getElementById('cp-sport').value;
       const stat = document.getElementById('cp-stat').value;
       const line = parseFloat(document.getElementById('cp-line').value);
-      const overOdds = parseFloat(document.getElementById('cp-over-odds').value) || -115;
-      const underOdds = parseFloat(document.getElementById('cp-under-odds').value) || -115;
+      const rawOver = document.getElementById('cp-over-odds').value.trim();
+      const rawUnder = document.getElementById('cp-under-odds').value.trim();
 
       if (!player || !team || isNaN(line)) {
         showToast('Enter player, team, and line');
         return;
       }
 
-      const dv = MathCore.devig(overOdds, underOdds);
+      const hasSharpOdds = rawOver !== '' && rawUnder !== '' && !isNaN(parseFloat(rawOver)) && !isNaN(parseFloat(rawUnder));
+      const dv = hasSharpOdds ? MathCore.devig(parseFloat(rawOver), parseFloat(rawUnder)) : { overProb: 0.5, underProb: 0.5 };
+
       const card = {
         id: `custom-${Date.now()}`,
         sport,
@@ -1789,6 +2093,7 @@
         overEv: MathCore.calcDfsEv(dv.overProb),
         underEv: MathCore.calcDfsEv(dv.underProb),
         isCustom: true,
+        isEmpirical: !hasSharpOdds,
         isSample: false
       };
 
@@ -1799,13 +2104,30 @@
       renderSportStrip();
       renderStatStrip();
       renderBoard();
-      showToast(`${player} added — syncing ESPN stats...`);
+      showToast(`${player} added — syncing ESPN logs...`);
 
-      await fetchEspnPlayerStats(player, sport, stat);
+      const stats = await fetchEspnPlayerStats(player, sport, stat);
+      // If user left sharp odds blank, compute empirical hit-rate probability from real ESPN L10/L20 game logs
+      if (!hasSharpOdds && stats?.last20?.length) {
+        const logs = stats.last20;
+        const overHits = logs.filter(g => g.val > line).length;
+        const underHits = logs.filter(g => g.val < line).length;
+        const total = logs.length;
+        // Laplace-smoothed empirical probability clamped to [0.20, 0.80]
+        const empOver = Math.max(0.20, Math.min(0.80, (overHits + 1) / (total + 2)));
+        const empUnder = Math.max(0.20, Math.min(0.80, (underHits + 1) / (total + 2)));
+        card.baseOverProb = empOver;
+        card.baseUnderProb = empUnder;
+        card.overProb = empOver;
+        card.underProb = empUnder;
+        card.overEv = MathCore.calcDfsEv(empOver);
+        card.underEv = MathCore.calcDfsEv(empUnder);
+        saveState();
+      }
       renderBoard();
     }
 
-    // ==================== BOARD & STRIPS ====================
+    // ==================== BOARD, SORTING & STRIPS ====================
     function renderSportStrip() {
       const el = document.getElementById('sport-strip');
       if (!el) return;
@@ -1821,9 +2143,12 @@
     function selectSport(key) {
       state.sport = key;
       state.statFilter = 'All';
+      state.gameFilter = 'All';
       renderSportStrip();
       renderStatStrip();
+      renderLiveGamesStrip();
       renderBoard();
+      fetchEspnScoreboardForSport(key);
     }
 
     function renderStatStrip() {
@@ -1847,13 +2172,32 @@
       renderBoard();
     }
 
+    function cycleSortMode() {
+      state.sortMode = state.sortMode === 'edge' ? 'hit' : 'edge';
+      const btn = document.getElementById('btn-sort-mode');
+      if (btn) btn.textContent = state.sortMode === 'edge' ? 'Edge ↓' : 'Hit% ↓';
+      renderBoard();
+    }
+
     function toggleEvOnly() {
       state.evOnly = !state.evOnly;
       const btn = document.getElementById('btn-ev-only');
       btn.className = state.evOnly
-        ? 'px-2.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-[11px] font-extrabold text-emerald-400 transition'
-        : 'px-2.5 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition';
+        ? 'shrink-0 px-2 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-[11px] font-extrabold text-emerald-400 transition'
+        : 'shrink-0 px-2 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-400 transition';
       renderBoard();
+    }
+
+    function getCardL10HitPct(card) {
+      const leanMore = card.overEv >= card.underEv;
+      const logs = getLogsForCard(card);
+      if (logs.length) {
+        const l10 = logs.slice(0, 10);
+        const hits = l10.filter(g => leanMore ? g.val > card.line : g.val < card.line).length;
+        return Math.round((hits / l10.length) * 100);
+      }
+      if (card.sznHitPct) return card.sznHitPct;
+      return Math.round((leanMore ? card.overProb : card.underProb) * 100);
     }
 
     function renderBoard() {
@@ -1866,10 +2210,24 @@
       const filtered = state.cards.filter(c => {
         if (c.sport !== sportLabel) return false;
         if (state.statFilter !== 'All' && c.stat !== state.statFilter) return false;
+        if (state.gameFilter !== 'All') {
+          const [away, home] = state.gameFilter.split('@');
+          const matchesGame = c.gameKey === state.gameFilter ||
+            c.team.toUpperCase().includes(away) ||
+            c.team.toUpperCase().includes(home);
+          if (!matchesGame) return false;
+        }
         const bestEv = Math.max(c.overEv, c.underEv);
         if (state.evOnly && bestEv <= 0) return false;
         if (q && !c.player.toLowerCase().includes(q) && !c.team.toLowerCase().includes(q)) return false;
         return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sortMode === 'hit') {
+          return getCardL10HitPct(b) - getCardL10HitPct(a);
+        }
+        return Math.max(b.overEv, b.underEv) - Math.max(a.overEv, a.underEv);
       });
 
       const hasSample = filtered.some(c => c.isSample);
@@ -1882,13 +2240,13 @@
         grid.innerHTML = `
           <div class="col-span-2 pp-card rounded-2xl p-6 text-center space-y-3">
             <div class="w-10 h-10 rounded-full bg-purple-600/20 text-purple-400 flex items-center justify-center mx-auto font-black">P</div>
-            <div class="text-sm font-black text-white">No Props on ${sportLabel} Board</div>
+            <div class="text-sm font-black text-white">No Props Matching Filter on ${sportLabel}</div>
             <p class="text-xs text-zinc-400 leading-relaxed">
-              Tap <strong>+ Prop</strong> to enter any PrizePicks line, or tap <strong>Sync</strong> with your Odds API key.
+              Tap <strong>+ Prop</strong> to pick any player from today's live ESPN rosters, or clear your filters.
             </p>
             <div class="flex justify-center gap-2">
               <button onclick="openCustomPropModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">+ Add Prop</button>
-              <button onclick="restoreFeaturedSlate()" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-xs">Featured Slate</button>
+              <button onclick="state.gameFilter='All';state.statFilter='All';state.evOnly=false;renderStatStrip();renderLiveGamesStrip();renderBoard();" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-xs">Reset Filters</button>
             </div>
           </div>`;
         return;
@@ -1916,11 +2274,11 @@
         return `
           <div class="pp-card ${tierClass} rounded-2xl p-3 flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1">
-                <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold">${card.team}</span>
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold truncate">${card.team}</span>
                 ${card.isCustom ? `<button onclick="deleteCard('${card.id}', event)" title="Remove custom prop" class="px-1 py-0.5 rounded bg-zinc-900 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-400 font-mono text-[9px] font-bold">✕</button>` : ''}
               </div>
-              <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-black ${
+              <span class="shrink-0 px-1.5 py-0.5 rounded font-mono text-[9px] font-black ${
                 leanMore
                   ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35'
                   : 'bg-purple-500/20 text-purple-300 border border-purple-500/35'
@@ -1972,7 +2330,7 @@
       }).join('');
     }
 
-    // ==================== LINEUP DRAWER & 2026 PRIZEPICKS PAYOUTS ====================
+    // ==================== LINEUP DRAWER & EXACT POISSON-BINOMIAL EV ====================
     function togglePick(cardId, direction, forceUpdate = false) {
       const existingIdx = state.lineup.findIndex(l => l.cardId === cardId);
       const card = state.cards.find(c => c.id === cardId);
@@ -1981,6 +2339,7 @@
       if (existingIdx >= 0) {
         if (state.lineup[existingIdx].pick === direction && !forceUpdate) {
           state.lineup.splice(existingIdx, 1);
+          if (state.lineup.length === 0) state.drawerOpen = false;
           saveState();
           renderBoard();
           renderDrawer();
@@ -2002,7 +2361,7 @@
         return;
       }
 
-      if (state.lineup.some(l => l.team.toLowerCase() === card.team.toLowerCase())) {
+      if (state.lineup.some(l => areSameTeamConflict(l, card))) {
         showToast(`Blocked: Already have a pick from ${card.team}`);
         return;
       }
@@ -2012,6 +2371,8 @@
         sport: card.sport,
         player: card.player,
         team: card.team,
+        awayTeam: card.awayTeam || null,
+        homeTeam: card.homeTeam || null,
         stat: card.stat,
         line: card.line,
         baseLine: card.baseLine,
@@ -2027,6 +2388,10 @@
     }
 
     function toggleDrawerExpand() {
+      if (state.lineup.length === 0) {
+        showToast('Tap MORE or LESS on any card first');
+        return;
+      }
       state.drawerOpen = !state.drawerOpen;
       renderDrawer();
     }
@@ -2053,30 +2418,54 @@
       const n = state.lineup.length;
       document.getElementById('drawer-count').textContent = n;
       const body = document.getElementById('drawer-body');
+      const controls = document.getElementById('drawer-controls');
       const chev = document.getElementById('drawer-chevron');
       const multPill = document.getElementById('drawer-mult-pill');
       const evPill = document.getElementById('drawer-ev-pill');
+      const auditBox = document.getElementById('drawer-audit-box');
 
       body.classList.toggle('hidden', !state.drawerOpen || n === 0);
-      chev.textContent = state.drawerOpen ? '▼' : '▲';
+      chev.textContent = (state.drawerOpen && n > 0) ? '▼' : '▲';
+
+      // Always render picked legs list even when n === 1 so user can inspect/remove leg #1
+      document.getElementById('drawer-picks-list').innerHTML = state.lineup.map(l => {
+        const tier = MathCore.getLineTier(l.baseLine ?? l.line, l.line);
+        return `
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-white flex items-center gap-1">
+                <span>${l.player}</span>
+                <span class="text-zinc-500 font-mono text-[10px]">(${l.team})</span>
+                ${tier === 'GOBLIN' ? '<span class="text-[10px]">🟢</span>' : tier === 'DEMON' ? '<span class="text-[10px]">🔴</span>' : ''}
+              </div>
+              <div class="text-[11px] font-bold ${l.pick === 'MORE' ? 'text-emerald-400' : 'text-purple-400'}">
+                ${l.pick} ${l.line} ${l.stat} <span class="text-zinc-500 font-mono font-normal">• ${(l.trueProb * 100).toFixed(0)}% Win</span>
+              </div>
+            </div>
+            <button onclick="togglePick('${l.cardId}', '${l.pick}')" class="px-2 py-1 text-zinc-500 hover:text-rose-400 text-xs font-bold">✕</button>
+          </div>`;
+      }).join('');
 
       if (n < 2) {
-        document.getElementById('drawer-title').textContent = n === 0 ? 'Select 2 to 6 Picks' : 'Select 1 More Pick';
+        document.getElementById('drawer-title').textContent = n === 0 ? 'Select 2 to 6 Picks' : `1 Pick (${state.lineup[0].player}) — Add 1 More`;
         document.getElementById('drawer-subtitle').textContent = 'Cross-team enforced • Auto-grades via ESPN';
         multPill.classList.add('hidden');
         evPill.classList.add('hidden');
+        auditBox.classList.add('hidden');
+        if (controls) controls.classList.add('hidden');
         return;
       }
 
+      if (controls) controls.classList.remove('hidden');
       if (n === 2 && state.playType === 'flex') state.playType = 'power';
       const mults = getAdjustedMultipliers(state.lineup);
       const activeMult = state.playType === 'power' ? mults.power : mults.flex;
 
       const jointProb = state.lineup.reduce((acc, l) => acc * l.trueProb, 1);
-      const slipEv = ((jointProb * activeMult) - 1) * 100;
+      const slipEv = MathCore.calcExactSlipEv(state.lineup, state.playType, mults.factor);
 
       document.getElementById('drawer-title').textContent = `${n}-Pick ${state.playType === 'power' ? 'Power Play' : 'Flex Play'}`;
-      document.getElementById('drawer-subtitle').textContent = `Joint Hit: ${(jointProb * 100).toFixed(1)}% • Cross-team verified`;
+      document.getElementById('drawer-subtitle').textContent = `All-Hit: ${(jointProb * 100).toFixed(1)}% • Cross-team verified`;
       multPill.textContent = `${activeMult}x`;
       multPill.classList.remove('hidden');
 
@@ -2101,31 +2490,12 @@
       document.getElementById('btn-power-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'power' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'}`;
       document.getElementById('btn-flex-play').className = `p-2.5 rounded-xl border text-left transition ${state.playType === 'flex' ? 'bg-purple-600/20 border-purple-500' : 'bg-zinc-900 border-zinc-800'} ${n < 3 ? 'opacity-40 pointer-events-none' : ''}`;
 
-      const auditBox = document.getElementById('drawer-audit-box');
       if (n >= 3 && state.lineup[2].evPct < 3.5) {
         auditBox.className = 'rounded-xl p-2.5 text-[11px] bg-amber-500/15 border border-amber-500/40 text-amber-200';
         auditBox.innerHTML = `<strong>2-Leg Default Rule:</strong> Leg #3 (${state.lineup[2].player}) is ${state.lineup[2].evPct.toFixed(1)}% EV. Stick to 2 picks unless Leg #3 clears +3.5% EV.`;
       } else {
         auditBox.classList.add('hidden');
       }
-
-      document.getElementById('drawer-picks-list').innerHTML = state.lineup.map(l => {
-        const tier = MathCore.getLineTier(l.baseLine ?? l.line, l.line);
-        return `
-          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-extrabold text-white flex items-center gap-1">
-                <span>${l.player}</span>
-                <span class="text-zinc-500 font-mono text-[10px]">(${l.team})</span>
-                ${tier === 'GOBLIN' ? '<span class="text-[10px]">🟢</span>' : tier === 'DEMON' ? '<span class="text-[10px]">🔴</span>' : ''}
-              </div>
-              <div class="text-[11px] font-bold ${l.pick === 'MORE' ? 'text-emerald-400' : 'text-purple-400'}">
-                ${l.pick} ${l.line} ${l.stat} <span class="text-zinc-500 font-mono font-normal">• ${(l.trueProb * 100).toFixed(0)}% Win</span>
-              </div>
-            </div>
-            <button onclick="togglePick('${l.cardId}', '${l.pick}')" class="px-2 py-1 text-zinc-500 hover:text-rose-400 text-xs font-bold">✕</button>
-          </div>`;
-      }).join('');
 
       updateDrawerPayout();
     }
@@ -2164,8 +2534,11 @@
           sport: l.sport,
           player: l.player,
           team: l.team,
+          awayTeam: l.awayTeam || null,
+          homeTeam: l.homeTeam || null,
           stat: l.stat,
           line: l.line,
+          baseLine: l.baseLine,
           pick: l.pick,
           liveVal: null,
           gameClock: 'Scheduled',
@@ -2185,7 +2558,7 @@
       checkLiveGrades(false);
     }
 
-    // ==================== SLIPS & LIVE BOX SCORE PROGRESS VIEW ====================
+    // ==================== SLIPS, LIVE BOX SCORE PACE & AI AUTOPSY ====================
     function updateLiveSlipBanner() {
       const pending = state.entries.filter(e => e.status === 'pending');
       const banner = document.getElementById('live-slip-banner');
@@ -2199,6 +2572,14 @@
         banner.classList.add('hidden');
         dot.classList.add('hidden');
       }
+    }
+
+    function runSlipAutopsy(entryId) {
+      const entry = state.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      openAiModal();
+      const summary = entry.legs.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} -> Actual: ${l.liveVal ?? 'N/A'} (${l.grade})`).join('; ');
+      quickAiPrompt(`Run a concise post-mortem autopsy on my ${entry.status.toUpperCase()} slip (${entry.title}): ${summary}. What worked or failed, and what rule should we tighten for next time?`);
     }
 
     function renderHistoryView() {
@@ -2237,7 +2618,16 @@
           <div class="space-y-1.5">
             ${(e.legs || []).map(leg => {
               const cur = leg.liveVal !== null ? leg.liveVal : 0;
-              const pct = Math.min(100, Math.round((cur / leg.line) * 100));
+              const pct = Math.min(100, Math.round((cur / Math.max(0.5, leg.line)) * 100));
+              const isUnder = leg.pick === 'LESS';
+              const barColor = leg.grade === 'MISS'
+                ? 'bg-rose-500'
+                : (leg.grade === 'PUSH' || leg.grade === 'DNP')
+                  ? 'bg-amber-400'
+                  : isUnder
+                    ? (pct >= 80 ? 'bg-rose-400' : pct >= 55 ? 'bg-amber-400' : 'bg-purple-400')
+                    : 'bg-emerald-400';
+
               return `
                 <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-2 space-y-1">
                   <div class="flex items-center justify-between text-xs">
@@ -2245,13 +2635,13 @@
                     <span class="font-mono text-[10px] font-black ${
                       leg.grade === 'HIT' ? 'text-emerald-400' :
                       leg.grade === 'MISS' ? 'text-rose-400' :
-                      leg.grade === 'PUSH' ? 'text-amber-300' : 'text-zinc-400'
+                      (leg.grade === 'PUSH' || leg.grade === 'DNP') ? 'text-amber-300' : 'text-zinc-400'
                     }">
                       ${leg.liveVal !== null ? `${leg.liveVal} / ${leg.line}` : leg.gameClock} (${leg.grade})
                     </span>
                   </div>
                   <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                    <div class="h-full ${leg.grade === 'MISS' ? 'bg-rose-500' : leg.grade === 'PUSH' ? 'bg-amber-400' : 'bg-emerald-400'} transition-all" style="width: ${pct}%"></div>
+                    <div class="h-full ${barColor} transition-all" style="width: ${pct}%"></div>
                   </div>
                 </div>`;
             }).join('')}
@@ -2264,7 +2654,9 @@
                 <button onclick="manualGradeEntry(${e.id}, 'won')" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Force Hit</button>
                 <button onclick="manualGradeEntry(${e.id}, 'lost')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Force Miss</button>
               </div>
-            ` : ''}
+            ` : `
+              <button onclick="runSlipAutopsy(${e.id})" class="px-2.5 py-1 rounded-lg bg-purple-600/20 border border-purple-500/40 text-purple-300 font-bold">✦ AI Autopsy</button>
+            `}
           </div>
         </div>
       `).join('');
@@ -2319,7 +2711,8 @@
         document.getElementById('key-gemini').value = state.keys.gemini || '';
         const qLabel = document.getElementById('odds-quota-status');
         if (qLabel) {
-          qLabel.textContent = state.lastOddsSync ? `Last Odds Sync: ${state.lastOddsSync}` : 'Quota-Safe Mode';
+          const remTxt = state.oddsRemaining ? ` • ${state.oddsRemaining} reqs left` : '';
+          qLabel.textContent = state.lastOddsSync ? `Synced ${state.lastOddsSync}${remTxt}` : 'Quota-Safe Mode';
         }
       }
     }
@@ -2336,6 +2729,11 @@
 
     function openAiModal() { document.getElementById('ai-modal').classList.remove('hidden'); }
     function closeAiModal() { document.getElementById('ai-modal').classList.add('hidden'); }
+
+    function quickAiPrompt(text) {
+      document.getElementById('ai-input').value = text;
+      askAiAnalyst({ preventDefault: () => {} });
+    }
 
     async function askAiAnalyst(e) {
       e.preventDefault();
@@ -2358,11 +2756,12 @@
 
       const boardCtx = state.cards.slice(0, 15).map(c => {
         const lean = c.overEv >= c.underEv ? 'LEAN MORE' : 'LEAN LESS';
-        return `${c.player} (${c.team}) ${c.line} ${c.stat} [${lean}] | MORE Win ${(c.overProb*100).toFixed(1)}% (EV ${c.overEv.toFixed(1)}%) | LESS Win ${(c.underProb*100).toFixed(1)}% (EV ${c.underEv.toFixed(1)}%)`;
+        const l10 = getCardL10HitPct(c);
+        return `${c.player} (${c.team}) ${c.line} ${c.stat} [${lean} | L10 Hit: ${l10}%] | MORE Win ${(c.overProb*100).toFixed(1)}% (EV ${c.overEv.toFixed(1)}%) | LESS Win ${(c.underProb*100).toFixed(1)}% (EV ${c.underEv.toFixed(1)}%)`;
       }).join('\n') || 'NO PROPS LOADED.';
 
-      const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
-      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below. Enforce cross-team entries and 2-pick default unless Leg 3 has >= +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nBOARD:\n${boardCtx}\nLINEUP:\n${lineupCtx}`;
+      const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
+      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below. Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nBOARD:\n${boardCtx}\nLINEUP:\n${lineupCtx}`;
 
       try {
         if (state.keys.groq) {
@@ -2372,7 +2771,8 @@
             body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: sys }, { role: 'user', content: q }], temperature: 0.2 })
           });
           const d = await r.json();
-          aDiv.textContent = d?.choices?.[0]?.message?.content || 'No response from Groq.';
+          aDiv.textContent = d?.choices?.[0]?.message?.content || d?.error?.message || 'No response from Groq.';
+          feed.scrollTop = feed.scrollHeight;
           return;
         }
         if (state.keys.gemini) {
@@ -2382,12 +2782,15 @@
             body: JSON.stringify({ contents: [{ parts: [{ text: `${sys}\n\nUSER: ${q}` }] }] })
           });
           const d = await r.json();
-          aDiv.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from Gemini.';
+          aDiv.textContent = d?.candidates?.[0]?.content?.parts?.[0]?.text || d?.error?.message || 'No response from Gemini.';
+          feed.scrollTop = feed.scrollHeight;
           return;
         }
         aDiv.textContent = 'Add your Groq or Gemini API key in Settings (gear icon) to enable live AI audits.';
+        feed.scrollTop = feed.scrollHeight;
       } catch (err) {
         aDiv.textContent = `Error: ${err.message}`;
+        feed.scrollTop = feed.scrollHeight;
       }
     }
 
@@ -2407,6 +2810,7 @@
       renderBoard();
       renderDrawer();
       updateNotifBell();
+      fetchEspnScoreboardForSport(state.sport);
       checkLiveGrades(false);
     }
 
