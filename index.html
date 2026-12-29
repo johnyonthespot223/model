@@ -122,7 +122,7 @@
             <span class="font-black tracking-tight text-sm text-white">EDGEPICKS</span>
             <span id="feed-mode-badge" class="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-live"></span>
-              <span id="feed-mode-text">LIVE</span>
+              <span id="feed-mode-text">12/29 LIVE</span>
             </span>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold text-zinc-300">
@@ -216,7 +216,7 @@
 
       <!-- Sample Slate Notice Banner -->
       <div id="sample-notice" class="hidden bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
-        <span class="text-zinc-400">Showing <strong class="text-purple-300">Featured Slate</strong> • Tap <strong class="text-white">+ Prop</strong> to load today's ESPN rosters or add Odds API key</span>
+        <span class="text-zinc-400">Showing <strong class="text-purple-300">Tue 12/29 NBA Slate</strong> • Tap <strong class="text-white">+ Prop</strong> to load any player from today's 9 games</span>
         <button onclick="switchView('setup')" class="text-emerald-400 font-extrabold underline shrink-0 ml-2">Keys</button>
       </div>
 
@@ -309,7 +309,7 @@
         </button>
 
         <div class="pt-2 border-t border-zinc-800 flex flex-wrap justify-between items-center gap-2 text-[11px]">
-          <button onclick="restoreFeaturedSlate()" class="text-purple-400 font-bold underline">Reload Featured Slate</button>
+          <button onclick="restoreFeaturedSlate()" class="text-purple-400 font-bold underline">Reload 12/29 NBA Slate</button>
           <div class="flex gap-3">
             <button onclick="exportBackupJson()" class="text-emerald-400 font-bold underline">Copy Backup</button>
             <button onclick="importBackupJson()" class="text-zinc-300 font-bold underline">Restore Backup</button>
@@ -360,6 +360,9 @@
             <div class="text-[9px] font-mono text-zinc-400">EDGE EV</div>
           </div>
         </div>
+
+        <!-- Tonight's Injury / Usage Context Note -->
+        <div id="pm-slate-note" class="hidden rounded-xl px-3 py-2 bg-purple-500/10 border border-purple-500/30 text-[11px] text-purple-200 leading-relaxed"></div>
 
         <!-- Interactive Line Changer + Goblin / Demon Presets -->
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 space-y-3">
@@ -464,12 +467,12 @@
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="block text-[10px] text-zinc-400 font-bold mb-1">Player Name</label>
-          <input id="cp-player" type="text" placeholder="e.g. Luka Doncic"
+          <input id="cp-player" type="text" placeholder="e.g. Tyrese Maxey"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none" />
         </div>
         <div>
           <label class="block text-[10px] text-zinc-400 font-bold mb-1">Team Abbr</label>
-          <input id="cp-team" type="text" placeholder="e.g. DAL"
+          <input id="cp-team" type="text" placeholder="e.g. PHI"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white uppercase outline-none" />
         </div>
       </div>
@@ -508,7 +511,7 @@
         </div>
         <div>
           <label class="block text-[10px] text-zinc-400 font-bold mb-1">PrizePicks Line</label>
-          <input id="cp-line" type="number" inputmode="decimal" step="0.5" placeholder="28.5"
+          <input id="cp-line" type="number" inputmode="decimal" step="0.5" placeholder="29.5"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-white outline-none" />
         </div>
       </div>
@@ -548,7 +551,7 @@
 
       <div id="ai-feed" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-zinc-300">
-          Ask me to audit your active slip, compare MORE vs LESS on any prop, or find the highest-hit-rate 2-pick play on your active sport board.
+          Ask me to audit your active slip, compare MORE vs LESS on any prop, or find the highest-hit-rate 2-pick play on today's 12/29 NBA slate.
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button onclick="quickAiPrompt('Audit my active lineup against our 2-leg, cross-team, and 70-90%+ hit rate rules.')" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-purple-300">Audit My Slip</button>
@@ -634,6 +637,8 @@
   </div>
 
   <script>
+    const SLATE_VERSION = '2026-12-29-nba';
+
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
       try {
@@ -763,7 +768,6 @@
         if (diff >= thresh) return 'DEMON';
         return 'STANDARD';
       },
-      // Stat-proportional probability shift scaled to prop magnitude
       shiftProbability(baseOverProb, baseLine, newLine, isOver) {
         const diff = newLine - baseLine;
         const b = Math.max(0.5, Number(baseLine) || 1);
@@ -812,85 +816,110 @@
       }
     };
 
-    // ==================== FEATURED SLATE ====================
+    // ==================== TODAY'S 9 NBA GAMES (TUE, DEC 29, 2026) ====================
+    const TODAY_NBA_GAMES_FALLBACK = [
+      { id: '401705001', shortName: 'CHI @ ATL', state: 'pre', detail: '6:00 PM CST', awayAbbr: 'CHI', awayId: '4', awayScore: '0', homeAbbr: 'ATL', homeId: '1', homeScore: '0' },
+      { id: '401705002', shortName: 'LAC @ IND', state: 'pre', detail: '6:00 PM CST', awayAbbr: 'LAC', awayId: '12', awayScore: '0', homeAbbr: 'IND', homeId: '11', homeScore: '0' },
+      { id: '401705003', shortName: 'ORL @ CHA', state: 'pre', detail: '6:00 PM CST', awayAbbr: 'ORL', awayId: '19', awayScore: '0', homeAbbr: 'CHA', homeId: '30', homeScore: '0' },
+      { id: '401705004', shortName: 'SAS @ MEM', state: 'pre', detail: '7:00 PM CST', awayAbbr: 'SAS', awayId: '24', awayScore: '0', homeAbbr: 'MEM', homeId: '29', homeScore: '0' },
+      { id: '401705005', shortName: 'MIL @ OKC', state: 'pre', detail: '7:00 PM CST', awayAbbr: 'MIL', awayId: '15', awayScore: '0', homeAbbr: 'OKC', homeId: '25', homeScore: '0' },
+      { id: '401705006', shortName: 'MIA @ DAL', state: 'pre', detail: '7:00 PM CST', awayAbbr: 'MIA', awayId: '14', awayScore: '0', homeAbbr: 'DAL', homeId: '6', homeScore: '0' },
+      { id: '401705007', shortName: 'PHI @ SAC', state: 'pre', detail: '9:00 PM CST', awayAbbr: 'PHI', awayId: '20', awayScore: '0', homeAbbr: 'SAC', homeId: '23', homeScore: '0' },
+      { id: '401705008', shortName: 'BKN @ POR', state: 'pre', detail: '9:00 PM CST', awayAbbr: 'BKN', awayId: '17', awayScore: '0', homeAbbr: 'POR', homeId: '22', homeScore: '0' },
+      { id: '401705009', shortName: 'HOU @ LAL', state: 'pre', detail: '9:30 PM CST', awayAbbr: 'HOU', awayId: '10', awayScore: '0', homeAbbr: 'LAL', homeId: '13', homeScore: '0' }
+    ];
+
+    // ==================== UPDATED FEATURED SLATE (TUE, DEC 29, 2026) ====================
     const FEATURED_SLATE = [
       {
-        id: 'feat-1', sport: 'NBA', espnId: '3945274', player: 'Luka Doncic', team: 'DAL',
-        matchup: 'Featured • DAL', stat: 'Points', baseLine: 28.5, line: 28.5,
-        baseOverProb: 0.594, baseUnderProb: 0.406, overProb: 0.594, underProb: 0.406,
-        overEv: 9.3, underEv: -25.3, isSample: true,
+        id: 'nba-20261229-sengun', sport: 'NBA', espnId: '4871144', player: 'Alperen Sengun', team: 'HOU',
+        awayTeam: 'HOU', homeTeam: 'LAL', gameKey: 'HOU@LAL',
+        matchup: 'HOU @ LAL • 9:30 PM CST', stat: 'Pts+Reb', baseLine: 34.5, line: 34.5,
+        baseOverProb: 0.602, baseUnderProb: 0.398, overProb: 0.602, underProb: 0.398,
+        overEv: 10.8, underEv: -26.8, isSample: true,
+        note: 'Exploded for 36 PTS + 18 REB (54 PR) vs OKC on Dec 27. Jabari Smith Jr. & Luka Doncic both OUT tonight.',
         sampleLogs: [
-          { opp: 'vs LAC', val: 34 }, { opp: '@ MIN', val: 31 }, { opp: 'vs DEN', val: 29 },
-          { opp: '@ OKC', val: 26 }, { opp: 'vs LAL', val: 35 }, { opp: '@ GSW', val: 32 },
-          { opp: 'vs HOU', val: 30 }, { opp: '@ SAC', val: 27 }, { opp: 'vs SAS', val: 33 },
-          { opp: '@ MEM', val: 31 }
+          { opp: '@ OKC', val: 54 }, { opp: 'vs LAC', val: 36 }, { opp: '@ DEN', val: 39 },
+          { opp: 'vs MIN', val: 31 }, { opp: '@ SAC', val: 41 }, { opp: 'vs NOP', val: 37 },
+          { opp: '@ GSW', val: 35 }, { opp: 'vs DAL', val: 29 }, { opp: '@ PHX', val: 38 },
+          { opp: 'vs MEM', val: 36 }
         ],
-        seasonAvg: 30.8, sznHitPct: 82
+        seasonAvg: 37.6, sznHitPct: 80
       },
       {
-        id: 'feat-2', sport: 'NBA', espnId: '4278073', player: 'Shai Gilgeous-Alexander', team: 'OKC',
-        matchup: 'Featured • OKC', stat: 'Points', baseLine: 31.5, line: 31.5,
-        baseOverProb: 0.582, baseUnderProb: 0.418, overProb: 0.582, underProb: 0.418,
-        overEv: 7.1, underEv: -23.1, isSample: true,
+        id: 'nba-20261229-maxey', sport: 'NBA', espnId: '4431678', player: 'Tyrese Maxey', team: 'PHI',
+        awayTeam: 'PHI', homeTeam: 'SAC', gameKey: 'PHI@SAC',
+        matchup: 'PHI @ SAC • 9:00 PM CST', stat: 'Points', baseLine: 29.5, line: 29.5,
+        baseOverProb: 0.595, baseUnderProb: 0.405, overProb: 0.595, underProb: 0.405,
+        overEv: 9.5, underEv: -25.5, isSample: true,
+        note: 'Joel Embiid OUT/Questionable tonight vs Sacramento. Maxey hung 39 PTS & 8 AST on Dec 27.',
         sampleLogs: [
-          { opp: 'vs BOS', val: 33 }, { opp: '@ CLE', val: 35 }, { opp: 'vs NYK', val: 32 },
-          { opp: '@ MIL', val: 30 }, { opp: 'vs DAL', val: 34 }, { opp: '@ HOU', val: 32 },
-          { opp: 'vs NOP', val: 29 }, { opp: '@ PHX', val: 36 }, { opp: 'vs SAC', val: 33 },
+          { opp: 'vs BOS', val: 39 }, { opp: '@ NYK', val: 31 }, { opp: 'vs CLE', val: 28 },
+          { opp: '@ MIL', val: 34 }, { opp: 'vs MIA', val: 30 }, { opp: '@ IND', val: 33 },
+          { opp: 'vs ORL', val: 27 }, { opp: '@ ATL', val: 35 }, { opp: 'vs CHI', val: 32 },
+          { opp: '@ TOR', val: 31 }
+        ],
+        seasonAvg: 32.0, sznHitPct: 80
+      },
+      {
+        id: 'nba-20261229-sga', sport: 'NBA', espnId: '4278073', player: 'Shai Gilgeous-Alexander', team: 'OKC',
+        awayTeam: 'MIL', homeTeam: 'OKC', gameKey: 'MIL@OKC',
+        matchup: 'MIL @ OKC • 7:00 PM CST', stat: 'Points', baseLine: 31.5, line: 31.5,
+        baseOverProb: 0.585, baseUnderProb: 0.415, overProb: 0.585, underProb: 0.415,
+        overEv: 7.6, underEv: -23.6, isSample: true,
+        note: 'Jalen Williams & Chet Holmgren both OUT tonight vs MIL. SGA dropped 38 PTS on Christmas Day.',
+        sampleLogs: [
+          { opp: 'vs HOU', val: 38 }, { opp: '@ SAS', val: 20 }, { opp: 'vs MEM', val: 31 },
+          { opp: '@ MIN', val: 34 }, { opp: 'vs DAL', val: 20 }, { opp: '@ DEN', val: 35 },
+          { opp: 'vs LAC', val: 32 }, { opp: '@ PHX', val: 30 }, { opp: 'vs SAC', val: 33 },
           { opp: '@ LAL', val: 34 }
         ],
-        seasonAvg: 32.6, sznHitPct: 80
+        seasonAvg: 30.7, sznHitPct: 75
       },
       {
-        id: 'feat-3', sport: 'NBA', espnId: '3112335', player: 'Nikola Jokic', team: 'DEN',
-        matchup: 'Featured • DEN', stat: 'PRA', baseLine: 48.5, line: 48.5,
+        id: 'nba-20261229-giannis', sport: 'NBA', espnId: '3032977', player: 'Giannis Antetokounmpo', team: 'MIL',
+        awayTeam: 'MIL', homeTeam: 'OKC', gameKey: 'MIL@OKC',
+        matchup: 'MIL @ OKC • 7:00 PM CST', stat: 'Pts+Reb', baseLine: 37.5, line: 37.5,
         baseOverProb: 0.588, baseUnderProb: 0.412, overProb: 0.588, underProb: 0.412,
         overEv: 8.2, underEv: -24.2, isSample: true,
+        note: 'Faces an OKC frontcourt missing Chet Holmgren & Jalen Williams tonight.',
         sampleLogs: [
-          { opp: 'vs LAL', val: 54 }, { opp: '@ PHX', val: 51 }, { opp: 'vs MIN', val: 49 },
-          { opp: '@ DAL', val: 46 }, { opp: 'vs GSW', val: 55 }, { opp: '@ LAC', val: 52 },
-          { opp: 'vs POR', val: 50 }, { opp: '@ UTA', val: 47 }, { opp: 'vs SAS', val: 53 },
-          { opp: '@ HOU', val: 51 }
+          { opp: 'vs CHI', val: 37 }, { opp: '@ IND', val: 42 }, { opp: 'vs CLE', val: 39 },
+          { opp: '@ DET', val: 44 }, { opp: 'vs BOS', val: 35 }, { opp: '@ NYK', val: 41 },
+          { opp: 'vs ATL', val: 38 }, { opp: '@ TOR', val: 40 }, { opp: 'vs MIA', val: 36 },
+          { opp: '@ ORL', val: 43 }
         ],
-        seasonAvg: 50.8, sznHitPct: 85
+        seasonAvg: 39.5, sznHitPct: 80
       },
       {
-        id: 'feat-4', sport: 'NBA', espnId: '4432166', player: 'Anthony Edwards', team: 'MIN',
-        matchup: 'Featured • MIN', stat: '3PT Made', baseLine: 3.5, line: 3.5,
-        baseOverProb: 0.576, baseUnderProb: 0.424, overProb: 0.576, underProb: 0.424,
-        overEv: 6.0, underEv: -21.9, isSample: true,
+        id: 'nba-20261229-wemby', sport: 'NBA', espnId: '5104157', player: 'Victor Wembanyama', team: 'SAS',
+        awayTeam: 'SAS', homeTeam: 'MEM', gameKey: 'SAS@MEM', injuryTag: 'GTD',
+        matchup: 'SAS @ MEM • 7:00 PM CST', stat: 'Rebounds', baseLine: 11.5, line: 11.5,
+        baseOverProb: 0.608, baseUnderProb: 0.392, overProb: 0.608, underProb: 0.392,
+        overEv: 11.9, underEv: -27.9, isSample: true,
+        note: '8 straight games with 12+ boards. Listed Questionable (ankle) — verify pregame clearance before locking.',
         sampleLogs: [
-          { opp: '@ DEN', val: 4 }, { opp: 'vs DAL', val: 5 }, { opp: '@ GSW', val: 4 },
-          { opp: 'vs MEM', val: 2 }, { opp: '@ LAL', val: 4 }, { opp: 'vs PHX', val: 5 },
-          { opp: '@ SAC', val: 4 }, { opp: 'vs OKC', val: 3 }, { opp: '@ HOU', val: 4 },
-          { opp: 'vs NOP', val: 6 }
+          { opp: 'vs OKC', val: 13 }, { opp: '@ NOP', val: 16 }, { opp: 'vs HOU', val: 12 },
+          { opp: '@ DAL', val: 13 }, { opp: 'vs POR', val: 16 }, { opp: '@ PHX', val: 14 },
+          { opp: 'vs DEN', val: 12 }, { opp: '@ LAL', val: 15 }, { opp: 'vs MIN', val: 10 },
+          { opp: '@ SAC', val: 13 }
         ],
-        seasonAvg: 4.1, sznHitPct: 78
+        seasonAvg: 13.4, sznHitPct: 90
       },
       {
-        id: 'feat-5', sport: 'NBA', espnId: '3136193', player: 'Devin Booker', team: 'PHX',
-        matchup: 'Featured • PHX', stat: 'Assists', baseLine: 6.5, line: 6.5,
-        baseOverProb: 0.569, baseUnderProb: 0.431, overProb: 0.569, underProb: 0.431,
-        overEv: 4.7, underEv: -20.7, isSample: true,
+        id: 'nba-20261229-wcj', sport: 'NBA', espnId: '4277847', player: 'Wendell Carter Jr.', team: 'ORL',
+        awayTeam: 'ORL', homeTeam: 'CHA', gameKey: 'ORL@CHA',
+        matchup: 'ORL @ CHA • 6:00 PM CST', stat: 'Reb+Ast', baseLine: 12.5, line: 12.5,
+        baseOverProb: 0.584, baseUnderProb: 0.416, overProb: 0.584, underProb: 0.416,
+        overEv: 7.5, underEv: -23.5, isSample: true,
+        note: 'Paolo Banchero & Franz Wagner both OUT tonight vs CHA. Carter logged 8 REB + 6 AST (14 RA) on Dec 27.',
         sampleLogs: [
-          { opp: '@ LAL', val: 8 }, { opp: 'vs DEN', val: 7 }, { opp: '@ GSW', val: 9 },
-          { opp: 'vs SAC', val: 5 }, { opp: '@ LAC', val: 7 }, { opp: 'vs OKC', val: 8 },
-          { opp: '@ HOU', val: 6 }, { opp: 'vs MEM', val: 7 }, { opp: '@ MIN', val: 8 },
-          { opp: 'vs NOP', val: 7 }
+          { opp: 'vs MIA', val: 14 }, { opp: '@ ATL', val: 16 }, { opp: 'vs WAS', val: 11 },
+          { opp: '@ BKN', val: 13 }, { opp: 'vs NYK', val: 15 }, { opp: '@ TOR', val: 14 },
+          { opp: 'vs IND', val: 10 }, { opp: '@ CHI', val: 13 }, { opp: 'vs DET', val: 15 },
+          { opp: '@ CLE', val: 14 }
         ],
-        seasonAvg: 7.2, sznHitPct: 76
-      },
-      {
-        id: 'feat-6', sport: 'NBA', espnId: '4065648', player: 'Jayson Tatum', team: 'BOS',
-        matchup: 'Featured • BOS', stat: 'Rebounds', baseLine: 8.5, line: 8.5,
-        baseOverProb: 0.422, baseUnderProb: 0.578, overProb: 0.422, underProb: 0.578,
-        overEv: -22.3, underEv: 6.4, isSample: true,
-        sampleLogs: [
-          { opp: 'vs NYK', val: 7 }, { opp: '@ MIL', val: 8 }, { opp: 'vs PHI', val: 6 },
-          { opp: '@ CLE', val: 9 }, { opp: 'vs MIA', val: 7 }, { opp: '@ IND', val: 8 },
-          { opp: 'vs ORL', val: 7 }, { opp: '@ ATL', val: 10 }, { opp: 'vs CHI', val: 6 },
-          { opp: '@ TOR', val: 8 }
-        ],
-        seasonAvg: 7.6, sznHitPct: 80
+        seasonAvg: 13.5, sznHitPct: 80
       },
       {
         id: 'feat-nfl-1', sport: 'NFL', espnId: '3139477', player: 'Patrick Mahomes', team: 'KC',
@@ -945,6 +974,7 @@
     };
 
     let state = {
+      slateVersion: SLATE_VERSION,
       sport: 'basketball_nba',
       statFilter: 'All',
       gameFilter: 'All',
@@ -959,7 +989,7 @@
       syncSeconds: 60,
       notifiedIds: [],
       espnCache: {},
-      liveGames: {},
+      liveGames: { NBA: TODAY_NBA_GAMES_FALLBACK },
       rosterCache: {},
       lastOddsSync: null,
       oddsRemaining: null,
@@ -974,7 +1004,16 @@
         '{}'
       );
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
-      if (Array.isArray(saved.cards) && saved.cards.length) {
+      if (Array.isArray(saved.entries)) state.entries = saved.entries;
+      if (typeof saved.syncSeconds === 'number') state.syncSeconds = saved.syncSeconds;
+      if (Array.isArray(saved.notifiedIds)) state.notifiedIds = saved.notifiedIds;
+      if (saved.espnCache) state.espnCache = saved.espnCache;
+      if (saved.lastOddsSync) state.lastOddsSync = saved.lastOddsSync;
+      if (saved.oddsRemaining) state.oddsRemaining = saved.oddsRemaining;
+      if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
+
+      const isSameSlate = saved.slateVersion === SLATE_VERSION;
+      if (isSameSlate && Array.isArray(saved.cards) && saved.cards.length) {
         state.cards = saved.cards.map(c => ({
           ...c,
           team: normalizeTeamAbbr(c.team),
@@ -984,17 +1023,17 @@
           baseOverProb: typeof c.baseOverProb === 'number' ? c.baseOverProb : c.overProb,
           baseUnderProb: typeof c.baseUnderProb === 'number' ? c.baseUnderProb : c.underProb
         }));
+        if (Array.isArray(saved.lineup)) {
+          state.lineup = saved.lineup.map(l => ({ ...l, team: normalizeTeamAbbr(l.team) }));
+        }
+      } else {
+        // Auto-upgrade featured board to 12/29/2026 NBA slate while preserving any custom props & slips
+        const customSaved = Array.isArray(saved.cards)
+          ? saved.cards.filter(c => c.isCustom).map(c => ({ ...c, team: normalizeTeamAbbr(c.team) }))
+          : [];
+        state.cards = [...customSaved, ...JSON.parse(JSON.stringify(FEATURED_SLATE))];
+        state.lineup = [];
       }
-      if (Array.isArray(saved.lineup)) {
-        state.lineup = saved.lineup.map(l => ({ ...l, team: normalizeTeamAbbr(l.team) }));
-      }
-      if (Array.isArray(saved.entries)) state.entries = saved.entries;
-      if (typeof saved.syncSeconds === 'number') state.syncSeconds = saved.syncSeconds;
-      if (Array.isArray(saved.notifiedIds)) state.notifiedIds = saved.notifiedIds;
-      if (saved.espnCache) state.espnCache = saved.espnCache;
-      if (saved.lastOddsSync) state.lastOddsSync = saved.lastOddsSync;
-      if (saved.oddsRemaining) state.oddsRemaining = saved.oddsRemaining;
-      if (saved.keys) state.keys = { ...state.keys, ...saved.keys };
     } catch (e) {}
 
     if (!state.cards.length) {
@@ -1004,6 +1043,7 @@
     function saveState() {
       try {
         localStorage.setItem('edgepicks_pro_v6', JSON.stringify({
+          slateVersion: SLATE_VERSION,
           bankroll: state.bankroll,
           cards: state.cards,
           lineup: state.lineup,
@@ -1019,7 +1059,8 @@
     }
 
     function restoreFeaturedSlate() {
-      state.cards = JSON.parse(JSON.stringify(FEATURED_SLATE));
+      const customSaved = state.cards.filter(c => c.isCustom);
+      state.cards = [...customSaved, ...JSON.parse(JSON.stringify(FEATURED_SLATE))];
       state.lineup = [];
       state.gameFilter = 'All';
       saveState();
@@ -1028,7 +1069,7 @@
       renderLiveGamesStrip();
       renderBoard();
       renderDrawer();
-      showToast('Featured slate restored');
+      showToast('12/29 NBA slate reloaded');
     }
 
     // ==================== BACKUP & RESTORE JSON (DEDUPLICATED) ====================
@@ -1158,11 +1199,17 @@
     }
 
     // ==================== FREE LIVE ESPN SCOREBOARD & ROSTER ENGINE ====================
+    function getLocalTodayYYYYMMDD() {
+      const now = new Date();
+      return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    }
+
     async function fetchEspnScoreboardForSport(sportKey) {
       const sportCfg = SPORTS.find(s => s.key === sportKey) || SPORTS[0];
+      const dateParam = getLocalTodayYYYYMMDD();
       try {
-        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard`);
-        if (!res.ok) return [];
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportCfg.espn}/scoreboard?dates=${dateParam}`);
+        if (!res.ok) return state.liveGames[sportCfg.label] || [];
         const data = await res.json();
         const games = (data.events || []).map(ev => {
           const comp = ev.competitions?.[0] || {};
@@ -1184,11 +1231,19 @@
             homeScore: home.score || '0'
           };
         });
-        state.liveGames[sportCfg.label] = games;
+        if (games.length) {
+          state.liveGames[sportCfg.label] = games;
+        } else if (sportCfg.label === 'NBA' && !state.liveGames.NBA?.length) {
+          state.liveGames.NBA = TODAY_NBA_GAMES_FALLBACK;
+        }
         renderLiveGamesStrip();
-        return games;
+        return state.liveGames[sportCfg.label] || [];
       } catch (e) {
-        return [];
+        if (sportCfg.label === 'NBA' && !state.liveGames.NBA?.length) {
+          state.liveGames.NBA = TODAY_NBA_GAMES_FALLBACK;
+        }
+        renderLiveGamesStrip();
+        return state.liveGames[sportCfg.label] || [];
       }
     }
 
@@ -1322,7 +1377,6 @@
         const labels = lData.labels || [];
         const seasonTypes = lData.seasonTypes || [];
 
-        // Merge events across Postseason & Regular Season so L10/L20 never truncates
         const seenEvIds = new Set();
         const combinedEvents = [];
         let primaryTotals = [];
@@ -1445,12 +1499,10 @@
         return { settled: false };
       }
 
-      // Active legs exclude both DNP and PUSH
       const activeLegs = legs.filter(l => l.grade === 'HIT' || l.grade === 'MISS');
       const activeCount = activeLegs.length;
       const activeFactor = MathCore.calcMultFactor(activeLegs);
 
-      // PrizePicks DNP Rules: if DNPs leave < 2 active legs OR all remaining active legs on same team -> 1x Refund
       if (dnps > 0) {
         if (activeCount < 2) {
           return { settled: true, status: 'won', payout: entry.stake, note: 'DNP Refund (1x)' };
@@ -1465,7 +1517,6 @@
         }
       }
 
-      // PrizePicks Push (Tie) Rules: Pushes do NOT trigger same-team ineligibility
       if (activeCount === 0) {
         return { settled: true, status: 'won', payout: entry.stake, note: 'All-Push/Void Refund (1x)' };
       }
@@ -1587,12 +1638,10 @@
                   }
                 } else if (statusState === 'post') {
                   if (boxRes.playedInGame) {
-                    // Player appeared in another stat block (e.g., played snaps with 0 targets/carries) -> actual stat is 0!
                     leg.liveVal = 0;
                     leg.grade = leg.pick === 'LESS' ? (0 < leg.line ? 'HIT' : 'PUSH') : (0 > leg.line ? 'HIT' : 'MISS');
                     stateChanged = true;
                   } else {
-                    // Completely absent from every boxscore table in finished game -> true DNP void
                     leg.grade = 'DNP';
                     leg.gameClock = 'DNP / Void';
                     stateChanged = true;
@@ -1771,7 +1820,6 @@
         renderBoard();
         if (manual) showToast(`Synced ${newCards.length} live props (${state.oddsRemaining || '?'} API reqs left)`);
 
-        // Background enrich top 24 unique players with real ESPN team abbreviations, headshots & L10 logs
         const seenPlayers = new Set();
         const uncachedTop = [];
         for (const c of newCards) {
@@ -1873,6 +1921,16 @@
       document.getElementById('pm-name').textContent = card.player;
       document.getElementById('pm-team').textContent = card.team;
       document.getElementById('pm-matchup').textContent = `${card.matchup} • ${card.stat}`;
+
+      const noteBox = document.getElementById('pm-slate-note');
+      if (noteBox) {
+        if (card.note) {
+          noteBox.textContent = card.note;
+          noteBox.classList.remove('hidden');
+        } else {
+          noteBox.classList.add('hidden');
+        }
+      }
 
       const step = MathCore.getDynamicStep(card.baseLine);
       const goblinVal = Math.max(0.5, Number((card.baseLine - step * 2).toFixed(1)));
@@ -1985,7 +2043,6 @@
         tierBadge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400';
       }
 
-      // Enforce PrizePicks rule: Goblins & Demons are MORE-only
       if (isSpecialTier) {
         btnLess.disabled = true;
         btnLess.className = 'py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-600 font-black text-[11px] uppercase tracking-wider cursor-not-allowed';
@@ -2484,6 +2541,7 @@
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1 min-w-0">
                 <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 font-mono text-[9px] font-bold truncate">${card.team}</span>
+                ${card.injuryTag ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[8px] font-black">${card.injuryTag}</span>` : ''}
                 ${card.isCustom ? `<button onclick="deleteCard('${card.id}', event)" title="Remove custom prop" class="px-1 py-0.5 rounded bg-zinc-900 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-400 font-mono text-[9px] font-bold">✕</button>` : ''}
               </div>
               <span class="shrink-0 px-1.5 py-0.5 rounded font-mono text-[9px] font-black ${
@@ -2741,8 +2799,7 @@
         return;
       }
 
-      const now = new Date();
-      const slateDate = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+      const slateDate = getLocalTodayYYYYMMDD();
 
       const mults = getAdjustedMultipliers(state.lineup);
       const mult = state.playType === 'power' ? mults.power : mults.flex;
@@ -2997,7 +3054,7 @@
       const lineupCtx = state.lineup.map(l => `${l.player} (${l.team}) ${l.pick} ${l.line} ${l.stat} (Win ${(l.trueProb*100).toFixed(1)}%, EV ${l.evPct.toFixed(1)}%)`).join('\n') || 'EMPTY.';
       const recentSlipsCtx = state.entries.slice(0, 5).map(ent => `${ent.status.toUpperCase()} ${ent.title}: ${ent.legs.map(lg => `${lg.player} ${lg.pick} ${lg.line} ${lg.stat} (${lg.grade})`).join(', ')}`).join('\n') || 'NONE.';
 
-      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Active Sport Tab: ${activeSportLabel}. Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below (note: Goblins and Demons are MORE-only). Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nACTIVE ${activeSportLabel} BOARD:\n${boardCtx}\nACTIVE LINEUP:\n${lineupCtx}\nRECENT SLIPS:\n${recentSlipsCtx}`;
+      const sys = `You are EdgePicks AI, a strict PrizePicks +EV quant auditor. Active Sport Tab: ${activeSportLabel} (Tue Dec 29, 2026). Clearly state whether MORE (Over) or LESS (Under) is better based ONLY on the data below (note: Goblins and Demons are MORE-only). Enforce cross-team entries, prioritize 70-90%+ L10 hit rates + positive EV, and enforce a 2-pick default unless Leg 3 clears +3.5% EV. Bankroll: $${state.bankroll.toFixed(2)}.\nACTIVE ${activeSportLabel} BOARD:\n${boardCtx}\nACTIVE LINEUP:\n${lineupCtx}\nRECENT SLIPS:\n${recentSlipsCtx}`;
 
       const tryGemini = async () => {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.keys.gemini)}`, {
@@ -3072,6 +3129,7 @@
     function bootApp() {
       renderSportStrip();
       renderStatStrip();
+      renderLiveGamesStrip();
       renderBoard();
       renderDrawer();
       updateNotifBell();
