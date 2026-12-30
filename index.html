@@ -174,7 +174,7 @@
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-live"></span>
           <div>
             <div class="text-xs font-black text-white" id="banner-title">1 Active Slip Tracking Live</div>
-            <div class="text-[11px] text-emerald-300" id="banner-sub">Tap to view live ESPN box score pace</div>
+            <div class="text-[11px] text-emerald-300" id="banner-sub">Tap to open Parlay & Bankroll Dashboard</div>
           </div>
         </div>
         <span class="text-zinc-400 font-bold text-sm">&rsaquo;</span>
@@ -202,8 +202,8 @@
           ⚡ 2-Pick
         </button>
         <button onclick="switchView('history')"
-          class="shrink-0 relative px-2.5 py-2 rounded-xl bg-[#151520] border border-zinc-800 text-[11px] font-extrabold text-zinc-200 transition">
-          <span>Slips</span>
+          class="shrink-0 relative px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300 transition">
+          <span>Tracker</span>
           <span id="pending-slips-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
         </button>
       </div>
@@ -218,43 +218,139 @@
       <div id="prop-grid" class="grid grid-cols-2 gap-2.5"></div>
     </section>
 
-    <!-- VIEW 2: AUTO-GRADING SLIPS & BANKROLL -->
+    <!-- VIEW 2: PARLAY & BANKROLL ANALYTICS DASHBOARD -->
     <section id="view-history" class="hidden space-y-3">
       <div class="flex items-center justify-between">
         <button onclick="switchView('board')" class="text-xs font-extrabold text-purple-400">&larr; Back to NBA Board</button>
-        <div class="flex items-center gap-3">
-          <button onclick="checkLiveGrades(true)" class="text-[11px] font-extrabold text-emerald-400">↻ Check Scores</button>
-          <button onclick="openBankrollEditor()" class="text-[11px] text-zinc-300 underline">Edit Bankroll</button>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleManualSlipModal()" class="px-2.5 py-1 rounded-lg bg-purple-600/25 border border-purple-500/45 text-[11px] font-extrabold text-purple-200">+ Log Slip</button>
+          <button onclick="checkLiveGrades(true)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300">↻ Live Sync</button>
+        </div>
+      </div>
+
+      <!-- Manual Parlay / Slip Logger Drawer -->
+      <div id="manual-slip-box" class="hidden pp-card border-purple-500/50 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-white">Log External PrizePicks Parlay</span>
+          <button onclick="toggleManualSlipModal()" class="text-xs text-zinc-400 font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-bold mb-1">Play Type</label>
+            <select id="ms-type" onchange="onManualSlipTypeChange()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-1.5 text-white outline-none">
+              <option value="2-power">2-Pick Power (3x)</option>
+              <option value="3-power">3-Pick Power (6x)</option>
+              <option value="3-flex">3-Pick Flex (3x)</option>
+              <option value="4-power">4-Pick Power (10x)</option>
+              <option value="4-flex">4-Pick Flex (6x)</option>
+              <option value="5-flex">5-Pick Flex (10x)</option>
+              <option value="6-flex">6-Pick Flex (25x)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-bold mb-1">Stake ($)</label>
+            <input id="ms-stake" type="number" inputmode="decimal" step="0.50" value="1.00"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 font-mono text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-bold mb-1">Multiplier</label>
+            <input id="ms-mult" type="number" inputmode="decimal" step="0.05" value="3"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 font-mono text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] text-zinc-400 font-bold mb-1">Legs Summary (comma-separated)</label>
+          <input id="ms-legs" type="text" placeholder="e.g. Jalen Brunson MORE 26.5 PTS, Amen Thompson MORE 8.5 REB"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button onclick="saveManualSlip('pending')" class="py-2 rounded-xl bg-amber-500/20 border border-amber-500/45 text-amber-300 font-black text-xs">Save Live</button>
+          <button onclick="saveManualSlip('won')" class="py-2 rounded-xl bg-emerald-400 text-zinc-950 font-black text-xs">Save Won</button>
+          <button onclick="saveManualSlip('lost')" class="py-2 rounded-xl bg-rose-500/20 border border-rose-500/45 text-rose-300 font-black text-xs">Save Lost</button>
         </div>
       </div>
 
       <!-- Inline iOS-Safe Bankroll Editor -->
       <div id="inline-bankroll-box" class="hidden pp-card border-purple-500/40 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-white">Update Bankroll ($)</span>
+          <span class="text-xs font-black text-white">Adjust Bankroll & Starting Capital ($)</span>
           <button onclick="closeBankrollEditor()" class="text-xs text-zinc-400 font-bold">✕</button>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-bold mb-1">Current Bankroll ($)</label>
+            <input id="inline-bankroll-input" type="number" inputmode="decimal" step="0.50" min="0"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 font-bold mb-1">Starting Bankroll ($)</label>
+            <input id="inline-start-bankroll-input" type="number" inputmode="decimal" step="0.50" min="0"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-white outline-none" />
+          </div>
+        </div>
         <div class="flex items-center gap-2">
-          <input id="inline-bankroll-input" type="number" inputmode="decimal" step="0.50" min="0"
-            class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 font-mono text-white outline-none" />
-          <button onclick="saveInlineBankroll()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-zinc-950 font-black text-xs">Save</button>
+          <button onclick="saveInlineBankroll()" class="flex-1 py-2 rounded-xl bg-emerald-400 text-zinc-950 font-black text-xs">Save Bankroll</button>
           <button onclick="resetBankrollInline()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">Reset $5.50</button>
         </div>
       </div>
 
-      <div class="pp-card rounded-2xl p-4 grid grid-cols-3 gap-2 text-center">
-        <div>
-          <div class="text-[10px] uppercase text-zinc-400 font-bold">Bankroll</div>
-          <div id="hist-bankroll" class="font-mono text-base font-black text-white mt-0.5">$5.50</div>
+      <!-- Hero Bankroll & Equity Curve Card -->
+      <div class="pp-card rounded-2xl p-4 space-y-3 border-purple-500/30">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Available Bankroll</div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="hist-bankroll" class="font-mono text-2xl font-black text-white">$5.50</span>
+              <span id="hist-pnl-badge" class="px-1.5 py-0.5 rounded font-mono text-[11px] font-black bg-emerald-500/20 text-emerald-400">+$0.00</span>
+            </div>
+          </div>
+          <button onclick="openBankrollEditor()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200">
+            ✎ Edit
+          </button>
         </div>
-        <div>
-          <div class="text-[10px] uppercase text-zinc-400 font-bold">Net Profit</div>
-          <div id="hist-pnl" class="font-mono text-base font-black text-emerald-400 mt-0.5">+$0.00</div>
+
+        <!-- Bankroll Equity Curve Chart -->
+        <div id="bankroll-chart-wrap" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-2.5">
+          <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400 mb-1">
+            <span>BANKROLL CURVE</span>
+            <span id="chart-start-label">Start: $5.50</span>
+          </div>
+          <div id="bankroll-svg-box" class="h-16 w-full"></div>
         </div>
-        <div>
-          <div class="text-[10px] uppercase text-zinc-400 font-bold">Record</div>
-          <div id="hist-record" class="font-mono text-base font-black text-purple-400 mt-0.5">0-0</div>
+
+        <!-- 4-Metric Analytics Grid -->
+        <div class="grid grid-cols-4 gap-1.5 text-center pt-0.5">
+          <div class="bg-zinc-950/90 border border-zinc-800/80 rounded-xl p-2">
+            <div class="text-[9px] uppercase text-zinc-400 font-bold">Record</div>
+            <div id="hist-record" class="font-mono text-xs font-black text-purple-300 mt-0.5">0-0</div>
+          </div>
+          <div class="bg-zinc-950/90 border border-zinc-800/80 rounded-xl p-2">
+            <div class="text-[9px] uppercase text-zinc-400 font-bold">Win %</div>
+            <div id="hist-winrate" class="font-mono text-xs font-black text-white mt-0.5">0%</div>
+          </div>
+          <div class="bg-zinc-950/90 border border-zinc-800/80 rounded-xl p-2">
+            <div class="text-[9px] uppercase text-zinc-400 font-bold">ROI</div>
+            <div id="hist-roi" class="font-mono text-xs font-black text-emerald-400 mt-0.5">0.0%</div>
+          </div>
+          <div class="bg-zinc-950/90 border border-zinc-800/80 rounded-xl p-2">
+            <div class="text-[9px] uppercase text-zinc-400 font-bold">1 Unit (10%)</div>
+            <div id="hist-unit" class="font-mono text-xs font-black text-amber-300 mt-0.5">$1.00</div>
+          </div>
         </div>
+
+        <!-- Active Exposure Bar -->
+        <div class="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-zinc-800/80 text-zinc-400">
+          <span>In Play: <strong id="hist-inplay" class="text-amber-300">$0.00</strong></span>
+          <span>Potential Return: <strong id="hist-potential" class="text-emerald-400">$0.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Slip Filter Strip -->
+      <div class="flex items-center gap-1.5" id="slip-filter-strip">
+        <button onclick="setSlipFilter('all')" id="sf-all" class="flex-1 py-1.5 rounded-xl bg-purple-600 text-white font-extrabold text-[11px]">All (0)</button>
+        <button onclick="setSlipFilter('pending')" id="sf-pending" class="flex-1 py-1.5 rounded-xl bg-[#151520] border border-zinc-800 text-zinc-400 font-extrabold text-[11px]">Live (0)</button>
+        <button onclick="setSlipFilter('won')" id="sf-won" class="flex-1 py-1.5 rounded-xl bg-[#151520] border border-zinc-800 text-zinc-400 font-extrabold text-[11px]">Won (0)</button>
+        <button onclick="setSlipFilter('lost')" id="sf-lost" class="flex-1 py-1.5 rounded-xl bg-[#151520] border border-zinc-800 text-zinc-400 font-extrabold text-[11px]">Lost (0)</button>
       </div>
 
       <div id="entries-list" class="space-y-2.5"></div>
@@ -673,7 +769,7 @@
   </div>
 
   <script>
-    const SLATE_VERSION = '2026-12-30-nba-ad-gsw-trade-v12';
+    const SLATE_VERSION = '2026-12-30-nba-dashboard-v13';
 
     // ==================== PWA MANIFEST ====================
     (function initManifest() {
@@ -1320,12 +1416,14 @@
       sport: 'basketball_nba',
       statFilter: 'All',
       gameFilter: 'All',
+      slipFilter: 'all',
       sortMode: 'quant',
       evOnly: false,
       cards: [],
       lineup: [],
       playType: 'power',
       drawerOpen: false,
+      startingBankroll: 5.50,
       bankroll: 5.50,
       entries: [],
       syncSeconds: 60,
@@ -1341,10 +1439,12 @@
 
     try {
       const saved = JSON.parse(
+        localStorage.getItem('edgepicks_nba_v18') ||
         localStorage.getItem('edgepicks_nba_v17') ||
         localStorage.getItem('edgepicks_nba_v16') ||
         '{}'
       );
+      if (typeof saved.startingBankroll === 'number') state.startingBankroll = saved.startingBankroll;
       if (typeof saved.bankroll === 'number') state.bankroll = saved.bankroll;
       if (Array.isArray(saved.entries)) state.entries = saved.entries;
       if (typeof saved.syncSeconds === 'number') state.syncSeconds = saved.syncSeconds;
@@ -1386,8 +1486,9 @@
 
     function saveState() {
       try {
-        localStorage.setItem('edgepicks_nba_v17', JSON.stringify({
+        localStorage.setItem('edgepicks_nba_v18', JSON.stringify({
           slateVersion: SLATE_VERSION,
+          startingBankroll: state.startingBankroll,
           bankroll: state.bankroll,
           cards: state.cards,
           lineup: state.lineup,
@@ -1545,13 +1646,15 @@
       await verifyLiveSlateRosters(true);
     }
 
-    // ==================== INLINE iOS-SAFE BANKROLL & BACKUP CONTROLS ====================
+    // ==================== PARLAY & BANKROLL ANALYTICS DASHBOARD CONTROLS ====================
     function openBankrollEditor() {
       switchView('history');
       const box = document.getElementById('inline-bankroll-box');
       const inp = document.getElementById('inline-bankroll-input');
-      if (box && inp) {
+      const startInp = document.getElementById('inline-start-bankroll-input');
+      if (box && inp && startInp) {
         inp.value = state.bankroll.toFixed(2);
+        startInp.value = state.startingBankroll.toFixed(2);
         box.classList.remove('hidden');
         inp.focus();
       }
@@ -1563,26 +1666,187 @@
 
     function saveInlineBankroll() {
       const val = parseFloat(document.getElementById('inline-bankroll-input').value);
+      const startVal = parseFloat(document.getElementById('inline-start-bankroll-input').value);
       if (!isNaN(val) && val >= 0) {
         state.bankroll = Number(val.toFixed(2));
+        if (!isNaN(startVal) && startVal >= 0) {
+          state.startingBankroll = Number(startVal.toFixed(2));
+        }
         saveState();
         closeBankrollEditor();
         renderBoard();
         renderHistoryView();
-        showToast(`Bankroll set to $${state.bankroll.toFixed(2)}`);
+        showToast(`Bankroll updated to $${state.bankroll.toFixed(2)}`);
       } else {
         showToast('Enter a valid dollar amount');
       }
     }
 
     function resetBankrollInline() {
+      state.startingBankroll = 5.50;
       state.bankroll = 5.50;
       state.entries = [];
       saveState();
       closeBankrollEditor();
       renderBoard();
       renderHistoryView();
-      showToast('Bankroll reset to $5.50');
+      showToast('Bankroll & tracker reset to $5.50');
+    }
+
+    function toggleManualSlipModal() {
+      document.getElementById('manual-slip-box')?.classList.toggle('hidden');
+    }
+
+    function onManualSlipTypeChange() {
+      const map = {
+        '2-power': 3, '3-power': 6, '3-flex': 3,
+        '4-power': 10, '4-flex': 6, '5-flex': 10, '6-flex': 25
+      };
+      const val = document.getElementById('ms-type').value;
+      document.getElementById('ms-mult').value = map[val] || 3;
+    }
+
+    function saveManualSlip(status) {
+      const typeVal = document.getElementById('ms-type').value;
+      const [pickCountStr, playMode] = typeVal.split('-');
+      const pickCount = parseInt(pickCountStr, 10) || 2;
+      const stake = parseFloat(document.getElementById('ms-stake').value);
+      const mult = parseFloat(document.getElementById('ms-mult').value);
+      const rawLegs = document.getElementById('ms-legs').value.trim();
+
+      if (isNaN(stake) || stake <= 0 || isNaN(mult) || mult <= 0) {
+        showToast('Enter valid stake and multiplier');
+        return;
+      }
+      if (status === 'pending' && stake > state.bankroll) {
+        showToast('Insufficient available bankroll');
+        return;
+      }
+
+      const legItems = rawLegs
+        ? rawLegs.split(',').map(s => s.trim()).filter(Boolean)
+        : [`${pickCount}-Leg PrizePicks Entry`];
+
+      const legs = legItems.map(txt => ({
+        sport: 'NBA',
+        player: txt,
+        team: 'PP',
+        stat: '',
+        line: 1,
+        baseLine: 1,
+        pick: 'MORE',
+        gameDate: getLocalTodayYYYYMMDD(),
+        liveVal: status === 'won' ? 1 : 0,
+        gameClock: status === 'pending' ? 'Manual Live' : 'Settled',
+        grade: status === 'won' ? 'HIT' : status === 'lost' ? 'MISS' : 'PENDING'
+      }));
+
+      const payout = Number((stake * mult).toFixed(2));
+      if (status === 'pending') {
+        state.bankroll = Number((state.bankroll - stake).toFixed(2));
+      } else if (status === 'won') {
+        state.bankroll = Number((state.bankroll + (payout - stake)).toFixed(2));
+      } else if (status === 'lost') {
+        state.bankroll = Math.max(0, Number((state.bankroll - stake).toFixed(2)));
+      }
+
+      state.entries.unshift({
+        id: Date.now(),
+        isManual: true,
+        playType: playMode,
+        multFactor: 1,
+        title: `${pickCount}-Pick ${playMode === 'power' ? 'Power' : 'Flex'} (${mult}x)`,
+        legs,
+        stake,
+        payout: status === 'lost' ? 0 : payout,
+        resultNote: status === 'won' ? `Manual Cash (${mult}x)` : status === 'lost' ? 'Manual Miss' : '',
+        status
+      });
+
+      document.getElementById('ms-legs').value = '';
+      toggleManualSlipModal();
+      saveState();
+      renderBoard();
+      renderHistoryView();
+      showToast(`Logged ${status.toUpperCase()} slip ($${stake.toFixed(2)})`);
+    }
+
+    function deleteEntry(id) {
+      const idx = state.entries.findIndex(e => e.id === id);
+      if (idx < 0) return;
+      const e = state.entries[idx];
+      if (e.status === 'pending') {
+        state.bankroll = Number((state.bankroll + e.stake).toFixed(2));
+      } else if (e.status === 'won') {
+        state.bankroll = Math.max(0, Number((state.bankroll - (e.payout - e.stake)).toFixed(2)));
+      } else if (e.status === 'lost') {
+        state.bankroll = Number((state.bankroll + e.stake).toFixed(2));
+      }
+      state.entries.splice(idx, 1);
+      saveState();
+      renderBoard();
+      renderHistoryView();
+      showToast('Slip deleted & bankroll reconciled');
+    }
+
+    function setSlipFilter(filter) {
+      state.slipFilter = filter;
+      renderHistoryView();
+    }
+
+    function renderBankrollChart() {
+      const box = document.getElementById('bankroll-svg-box');
+      const startLbl = document.getElementById('chart-start-label');
+      if (!box) return;
+      if (startLbl) startLbl.textContent = `Start: $${state.startingBankroll.toFixed(2)}`;
+
+      const settledChron = state.entries
+        .filter(e => e.status === 'won' || e.status === 'lost')
+        .slice()
+        .reverse();
+
+      const points = [state.startingBankroll];
+      let running = state.startingBankroll;
+      settledChron.forEach(e => {
+        running = e.status === 'won'
+          ? Number((running + (e.payout - e.stake)).toFixed(2))
+          : Number((running - e.stake).toFixed(2));
+        points.push(running);
+      });
+      if (points.length === 1) points.push(state.bankroll);
+
+      const minV = Math.min(...points, 0);
+      const maxV = Math.max(...points, state.startingBankroll + 1);
+      const span = Math.max(1, maxV - minV);
+      const w = 320, h = 60, pad = 6;
+
+      const coords = points.map((v, i) => {
+        const x = pad + (i / Math.max(1, points.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const isUp = points[points.length - 1] >= state.startingBankroll;
+      const strokeColor = isUp ? '#34d399' : '#fb7185';
+      const areaCoords = `${pad},${h - pad} ${coords.join(' ')} ${(w - pad).toFixed(1)},${h - pad}`;
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="brGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <polygon points="${areaCoords}" fill="url(#brGrad)" />
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+          ${coords.map((pt, idx) => {
+            const [cx, cy] = pt.split(',');
+            return idx === coords.length - 1
+              ? `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${strokeColor}" stroke="#09090d" stroke-width="1.5" />`
+              : '';
+          }).join('')}
+        </svg>`;
     }
 
     function toggleBackupDrawer() {
@@ -1591,6 +1855,7 @@
 
     function exportBackupJson() {
       const payload = JSON.stringify({
+        startingBankroll: state.startingBankroll,
         bankroll: state.bankroll,
         entries: state.entries,
         cards: state.cards.filter(c => c.isCustom),
@@ -1617,6 +1882,7 @@
       }
       try {
         const data = JSON.parse(raw);
+        if (typeof data.startingBankroll === 'number') state.startingBankroll = data.startingBankroll;
         if (typeof data.bankroll === 'number') state.bankroll = data.bankroll;
         if (Array.isArray(data.entries)) state.entries = data.entries;
         if (Array.isArray(data.cards)) {
@@ -2102,6 +2368,7 @@
       let stateChanged = false;
 
       for (const entry of pendingEntries) {
+        if (entry.isManual) continue;
         for (const leg of entry.legs) {
           if (leg.grade !== 'PENDING') continue;
 
@@ -3523,36 +3790,84 @@
     }
 
     function renderHistoryView() {
-      let wins = 0, losses = 0, net = 0;
+      let wins = 0, losses = 0, net = 0, totalRisked = 0, inPlayRisk = 0, inPlayPotential = 0;
       state.entries.forEach(e => {
-        if (e.status === 'won') { wins++; net += (e.payout - e.stake); }
-        if (e.status === 'lost') { losses++; net -= e.stake; }
+        if (e.status === 'won') {
+          wins++;
+          net += (e.payout - e.stake);
+          totalRisked += e.stake;
+        } else if (e.status === 'lost') {
+          losses++;
+          net -= e.stake;
+          totalRisked += e.stake;
+        } else if (e.status === 'pending') {
+          inPlayRisk += e.stake;
+          inPlayPotential += e.payout;
+        }
       });
 
-      document.getElementById('hist-bankroll').textContent = `$${state.bankroll.toFixed(2)}`;
-      const pnlEl = document.getElementById('hist-pnl');
-      pnlEl.textContent = `${net >= 0 ? '+' : '-'}$${Math.abs(net).toFixed(2)}`;
-      pnlEl.className = `font-mono text-base font-black mt-0.5 ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('hist-record').textContent = `${wins}-${losses}`;
+      const settledTotal = wins + losses;
+      const winRate = settledTotal > 0 ? Math.round((wins / settledTotal) * 100) : 0;
+      const roiPct = totalRisked > 0 ? ((net / totalRisked) * 100).toFixed(1) : '0.0';
+      const unitSize = Math.max(1.0, Number((state.bankroll * 0.1).toFixed(2)));
 
+      document.getElementById('hist-bankroll').textContent = `$${state.bankroll.toFixed(2)}`;
+      const pnlBadge = document.getElementById('hist-pnl-badge');
+      pnlBadge.textContent = `${net >= 0 ? '+' : '-'}$${Math.abs(net).toFixed(2)}`;
+      pnlBadge.className = `px-1.5 py-0.5 rounded font-mono text-[11px] font-black ${
+        net >= 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+      }`;
+
+      document.getElementById('hist-record').textContent = `${wins}-${losses}`;
+      document.getElementById('hist-winrate').textContent = `${winRate}%`;
+      const roiEl = document.getElementById('hist-roi');
+      roiEl.textContent = `${Number(roiPct) >= 0 ? '+' : ''}${roiPct}%`;
+      roiEl.className = `font-mono text-xs font-black mt-0.5 ${Number(roiPct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('hist-unit').textContent = `$${unitSize.toFixed(2)}`;
+
+      document.getElementById('hist-inplay').textContent = `$${inPlayRisk.toFixed(2)}`;
+      document.getElementById('hist-potential').textContent = `$${inPlayPotential.toFixed(2)}`;
+
+      renderBankrollChart();
+
+      const liveCount = state.entries.filter(e => e.status === 'pending').length;
+      const filterTabs = [
+        ['all', `All (${state.entries.length})`],
+        ['pending', `Live (${liveCount})`],
+        ['won', `Won (${wins})`],
+        ['lost', `Lost (${losses})`]
+      ];
+      filterTabs.forEach(([key, label]) => {
+        const btn = document.getElementById(`sf-${key}`);
+        if (!btn) return;
+        btn.textContent = label;
+        btn.className = state.slipFilter === key
+          ? 'flex-1 py-1.5 rounded-xl bg-purple-600 text-white font-extrabold text-[11px]'
+          : 'flex-1 py-1.5 rounded-xl bg-[#151520] border border-zinc-800 text-zinc-400 font-extrabold text-[11px]';
+      });
+
+      const visibleEntries = state.entries.filter(e => state.slipFilter === 'all' || e.status === state.slipFilter);
       const list = document.getElementById('entries-list');
-      if (!state.entries.length) {
-        list.innerHTML = `<div class="pp-card rounded-2xl p-6 text-center text-xs text-zinc-500">No NBA entries placed yet.</div>`;
+      if (!visibleEntries.length) {
+        list.innerHTML = `<div class="pp-card rounded-2xl p-6 text-center text-xs text-zinc-500">No ${state.slipFilter === 'all' ? '' : state.slipFilter + ' '}parlays logged yet. Lock picks from the board or tap <strong>+ Log Slip</strong>.</div>`;
         return;
       }
 
-      list.innerHTML = state.entries.map(e => `
+      list.innerHTML = visibleEntries.map(e => `
         <div class="pp-card rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
               <span class="text-xs font-black text-purple-300">${e.title}</span>
               ${e.resultNote ? `<div class="text-[10px] font-mono text-zinc-400">${e.resultNote}</div>` : ''}
             </div>
-            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-black uppercase ${
-              e.status === 'won' ? 'bg-emerald-500/20 text-emerald-400' :
-              e.status === 'lost' ? 'bg-rose-500/20 text-rose-400' :
-              'bg-amber-500/20 text-amber-300'
-            }">${e.status === 'won' ? 'SLIP HIT' : e.status === 'lost' ? 'MISSED' : 'TRACKING LIVE'}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded font-mono text-[10px] font-black uppercase ${
+                e.status === 'won' ? 'bg-emerald-500/20 text-emerald-400' :
+                e.status === 'lost' ? 'bg-rose-500/20 text-rose-400' :
+                'bg-amber-500/20 text-amber-300'
+              }">${e.status === 'won' ? 'SLIP HIT' : e.status === 'lost' ? 'MISSED' : 'TRACKING LIVE'}</span>
+              <button onclick="deleteEntry(${e.id})" title="Delete slip" class="px-1.5 py-0.5 rounded bg-zinc-900 hover:bg-rose-500/20 text-zinc-500 hover:text-rose-400 text-[10px] font-bold">✕</button>
+            </div>
           </div>
 
           <div class="space-y-1.5">
@@ -3575,13 +3890,13 @@
               return `
                 <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-2 space-y-1">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-white">${leg.player} <span class="text-purple-300">${leg.pick} ${leg.line} ${leg.stat}</span></span>
+                    <span class="font-bold text-white">${leg.player} ${leg.stat ? `<span class="text-purple-300">${leg.pick} ${leg.line} ${leg.stat}</span>` : ''}</span>
                     <span class="font-mono text-[10px] font-black ${
                       leg.grade === 'HIT' ? 'text-emerald-400' :
                       leg.grade === 'MISS' ? 'text-rose-400' :
                       (leg.grade === 'PUSH' || leg.grade === 'DNP') ? 'text-amber-300' : 'text-zinc-400'
                     }">
-                      ${leg.liveVal !== null ? `${leg.liveVal} / ${leg.line}${cushionTag}` : leg.gameClock} (${leg.grade})
+                      ${leg.stat && leg.liveVal !== null ? `${leg.liveVal} / ${leg.line}${cushionTag}` : leg.gameClock} (${leg.grade})
                     </span>
                   </div>
                   <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
@@ -3595,8 +3910,8 @@
             <span class="font-mono text-zinc-400">Entry $${e.stake.toFixed(2)} &rarr; <strong class="text-emerald-400">$${e.payout.toFixed(2)}</strong></span>
             ${e.status === 'pending' ? `
               <div class="flex gap-1.5">
-                <button onclick="manualGradeEntry(${e.id}, 'won')" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Force Hit</button>
-                <button onclick="manualGradeEntry(${e.id}, 'lost')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Force Miss</button>
+                <button onclick="manualGradeEntry(${e.id}, 'won')" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">Mark Won</button>
+                <button onclick="manualGradeEntry(${e.id}, 'lost')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Mark Lost</button>
               </div>
             ` : `
               <button onclick="runSlipAutopsy(${e.id})" class="px-2.5 py-1 rounded-lg bg-purple-600/20 border border-purple-500/40 text-purple-300 font-bold">✦ AI Autopsy</button>
@@ -3614,6 +3929,7 @@
         state.bankroll = Number((state.bankroll + e.payout).toFixed(2));
         sendAlert('SLIP HIT!', `${e.title} cashed +$${(e.payout - e.stake).toFixed(2)}!`);
       } else {
+        e.payout = 0;
         showToast('Entry marked missed');
       }
       saveState();
@@ -3708,9 +4024,22 @@ Top Verified NBA Slate Candidates: ${topBoard || 'None'}`;
           const data = await res.json();
           reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
         } else {
-          reply = `Add a free Groq key in Settings for live AI audits.\n\nTop Verified +EV NBA Board Candidates:\n${topBoard || 'Tap + Prop to add props'}`;
+          const validCards = state.cards
+            .map(c => ({ card: c, evData: evaluatePropResearch(c) }))
+            .filter(x => !x.evData.isTrashProp && x.evData.blowoutRisk !== 'HIGH' && x.card.injuryTag !== 'Q')
+            .sort((a, b) => b.evData.quantScore - a.evData.quantScore);
+          const leg1 = validCards[0];
+          const leg2 = validCards.find(x => leg1 && !areSameTeamConflict(leg1.card, x.card));
+          const trapProps = state.cards
+            .map(c => ({ card: c, evData: evaluatePropResearch(c) }))
+            .filter(x => x.evData.isTrashProp || x.card.injuryTag === 'Q' || (x.evData.dvp && x.evData.dvp.rank <= 5))
+            .slice(0, 3);
+
+          reply = (leg1 && leg2)
+            ? `6-Gate Local NBA Quant Audit (Add Groq key in Settings for full LLM breakdown):\n\n1) ${leg1.card.player} (${leg1.card.team}, ${resolvePlayerPos(leg1.card)}) ${leg1.evData.leanMore ? 'MORE' : 'LESS'} ${leg1.card.line} ${leg1.card.stat} — Q-Score: ${leg1.evData.quantScore} | +${leg1.evData.bestEv.toFixed(1)}% EV | DvP: #${leg1.evData.dvp?.rank ?? '--'} | L10: ${leg1.evData.stats.l10Pct ?? '--'}%\n2) ${leg2.card.player} (${leg2.card.team}, ${resolvePlayerPos(leg2.card)}) ${leg2.evData.leanMore ? 'MORE' : 'LESS'} ${leg2.card.line} ${leg2.card.stat} — Q-Score: ${leg2.evData.quantScore} | +${leg2.evData.bestEv.toFixed(1)}% EV | DvP: #${leg2.evData.dvp?.rank ?? '--'} | L10: ${leg2.evData.stats.l10Pct ?? '--'}%\n\nStake: $1.00–$${Math.min(2.00, Math.max(1.00, state.bankroll * 0.25)).toFixed(2)} on 2-Pick Power (3x).\nTrap / Watch List: ${trapProps.map(t => `${t.card.player} (${t.card.injuryTag ? 'Questionable/Trade' : t.evData.dvp?.rank <= 5 ? `Tough #${t.evData.dvp.rank} DvP` : 'Negative EV'})`).join(', ') || 'None'}.`
+            : 'Add your Groq API key in Settings or tap Sync for live 6-Gate NBA audits.';
         }
-        document.getElementById(loadId).innerHTML = reply.replace(/\n/g, '<br/>').replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>');
+        document.getElementById(loadId).innerHTML = reply.replace(/\n/g, '<br>');
       } catch (err) {
         document.getElementById(loadId).textContent = `AI Error: ${err.message}`;
       }
@@ -3719,10 +4048,11 @@ Top Verified NBA Slate Candidates: ${topBoard || 'None'}`;
 
     // ==================== NAVIGATION & SETUP ====================
     function switchView(view) {
-      ['board', 'history', 'setup'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+      ['board', 'history', 'setup'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
       document.getElementById('view-board-subbar').classList.toggle('hidden', view !== 'board');
       document.getElementById('lineup-drawer').classList.toggle('hidden', view !== 'board');
-      document.getElementById(`view-${view}`).classList.remove('hidden');
 
       if (view === 'history') {
         renderHistoryView();
@@ -3733,36 +4063,36 @@ Top Verified NBA Slate Candidates: ${topBoard || 'None'}`;
         document.getElementById('key-groq').value = state.keys.groq;
         document.getElementById('key-gemini').value = state.keys.gemini;
         document.getElementById('cfg-interval').value = String(state.syncSeconds);
-        const qEl = document.getElementById('odds-quota-status');
-        if (qEl && state.oddsRemaining) {
-          qEl.textContent = `${state.oddsRemaining} API reqs left`;
-        }
+        document.getElementById('odds-quota-status').textContent = state.oddsRemaining
+          ? `${state.oddsRemaining} Odds reqs left`
+          : 'Quota-Safe Mode';
       }
     }
 
-    function saveKeysAndSync() {
+    async function saveKeysAndSync() {
       state.keys.odds = document.getElementById('key-odds').value.trim();
       state.keys.groq = document.getElementById('key-groq').value.trim();
       state.keys.gemini = document.getElementById('key-gemini').value.trim();
       saveState();
       switchView('board');
-      runFullLiveSync(true);
+      await runFullLiveSync(true);
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       t.classList.remove('opacity-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2800);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2800);
     }
 
-    // Boot Sequence
+    // ==================== INIT ====================
+    updateNotifBell();
     renderStatStrip();
     renderLiveGamesStrip();
     renderBoard();
     renderDrawer();
-    updateNotifBell();
     verifyLiveSlateRosters(false);
     checkLiveGrades(false);
   </script>
